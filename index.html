@@ -1217,7 +1217,7 @@ loadLocal();applyTheme();updateNet();render();
 (()=>{
 const SB_URL="https://brgxtciiizvcuawcveeu.supabase.co",SB_KEY="sb_publishable_figMXHyybCTUelWU876jXg_Smn_VMh1";
 const sb=(SB_URL&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
-const wrap=$("appShell"),msg=t=>{if($("gMsg"))$("gMsg").textContent=t},saved=()=>localStorage.getItem("khotti_ok");
+const wrap=$("appShell"),msg=t=>{if($("gMsg"))$("gMsg").textContent=t};
 let mode="login",isAdmin=false,added=false;
 
 function view(v,t=""){
@@ -1255,18 +1255,19 @@ async function out(){
 }
 
 async function check(){
-  if(!sb)return enter();
+  if(!sb){view("home");return}
   try{
     const {data:{session}}=await sb.auth.getSession();
-    if(!session)return enter();
+    if(!session){view("login");return}
     const id=session.user.id;
     const [p,a]=await Promise.all(["profiles","admins"].map(t=>sb.from(t).select("*").eq("id",id).maybeSingle()));
-    if(p.error||a.error)return enter();
+    if(p.error||a.error){view("login","تعذر التحقق من الحساب، جرّب تسجيل الدخول تاني.");return}
     isAdmin=!!a.data;
     const st=p.data&&p.data.status;
     if(isAdmin||st==="approved"){localStorage.setItem("khotti_ok",id);return enter()}
-    enter();
-  }catch(e){enter()}
+    if(st==="rejected"){return view("login","تم رفض الطلب السابق. تواصل مع الإدارة أو جرّب بحساب آخر.")}
+    return view("wait","طلبك قيد المراجعة، استنى موافقة الأدمن.");
+  }catch(e){view("login","حصلت مشكلة في الاتصال، جرّب تاني.")}
 }
 
 async function shrink(file){
@@ -1333,10 +1334,11 @@ if($("gAgain"))$("gAgain").onclick=()=>sb&&check();
 if($("gOut"))$("gOut").onclick=out;
 if($("gDemo")){$("gDemo").hidden=false;$("gDemo").onclick=enter}
 
-enter();
+view("home");
 if(sb)check();
 })();
 </script>
+
 
 <script>
 if("serviceWorker" in navigator){
