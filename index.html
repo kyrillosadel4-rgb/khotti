@@ -974,6 +974,8 @@ function buildTaskLi(x,startMin,isDoneRow){
   };
   return li;
 }
+  function renderStudyHub(){} function renderGpa(){}
+
 function render(){
   const days=plan(),td=today(),tot=tasks.length,dn=tasks.filter(t=>t.d).length;
   $("pb").style.width=(tot?dn/tot*100:0)+"%";
