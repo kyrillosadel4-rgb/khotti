@@ -281,6 +281,8 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 
 
 
+/* Advanced calculator embedded workspace */
+#advancedCalculatorFrame{color-scheme:dark}
 /* Casio fx-991ES PLUS inspired calculator shell */
 .fx991-shell{max-width:510px;margin:0 auto;padding:14px;border:1px solid #344052;border-radius:24px;background:linear-gradient(155deg,#303b4b,#161e29 55%,#101720);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 35px rgba(0,0,0,.28);color:#f1f5f9}
 .fx991-brand{display:flex;align-items:baseline;gap:9px;padding:2px 5px 12px;color:#e8edf4}.fx991-brand span{font-size:1.08rem;font-weight:900;letter-spacing:.04em}.fx991-brand b{font-size:.9rem}.fx991-brand small{font-size:.55rem;letter-spacing:.12em;color:#aeb9c8}
@@ -582,28 +584,8 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
         <div id="simpleRefList" class="simple-ref-list"></div>
       </div>
       <div class="card simple-panel" id="calculatorPanel" hidden>
-        <div class="fx991-shell">
-          <div class="fx991-brand"><span>CASIO</span><b>fx-991ES PLUS</b><small> NATURAL-V.P.A.M.</small></div>
-          <div class="fx991-lcd-wrap">
-            <div class="fx991-lcd-top"><span>Math</span><span id="calcModeLabel">DEG</span></div>
-            <input id="calcDisplay" class="calc-display fx991-lcd" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="شاشة الآلة الحاسبة">
-            <div class="fx991-lcd-foot" id="calcHint">0</div>
-          </div>
-          <div class="fx991-mode-row">
-            <label>Angle <select id="calcAngle"><option value="deg">DEG</option><option value="rad">RAD</option></select></label>
-            <span>SHIFT</span><span>ALPHA</span><span>MODE</span>
-          </div>
-          <div class="calc-grid fx991-grid">
-            <button class="fx991-function" data-calc="sin(">sin</button><button class="fx991-function" data-calc="cos(">cos</button><button class="fx991-function" data-calc="tan(">tan</button><button class="fx991-function" data-calc="log(">log</button><button class="fx991-function" data-calc="ln(">ln</button>
-            <button class="fx991-function" data-calc="asin(">sin⁻¹</button><button class="fx991-function" data-calc="acos(">cos⁻¹</button><button class="fx991-function" data-calc="atan(">tan⁻¹</button><button class="fx991-function" data-calc="sqrt(">√</button><button class="fx991-function" data-calc="^2">x²</button>
-            <button data-calc="(">(</button><button data-calc=")">)</button><button data-calc="^">xʸ</button><button data-calc="!">x!</button><button data-calc="%">%</button>
-            <button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button class="fx991-command" data-calc="back">DEL</button><button class="fx991-command" data-calc="clear">AC</button>
-            <button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button data-calc="*">×</button><button data-calc="/">÷</button>
-            <button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button data-calc="+">+</button><button data-calc="-">−</button>
-            <button data-calc="0">0</button><button data-calc=".">.</button><button data-calc="pi">π</button><button data-calc="e">e</button><button class="fx991-eq" data-calc="=">=</button>
-          </div>
-          <div class="fx991-actions"><button class="btn sm gh" id="calcAskAi" type="button">✦ حل / اشرح بالذكاء الاصطناعي</button><button class="btn sm gh" id="calcCopyResult" type="button">نسخ الناتج</button></div>
-        </div>
+        <div class="card-title"><span>🧮 الآلة العلمية المتقدمة</span><span class="sm">CalcES-style</span></div>
+        <iframe id="advancedCalculatorFrame" src="calculator.html" title="الآلة العلمية المتقدمة" loading="lazy" style="display:block;width:100%;height:calc(100dvh - 150px);min-height:680px;border:0;border-radius:12px;background:#0b1118"></iframe>
       </div>
       <div id="legacyTools" hidden>
 
@@ -1886,6 +1868,8 @@ draw();
    saveLocal();$("simpleRefName").value="";$("simpleRefUrl").value="";drawRefs();showToast("اتحفظ المرجع ✓");
  };
  const display=$("calcDisplay");
+ if(display){
+
  const angle=()=>$("calcAngle")?.value||"deg";
  const modeLabel=$("calcModeLabel");
  const syncAngleLabel=()=>{if(modeLabel)modeLabel.textContent=angle().toUpperCase()};
@@ -1932,6 +1916,8 @@ draw();
    $("calculatorPanel").hidden=true;$("khottiAiPanel").scrollIntoView({behavior:"smooth",block:"center"});$("khottiAiInput").focus();$("khottiAiSend").click();
  };
  $("calcCopyResult").onclick=()=>{if(!display.value)return; navigator.clipboard?.writeText(display.value).then(()=>showToast("تم نسخ الناتج")).catch(()=>showToast("النسخ غير متاح"))};
+
+ }
  fillRefs();drawRefs();
 })();
 
