@@ -572,16 +572,22 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
         <div id="simpleRefList" class="simple-ref-list"></div>
       </div>
       <div class="card simple-panel" id="calculatorPanel" hidden>
-        <div class="card-title">⌗ آلة حاسبة</div>
-        <input id="calcDisplay" class="calc-display" inputmode="decimal" placeholder="اكتب العملية، مثال: (25+15)*2">
-        <div class="calc-grid">
+        <div class="card-title">⌗ الآلة الحاسبة العلمية</div>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="sm">Scientific calculator · يدعم الزوايا والدوال العلمية</span><label class="sm">الوحدة <select id="calcAngle" style="width:auto"><option value="deg">Degree</option><option value="rad">Radian</option></select></label></div>
+        <input id="calcDisplay" class="calc-display" inputmode="decimal" autocomplete="off" placeholder="مثال: sin(30)+sqrt(25) أو 2^8">
+        <div class="calc-grid calc-science-grid">
+          <button data-calc="sin(">sin</button><button data-calc="cos(">cos</button><button data-calc="tan(">tan</button><button data-calc="log(">log</button>
+          <button data-calc="asin(">sin⁻¹</button><button data-calc="acos(">cos⁻¹</button><button data-calc="atan(">tan⁻¹</button><button data-calc="ln(">ln</button>
+          <button data-calc="sqrt(">√</button><button data-calc="abs(">abs</button><button data-calc="^2">x²</button><button data-calc="^">xʸ</button>
+          <button data-calc="pi">π</button><button data-calc="e">e</button><button data-calc="!">x!</button><button data-calc="%">%</button>
           <button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button data-calc="/">÷</button>
           <button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button data-calc="*">×</button>
           <button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button data-calc="-">−</button>
           <button data-calc="0">0</button><button data-calc=".">.</button><button data-calc="(">(</button><button data-calc="+">+</button>
           <button data-calc=")">)</button><button data-calc="clear">مسح</button><button data-calc="back">⌫</button><button class="calc-eq" data-calc="=">=</button>
         </div>
-        <div class="sm">تدعم العمليات الأساسية والأقواس.</div>
+        <div class="tool-row" style="margin-top:8px"><button class="btn sm gh" id="calcAskAi" type="button">✦ اشرح / حل بالذكاء الاصطناعي</button><button class="btn sm gh" id="calcCopyResult" type="button">نسخ الناتج</button></div>
+        <div class="sm" id="calcHint">يدعم الكسور والأسس والجذور والمثلثات واللوغاريتمات والثوابت π و e.</div>
       </div>
       <div id="legacyTools" hidden>
 
@@ -1863,18 +1869,49 @@ draw();
    saveLocal();$("simpleRefName").value="";$("simpleRefUrl").value="";drawRefs();showToast("اتحفظ المرجع ✓");
  };
  const display=$("calcDisplay");
+ const angle=()=>$("calcAngle")?.value||"deg";
+ function calculate(input){
+   let src=String(input||"").replace(/×/g,"*").replace(/÷/g,"/").replace(/π/g,"pi").replace(/√/g,"sqrt").replace(/−/g,"-").replace(/\s+/g,"");
+   const tokens=src.match(/(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?|(?:[A-Za-z]+)|[()+\\-*/^%!]/gi);
+   if(!tokens||tokens.join("")!==src)throw Error("صيغة غير مدعومة");
+   let i=0;
+   const peek=()=>tokens[i], take=()=>tokens[i++];
+   const fact=n=>{if(n<0||n>170||!Number.isInteger(n))throw Error("المضروب يحتاج عددًا صحيحًا من 0 إلى 170");let v=1;for(let k=2;k<=n;k++)v*=k;return v};
+   const funcs={sin:x=>Math.sin(angle()==="deg"?x*Math.PI/180:x),cos:x=>Math.cos(angle()==="deg"?x*Math.PI/180:x),tan:x=>Math.tan(angle()==="deg"?x*Math.PI/180:x),asin:x=>{let v=Math.asin(x);return angle()==="deg"?v*180/Math.PI:v},acos:x=>{let v=Math.acos(x);return angle()==="deg"?v*180/Math.PI:v},atan:x=>{let v=Math.atan(x);return angle()==="deg"?v*180/Math.PI:v},log:Math.log10,ln:Math.log,sqrt:Math.sqrt,abs:Math.abs,exp:Math.exp,floor:Math.floor,ceil:Math.ceil};
+   function primary(){
+     let t=take(),v;
+     if(t==="+")return unary();if(t==="-")return -unary();
+     if(t==="("){v=expression();if(take()!==")")throw Error("قوس غير مغلق");}
+     else if(/^\\d/.test(t)||/^\\./.test(t))v=Number(t);
+     else if(t.toLowerCase()==="pi")v=Math.PI;
+     else if(t.toLowerCase()==="e")v=Math.E;
+     else if(funcs[t.toLowerCase()]){if(take()!=="(")throw Error("اكتب قوسًا بعد اسم الدالة");const x=expression();if(take()!==")")throw Error("قوس غير مغلق");v=funcs[t.toLowerCase()](x);}
+     else throw Error("راجع الرقم أو اسم الدالة");
+     if(peek()==="!"){take();v=fact(v)}
+     if(peek()==="%"){take();v/=100}
+     return v;
+   }
+   function unary(){return primary()}
+   function power(){let a=primary();if(peek()==="^"){take();a=Math.pow(a,unaryPower())}return a}
+   function unaryPower(){if(peek()==="+"){take();return unaryPower()}if(peek()==="-"){take();return -unaryPower()}return power()}
+   function term(){let v=power();while(peek()==="*"||peek()==="/"){const op=take(),b=power();v=op==="*"?v*b:v/b}return v}
+   function expression(){let v=term();while(peek()==="+"||peek()==="-"){const op=take(),b=term();v=op==="+"?v+b:v-b}return v}
+   const result=expression();if(i!==tokens.length||!Number.isFinite(result))throw Error("العملية غير صحيحة أو الناتج غير محدود");return result;
+ }
  document.querySelectorAll("[data-calc]").forEach(b=>b.onclick=()=>{
    const v=b.dataset.calc;
    if(v==="clear"){display.value="";return}
    if(v==="back"){display.value=display.value.slice(0,-1);return}
-   if(v==="="){
-     const expr=display.value;
-     if(!expr||!/^[0-9+*/().%\-\s]+$/.test(expr)){showToast("راجع العملية الحسابية");return}
-     try{const result=Function('"use strict";return ('+expr+')')();if(!Number.isFinite(result))throw Error();display.value=String(Math.round((result+Number.EPSILON)*1e10)/1e10)}catch(e){showToast("عملية غير صحيحة")}
-     return;
-   }
-   display.value+=v;
+   if(v==="="){try{const n=calculate(display.value);display.value=String(Number(n.toPrecision(12)));$("calcHint").textContent="الناتج: "+display.value}catch(e){showToast(e.message||"عملية غير صحيحة")}return}
+   display.value+=v;display.focus();
  });
+ display.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();document.querySelector('[data-calc="="]').click()}});
+ $("calcAskAi").onclick=()=>{
+   const q=display.value.trim();if(!q)return showToast("اكتب المسألة الأول");
+   $("khottiAiInput").value="حل واشرح المسألة دي خطوة بخطوة، ووضح القانون والتحقق من الناتج: "+q+". وحدة الزوايا في الآلة: "+(angle()==="deg"?"Degree":"Radian")+". لو فيها جزء مش واضح اسألني بدل التخمين.";
+   $("calculatorPanel").hidden=true;$("khottiAiPanel").scrollIntoView({behavior:"smooth",block:"center"});$("khottiAiInput").focus();$("khottiAiSend").click();
+ };
+ $("calcCopyResult").onclick=()=>{if(!display.value)return; navigator.clipboard?.writeText(display.value).then(()=>showToast("تم نسخ الناتج")).catch(()=>showToast("النسخ غير متاح"))};
  fillRefs();drawRefs();
 })();
 
