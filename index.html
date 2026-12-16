@@ -1378,7 +1378,7 @@ function toolApplyImport(mode){if(!pendingImport)return;const incoming=pendingIm
 if($("toolImportFile"))$("toolImportFile").onchange=e=>{const f=e.target.files[0];if(f)toolImportPreview(f);e.target.value=""};
 /* Focus sessions */
 let fxIv=null,fxStarted=0,fxPausedMs=0,fxPauseAt=0,fxSession=null;
-function fxElapsed(){return fxSession?Math.max(0,Math.floor((Date.now()-fxStarted-fxPausedMs)/1000)):0}
+function fxElapsed(){return fxSession?Math.max(0,Math.floor((Date.now()-fxStarted-fxPausedMs-(fxPauseAt?Date.now()-fxPauseAt:0))/1000)):0}
 function fxFmt(sec){return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(pad).join(":")}
 function fxDraw(){if(!fxSession)return;const elapsed=fxElapsed(),mode=fxSession.mode,limit=fxSession.limit||0,show=mode==="countdown"?Math.max(0,limit-elapsed):elapsed;$("sessionClock").textContent=fxFmt(show);$("sessionNet").textContent="التركيز الصافي: "+hm(Math.max(0,elapsed-(fxSession.distractionSec||0))/60);if(mode==="countdown"&&show===0){fxPause();showToast("انتهى وقت الجلسة")}}
 function fxSaveState(){if(!fxSession)return;cfg.activeSession={session:fxSession,started:fxStarted,pausedMs:fxPausedMs,pauseAt:fxPauseAt};saveLocal()}
@@ -1388,8 +1388,20 @@ function fxFinish(){if(!fxSession)return;const endElapsed=fxElapsed(),net=Math.m
 function fxLogDistraction(){if(!fxSession)return;const reason=$("distractionReason").value;fxSession.distractions.push({reason,at:new Date().toISOString()});fxSession.distractionSec=(fxSession.distractionSec||0)+60;fxSaveState();fxDraw();showToast("اتسجل التشتت: "+reason)}
 if($("sessionStart"))$("sessionStart").onclick=fxStart;if($("sessionPause"))$("sessionPause").onclick=fxPause;if($("sessionFinish"))$("sessionFinish").onclick=fxFinish;if($("sessionDistraction"))$("sessionDistraction").onclick=fxLogDistraction;
 if($("manualSessionAdd"))$("manualSessionAdd").onclick=()=>{const subject=$("sessionSubject").value,mins=Math.max(1,Math.min(1440,+$("manualSessionMinutes").value||0));if(!subject||!mins)return showToast("حدد المادة والمدة");const date=$("manualSessionDate").value||today();cfg.sessions.push({id:"manual"+Date.now(),subject,lesson:$("sessionLesson").value||"جلسة مضافة يدوياً",source:$("sessionSource").value,elapsedSec:mins*60,netSec:mins*60,startedAt:new Date(date+"T12:00").toISOString(),endedAt:new Date(date+"T12:00").toISOString(),date,hour:12,manual:true,distractions:[]});saveLocal();toolRenderAll();$("manualSessionMinutes").value="";showToast("اتضافت الجلسة يدوياً")};
-function toolRenderSessions(){const sessions=cfg.sessions||[],by={};sessions.forEach(x=>by[x.subject]=(by[x.subject]||0)+(x.netSec||0));const analytics=$("sessionAnalytics");analytics.innerHTML="<b>إجمالي التركيز حسب المادة</b>"+(Object.keys(by).length?Object.entries(by).map(([k,v])=>'<div class="tool-item">'+toolEsc(k)+' · '+hm(Math.round(v/60))+'</div>').join(""):'<p class="sm">لسه مفيش جلسات محفوظة.</p>');const hist=$("sessionHistory");hist.innerHTML=sessions.slice(-8).reverse().map(x=>'<div class="tool-item"><b>'+toolEsc(x.subject)+" · "+toolEsc(x.lesson)+'</b><small> '+toolEsc(x.date||"")+' · صافي '+hm(Math.round((x.netSec||0)/60))+' · '+toolEsc(x.source||"")+'</small></div>').join("")}
-if(cfg.activeSession){const a=cfg.activeSession;fxSession=a.session;fxStarted=a.started;fxPausedMs=a.pausedMs||0;fxPauseAt=a.pauseAt||0;if(!fxPauseAt){$("sessionStart").disabled=true;$("sessionPause").disabled=false;$("sessionFinish").disabled=false;$("sessionDistraction").disabled=false;fxIv=setInterval(fxDraw,1000)}else{$("sessionStart").disabled=true;$("sessionPause").disabled=false;$("sessionFinish").disabled=false;$("sessionDistraction").disabled=false;$("sessionPause").textContent="استكمال"}}
+function toolRenderSessions(){
+ const sessions=cfg.sessions||[],by={},week=toolWeekDates(),month=today().slice(0,7);
+ sessions.forEach(x=>by[x.subject]=(by[x.subject]||0)+(x.netSec||0));
+ const sumFor=fn=>sessions.filter(fn).reduce((a,x)=>a+(x.netSec||0),0);
+ const peakHours={};sessions.forEach(x=>peakHours[x.hour??12]=(peakHours[x.hour??12]||0)+(x.netSec||0));
+ const peak=Object.entries(peakHours).sort((a,b)=>b[1]-a[1])[0];
+ const done=tasks.filter(t=>t.d).length,adherence=tasks.length?Math.round(done/tasks.length*100):0;
+ const analytics=$("sessionAnalytics");
+ analytics.innerHTML="<b>تحليلات التركيز</b><div class='tools-grid'><div class='tool-item'>اليوم: "+hm(Math.round(sumFor(x=>x.date===today())/60))+"</div><div class='tool-item'>الأسبوع: "+hm(Math.round(sumFor(x=>week.includes(x.date))/60))+"</div><div class='tool-item'>الشهر: "+hm(Math.round(sumFor(x=>(x.date||"").startsWith(month))/60))+"</div><div class='tool-item'>الالتزام بالمهام: "+adherence+"%</div><div class='tool-item'>ساعة الذروة: "+(peak?pad(+peak[0])+":00":"لا توجد بيانات")+"</div></div>";
+ analytics.innerHTML+=Object.entries(by).map(([k,v])=>'<div class="tool-item">'+toolEsc(k)+' · '+hm(Math.round(v/60))+'</div>').join("");
+ const hist=$("sessionHistory");
+ hist.innerHTML=sessions.slice(-8).reverse().map(x=>'<div class="tool-item"><b>'+toolEsc(x.subject)+" · "+toolEsc(x.lesson)+'</b><small> '+toolEsc(x.date||"")+' · صافي '+hm(Math.round((x.netSec||0)/60))+' · '+toolEsc(x.source||"")+'</small></div>').join("");
+}
+function fxRestore(){if(!cfg.activeSession||fxSession)return;const a=cfg.activeSession;fxSession=a.session;fxStarted=a.started;fxPausedMs=a.pausedMs||0;fxPauseAt=a.pauseAt||0;$("sessionStart").disabled=true;$("sessionPause").disabled=false;$("sessionFinish").disabled=false;$("sessionDistraction").disabled=false;if(fxPauseAt)$("sessionPause").textContent="استكمال";else fxIv=setInterval(fxDraw,1000);fxDraw()}
 window.addEventListener("beforeunload",fxSaveState);
 /* Spaced repetition */
 const reviewOffsets={1:[1,1,2,3],2:[1,3,5,10],3:[1,3,7,14],4:[1,3,7,21],5:[1,3,7,30]};
@@ -1403,7 +1415,7 @@ function toolRenderResources(){const box=$("resourceList");box.innerHTML=(cfg.re
 if($("noteSave"))$("noteSave").onclick=()=>{const subject=$("noteSubject").value,lesson=$("noteLesson").value.trim(),content=$("noteContent").value.trim();if(!subject||!lesson||!content)return showToast("حدد المادة والدرس واكتب الملاحظة");cfg.lessonNotes.push({id:"n"+Date.now(),subject,lesson,content,updatedAt:new Date().toISOString()});saveLocal();$("noteContent").value="";toolRenderNotes();showToast("اتحفظت الملاحظة ✓")};
 function toolRenderNotes(){const q=($("noteSearch").value||"").trim().toLowerCase(),box=$("noteResults");const rows=(cfg.lessonNotes||[]).filter(n=>!q||(n.subject+" "+n.lesson+" "+n.content).toLowerCase().includes(q));box.innerHTML=rows.slice().reverse().map(n=>'<div class="tool-item"><b>'+toolEsc(n.subject)+" · "+toolEsc(n.lesson)+'</b><p>'+toolEsc(n.content)+'</p></div>').join("")||'<div class="tool-item">لا توجد ملاحظات مطابقة.</div>'}
 if($("noteSearch"))$("noteSearch").oninput=toolRenderNotes;
-function toolRenderAll(){toolData();["toolTaskSubject","toolExportSubject","sessionSubject","reviewSubject","mistakeSubject","resourceSubject","noteSubject"].forEach(id=>toolFillSelect(id,id==="toolExportSubject"?"اختر المادة":null));toolRenderWeek();toolRenderSessions();toolRenderReviews();toolRenderMistakes();toolRenderResources();toolRenderNotes()}
+function toolRenderAll(){toolData();["toolTaskSubject","toolExportSubject","sessionSubject","reviewSubject","mistakeSubject","resourceSubject","noteSubject"].forEach(id=>toolFillSelect(id,id==="toolExportSubject"?"اختر المادة":null));toolRenderWeek();fxRestore();toolRenderSessions();toolRenderReviews();toolRenderMistakes();toolRenderResources();toolRenderNotes()}
 toolData();toolRenderAll();
 function renderStudyHub(){const box=$("studyHubContainer");if(!box)return;toolData();const subjects=TOOL_SUBS();box.innerHTML=subjects.map(sub=>{const rs=cfg.resources.filter(r=>r.subject===sub),total=rs.reduce((a,r)=>a+r.total,0),done=rs.reduce((a,r)=>a+r.done,0),notes=cfg.lessonNotes.filter(n=>n.subject===sub).length,ready=total?Math.round(done/total*100):0;return '<div class="tool-item"><b>'+toolEsc(sub)+'</b><div class="tool-progress"><i style="width:'+ready+'%"></i></div><small>إنجاز المصادر '+ready+'% · '+notes+' ملاحظة · جاهزية مبدئية '+ready+'%</small></div>'}).join("")}
 
