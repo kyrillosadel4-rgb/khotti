@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-16-scientific-tools';
+const CACHE_NAME = 'khotti-cache-v2026-12-16-fx991esplus';
 const ASSETS = [
   './',
   './index.html',
