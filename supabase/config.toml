@@ -1,2 +1,5 @@
 [functions.khotti-ai]
 verify_jwt = true
+
+[functions.khotti-feedback]
+verify_jwt = false
