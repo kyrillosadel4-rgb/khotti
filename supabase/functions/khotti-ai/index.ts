@@ -13,6 +13,7 @@ const tools = [
   { type: "function", function: { name: "add_task", description: "Propose adding one study task to the user's plan.", strict: true, parameters: { type: "object", additionalProperties: false, properties: { title: { type: "string" }, subject_code: { type: "string", enum: ["P","C","A","D","E","O"] }, minutes: { type: "integer", minimum: 5, maximum: 600 }, due_date: { type: ["string","null"] } }, required: ["title","subject_code","minutes","due_date"] } } },
   { type: "function", function: { name: "complete_task", description: "Propose marking an existing task complete. Use only an exact task id from the supplied task list.", strict: true, parameters: { type: "object", additionalProperties: false, properties: { id: { type: "string" } }, required: ["id"] } } },
   { type: "function", function: { name: "reschedule_task", description: "Propose changing the due date of an existing task. Use only an exact task id from the supplied task list.", strict: true, parameters: { type: "object", additionalProperties: false, properties: { id: { type: "string" }, due_date: { type: "string" } }, required: ["id","due_date"] } } },
+  { type: "function", function: { name: "update_task", description: "Propose editing the title, subject, duration or due date of an existing task. Use only an exact task id from the supplied task list.", strict: true, parameters: { type: "object", additionalProperties: false, properties: { id: { type: "string" }, title: { type: "string" }, subject_code: { type: "string", enum: ["P","C","A","D","E","O"] }, minutes: { type: "integer", minimum: 5, maximum: 600 }, due_date: { type: ["string","null"] } }, required: ["id","title","subject_code","minutes","due_date"] } } },
   { type: "function", function: { name: "delete_task", description: "Propose deleting an existing task. Use only an exact task id from the supplied task list. The app will ask the user to confirm.", strict: true, parameters: { type: "object", additionalProperties: false, properties: { id: { type: "string" } }, required: ["id"] } } }
 ];
 
@@ -65,7 +66,8 @@ Deno.serve(async (req) => {
       if (action.due_date !== null && !/^\d{4}-\d{2}-\d{2}$/.test(action.due_date)) return json({ reply: "التاريخ مش واضح؛ اكتب التاريخ بشكل محدد.", action: null });
     }
     if (action.type === "reschedule_task" && !/^\d{4}-\d{2}-\d{2}$/.test(action.due_date)) return json({ reply: "التاريخ الجديد مش واضح.", action: null });
-    const labels: Record<string,string> = { add_task: "جهزت إضافة المهمة", complete_task: "جهزت تحديد المهمة كمكتملة", reschedule_task: "جهزت تغيير الموعد", delete_task: "جهزت حذف المهمة" };
+    if (action.type === "update_task" && (!String(action.title || "").trim() || !["P","C","A","D","E","O"].includes(action.subject_code) || !Number.isInteger(action.minutes) || action.minutes < 5 || action.minutes > 600 || (action.due_date !== null && !/^\d{4}-\d{2}-\d{2}$/.test(action.due_date)))) return json({ reply: "بيانات التعديل مش واضحة كفاية.", action: null });
+    const labels: Record<string,string> = { add_task: "جهزت إضافة المهمة", complete_task: "جهزت تحديد المهمة كمكتملة", reschedule_task: "جهزت تغيير الموعد", update_task: "جهزت تعديل المهمة", delete_task: "جهزت حذف المهمة" };
     if (!labels[action.type]) return json({ reply: "العملية دي مش متاحة حاليًا.", action: null });
     return json({ reply: labels[action.type] + ". راجع المعاينة واضغط موافق لو التغيير مناسب.", action });
   } catch (error) {
