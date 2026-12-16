@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-16-calces-lazyload';
+const CACHE_NAME = 'khotti-cache-v2026-12-16-calculator-fix';
 const ASSETS = [
   './',
   './index.html',
