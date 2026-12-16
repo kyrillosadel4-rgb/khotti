@@ -297,9 +297,12 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
   </aside>
 
   <main class="main-col">
-    <div class="upd-bar" id="updBar" hidden>
-      <span>✨ يوجد تحديث جديد للتطبيق جاهز!</span>
-      <button type="button" id="updReloadBtn">تحديث الآن</button>
+    <div class="upd-bar" id="updBar" hidden role="status" aria-live="polite">
+      <span>✨ يوجد تحديث جديد للتطبيق جاهز. تحب تثبّته؟</span>
+      <div class="upd-actions">
+        <button type="button" id="updReloadBtn">تحديث الآن</button>
+        <button type="button" id="updLaterBtn">لاحقًا</button>
+      </div>
     </div>
 
     <header class="top-bar">
@@ -1636,21 +1639,52 @@ if(sb)check();
 
 
 <script>
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("sw.js").then(reg=>{
-    reg.addEventListener("updatefound",()=>{
-      const nw=reg.installing;
-      if(!nw)return;
-      nw.addEventListener("statechange",()=>{
-        if(nw.state==="installed"&&navigator.serviceWorker.controller){
-          const ub=document.getElementById("updBar");
-          if(ub)ub.hidden=false;
+if ("serviceWorker" in navigator) {
+  let updateRegistration = null;
+  let reloadingForUpdate = false;
+  const updateBar = document.getElementById("updBar");
+  const showUpdatePrompt = () => { if (updateBar) updateBar.hidden = false; };
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloadingForUpdate) return;
+    reloadingForUpdate = true;
+    window.location.reload();
+  });
+
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    updateRegistration = reg;
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdatePrompt();
+
+    reg.addEventListener("updatefound", () => {
+      const installing = reg.installing;
+      if (!installing) return;
+      installing.addEventListener("statechange", () => {
+        if (installing.state === "installed" && navigator.serviceWorker.controller) {
+          showUpdatePrompt();
         }
       });
     });
-  }).catch(()=>{});
-  const ubBtn=document.getElementById("updReloadBtn");
-  if(ubBtn)ubBtn.onclick=()=>location.reload();
+
+    // Ask the browser to check for a new version when the app is opened.
+    reg.update().catch(() => {});
+  }).catch(() => {});
+
+  const updateButton = document.getElementById("updReloadBtn");
+  const laterButton = document.getElementById("updLaterBtn");
+
+  if (updateButton) updateButton.addEventListener("click", () => {
+    const waitingWorker = updateRegistration && updateRegistration.waiting;
+    if (!waitingWorker) {
+      if (updateRegistration) updateRegistration.update().catch(() => {});
+      return;
+    }
+    updateButton.disabled = true;
+    waitingWorker.postMessage({ type: "SKIP_WAITING" });
+  });
+
+  if (laterButton) laterButton.addEventListener("click", () => {
+    if (updateBar) updateBar.hidden = true;
+  });
 }
 </script>
 
