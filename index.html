@@ -1874,7 +1874,7 @@ draw();
  const angle=()=>$("calcAngle")?.value||"deg";
  function calculate(input){
    let src=String(input||"").replace(/×/g,"*").replace(/÷/g,"/").replace(/π/g,"pi").replace(/√/g,"sqrt").replace(/−/g,"-").replace(/\s+/g,"");
-   const tokens=src.match(/(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?|(?:[A-Za-z]+)|[()+\\-*/^%!]/gi);
+   const tokens=src.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|(?:[A-Za-z]+)|[()+\-*/^%!]/gi);
    if(!tokens||tokens.join("")!==src)throw Error("صيغة غير مدعومة");
    let i=0;
    const peek=()=>tokens[i], take=()=>tokens[i++];
@@ -1884,7 +1884,7 @@ draw();
      let t=take(),v;
      if(t==="+")return unary();if(t==="-")return -unary();
      if(t==="("){v=expression();if(take()!==")")throw Error("قوس غير مغلق");}
-     else if(/^\\d/.test(t)||/^\\./.test(t))v=Number(t);
+     else if(/^\d/.test(t)||/^\./.test(t))v=Number(t);
      else if(t.toLowerCase()==="pi")v=Math.PI;
      else if(t.toLowerCase()==="e")v=Math.E;
      else if(funcs[t.toLowerCase()]){if(take()!=="(")throw Error("اكتب قوسًا بعد اسم الدالة");const x=expression();if(take()!==")")throw Error("قوس غير مغلق");v=funcs[t.toLowerCase()](x);}
