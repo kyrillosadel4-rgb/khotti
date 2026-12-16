@@ -1,8 +1,9 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-16-fx991esplus';
+const CACHE_NAME = 'khotti-cache-v2026-12-16-calces-workspace';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './calculator.html'
 ];
 
 self.addEventListener('install', (event) => {
