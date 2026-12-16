@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-16-png-icons-v2';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-lecture-workspace-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,9 @@ const ASSETS = [
   './icon-512.png',
   './icon-maskable-512.png',
   './icon-monochrome-512.png',
-  './calculator.html'
+  './calculator.html',
+  './lecture-workspace.js',
+  './lecture-workspace.css'
 ];
 
 self.addEventListener('install', (event) => {
