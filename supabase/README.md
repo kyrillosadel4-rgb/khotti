@@ -1,26 +1,30 @@
-# تفعيل مساعد خطتي الذكي
+# تفعيل مساعد خطتي الذكي باستخدام Gemini
 
-الواجهة والوظائف جاهزة في المستودع، لكن تشغيل النموذج يحتاج نشر Supabase Edge Function وإضافة مفتاح API كـ Secret على الخادم. لا تضع المفتاح في `index.html` أو أي ملف GitHub، ولا ترسله في المحادثة.
+الواجهة والوظائف جاهزة في المستودع. يعمل المساعد عبر Supabase Edge Function، ومفتاح Gemini محفوظ على الخادم فقط. لا تضع المفتاح في `index.html` أو أي ملف GitHub، ولا ترسله في المحادثة.
 
-## 1) أضف المفتاح كـ Secret
+## 1) إنشاء مفتاح Gemini
+- افتح Google AI Studio وأنشئ API key لمشروع Gemini API.
+- استخدم نموذجًا متاحًا ضمن Free Tier، مثل `gemini-3.5-flash-lite`.
+- راجع حدود الاستخدام الحالية في AI Studio؛ المستوى المجاني له حدود وقد تتغير.
+- لا ترسل بيانات شخصية أو حساسة إلى استخدام Free Tier؛ قد تستخدم Google المحتوى لتحسين منتجاتها وفق شروط المستوى المجاني.
+
+## 2) أضف المفتاح إلى Supabase
 من لوحة مشروع Supabase المرتبط بالتطبيق:
-- افتح إعدادات المشروع ثم Edge Functions / Secrets.
-- أضف Secret باسم `OPENAI_API_KEY` وقيمته مفتاح API الخاص بالخدمة.
-- استخدم حساب مالك/ولي أمر مخوّل لإعداد الفوترة؛ استدعاءات API قد تكون مدفوعة حسب الاستخدام.
+- افتح Edge Functions / Secrets.
+- أضف Secret باسم `GEMINI_API_KEY` وقيمته مفتاح Google AI Studio.
+- لا تحتاج إلى `OPENAI_API_KEY` لتشغيل النسخة الحالية.
 
-## 2) انشر الوظيفة
-من جهاز عليه Supabase CLI، افتح مجلد المشروع الذي يحتوي مجلد `supabase` ثم نفّذ:
+## 3) انشر الوظيفة
+عند تحديث `supabase/functions/khotti-ai/index.ts` على فرع `main`، سيبدأ GitHub Actions النشر تلقائيًا إذا كانت Secrets التالية مضبوطة في المستودع:
+- `SUPABASE_ACCESS_TOKEN`
+- `SUPABASE_PROJECT_ID` = `brgxtciiizvcuawcveeu`
 
-```bash
-supabase login
-supabase link --project-ref brgxtciiizvcuawcveeu
-supabase functions deploy khotti-ai
-```
+يمكن أيضًا تشغيل Workflow يدويًا من تبويب Actions.
 
 إعداد `supabase/config.toml` يفرض التحقق من جلسة المستخدم المسجّل قبل تشغيل الوظيفة.
 
-## 3) اختبر داخل التطبيق
-- افتح تطبيق خطتي وسجّل الدخول بحساب معتمد.
+## 4) اختبر داخل التطبيق
+- افتح تطبيق خطتي وسجّل الدخول بحسابك.
 - افتح «أدواتك» ثم «مساعد الذكاء الاصطناعي».
 - جرّب: «ضيف فيزياء 60 دقيقة لبكرة».
 - راجع بطاقة التغيير واضغط «موافق، نفّذ» لتطبيقه.
