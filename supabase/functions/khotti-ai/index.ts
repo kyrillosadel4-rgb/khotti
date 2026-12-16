@@ -77,6 +77,52 @@ Deno.serve(async (req) => {
     const message = String(body.message || "").trim().slice(0, 2000);
     if (!message) return json({ error: "اكتب طلبك الأول." }, 400);
 
+    if (body.mode === "workspace") {
+      const task = String(body.workspaceTask || "explanation").slice(0, 40);
+      const subject = String(body.subject || "غير محدد").slice(0, 80);
+      const docName = String(body.documentName || "المحاضرة").slice(0, 120);
+      const question = String(body.question || "").slice(0, 1200);
+      const pageItems = Array.isArray(body.pages) ? body.pages.slice(0, 8).map((p: any) => ({ page: Math.max(1, Math.min(10000, Number(p.page) || 1)), text: String(p.text || "").slice(0, 9000) })).filter((p: any) => p.text.trim()) : [];
+      if (!pageItems.length) return json({ error: "لم يصل نص صفحات قابل للشرح." }, 400);
+      const prompts: Record<string, string> = {
+        explanation: "اشرح كل صفحة على حدة وبالترتيب: الفكرة العامة، شرح تفصيلي منظم، أهم النقاط والقوانين والتعريفات، ومثال عند الحاجة. لا تدمج الصفحات ولا تخترع معلومات. وضح ما لا يظهر في النص.",
+        summary: "لخّص كل صفحة منفصلة ثم استخرج أهم النقاط والقوانين والمصطلحات للمراجعة.",
+        quiz: "أنشئ اختبار اختيار من متعدد. أخرج JSON صالحًا فقط بالشكل {\"questions\":[{\"page\":1,\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"answer\":0,\"explanation\":\"...\"}]}. answer رقم من 0 إلى 3.",
+        review_quiz: "أنشئ اختبار اختيار من متعدد مخصصًا لنقاط الضعف السابقة. أخرج JSON صالحًا فقط بالشكل {\"questions\":[{\"page\":1,\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"answer\":0,\"explanation\":\"...\"}]}.",
+        essay: "أنشئ أسئلة مقالية متنوعة من الصفحات مع عناصر الإجابة النموذجية.",
+        flashcards: "أنشئ بطاقات مراجعة قصيرة. أخرج JSON صالحًا فقط كمصفوفة [{\"front\":\"سؤال أو مصطلح\",\"back\":\"الإجابة\"}].",
+        mindmap: "حوّل المحتوى إلى خريطة ذهنية نصية متدرجة بعناوين رئيسية وفرعية وروابط بين الأفكار.",
+        ask: "أجب عن سؤال الطالب اعتمادًا على الصفحات فقط. إذا لم توجد المعلومة فقل ذلك بوضوح."
+      };
+      const system = [
+        "أنت مدرس خبير لطلاب الثانوية العامة في مصر. اشرح بالعربية التعليمية الواضحة، واستخدم المصطلحات الإنجليزية بين قوسين عند الحاجة.",
+        "اعتمد على الصفحات المرفقة فقط ولا تنسب للمنهج معلومة غير موجودة. لا تختلق أرقام صفحات أو قوانين. اذكر رقم الصفحة.",
+        "المادة: " + subject + ". الملف: " + docName + ".",
+        prompts[task] || prompts.explanation,
+        "عدد أسئلة الاختبار المطلوب: " + Math.max(3, Math.min(12, Number(body.count) || 5)) + ".",
+        "نقاط الضعف السابقة: " + JSON.stringify(Array.isArray(body.weakPoints) ? body.weakPoints.slice(0, 20) : []) + "."
+      ].join("\n");
+      const contents = [{ role: "user", parts: [
+        { text: "نص الصفحات:\n" + pageItems.map((p: any) => "=== PAGE " + p.page + " ===\n" + p.text).join("\n\n") },
+        ...(question ? [{ text: "سؤال الطالب: " + question }] : [])
+      ] }];
+      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
+        method: "POST", headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents,
+          generationConfig: { temperature: 0.25, maxOutputTokens: task === "explanation" ? 7000 : 4500,
+            ...(task === "quiz" || task === "review_quiz" || task === "flashcards" ? { responseMimeType: "application/json" } : {}) } })
+      });
+      const result = await upstream.json();
+      if (!upstream.ok) {
+        const detail = result?.error?.message || "";
+        if (upstream.status === 429) return json({ error: "وصلت لحد الاستخدام الحالي في Gemini. جرّب بعد تجدد الحصة." }, 429);
+        return json({ error: "تعذر توليد المحتوى الدراسي. " + detail.slice(0, 200) }, 502);
+      }
+      const parts = result?.candidates?.[0]?.content?.parts || [];
+      const reply = parts.filter((p: any) => typeof p.text === "string").map((p: any) => p.text).join("\n").trim();
+      return json({ reply: reply || "لم يصل محتوى من النموذج. جرّب مرة أخرى." });
+    }
+
     const tasksIn = Array.isArray(body.tasks) ? body.tasks.slice(0, 80) : [];
     const safeTasks = tasksIn.map((t: any) => ({
       id: String(t.id || "").slice(0, 80),
