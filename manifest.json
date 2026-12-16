@@ -9,9 +9,12 @@
   "orientation": "portrait",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#f3f6fd",
-  "theme_color": "#172a80",
-  "categories": ["education", "productivity"],
+  "background_color": "#0B1020",
+  "theme_color": "#0B1020",
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
