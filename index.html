@@ -546,6 +546,7 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
         <button class="simple-tool ai-tool" id="openAiHelper" type="button"><span>✦</span><b>مساعد الذكاء الاصطناعي</b><small>اسأل عن شرح أو حل أو خطة مذاكرة</small></button>
         <button class="simple-tool" id="showReferences" type="button"><span>📚</span><b>مراجعي ومصادري</b><small>احتفظ بالكتب والمذكرات والروابط</small></button>
         <button class="simple-tool" id="showCalculator" type="button"><span>⌗</span><b>آلة حاسبة</b><small>حسابات سريعة داخل التطبيق</small></button>
+        <button class="simple-tool" id="openPomodoroTool" type="button"><span>🍅</span><b>بومودورو</b><small>جلسات تركيز وراحة متتابعة</small></button>
       </div>
       <div class="card simple-panel ai-agent-card" id="khottiAiPanel">
         <div class="ai-agent-head">
@@ -1861,6 +1862,7 @@ draw();
  function escRef(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
  $("showReferences").onclick=()=>{$("referencePanel").hidden=!$("referencePanel").hidden;$("calculatorPanel").hidden=true;fillRefs();drawRefs()};
  $("showCalculator").onclick=()=>{$("calculatorPanel").hidden=!$("calculatorPanel").hidden;$("referencePanel").hidden=true};
+ $("openPomodoroTool").onclick=()=>{document.querySelector('[data-tab="pomo"]').click()};
  $("openAiHelper").onclick=()=>{ $("khottiAiPanel").scrollIntoView({behavior:"smooth",block:"center"});$("khottiAiInput").focus(); };
  $("simpleRefAdd").onclick=()=>{
    const subject=$("simpleRefSubject").value,name=$("simpleRefName").value.trim(),type=$("simpleRefType").value,url=$("simpleRefUrl").value.trim();
