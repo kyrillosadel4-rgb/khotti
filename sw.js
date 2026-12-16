@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-16-calculator-fix';
+const CACHE_NAME = 'khotti-cache-v2026-12-16-calculator-deferred';
 const ASSETS = [
   './',
   './index.html',
