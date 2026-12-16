@@ -1887,6 +1887,9 @@ draw();
  };
  const display=$("calcDisplay");
  const angle=()=>$("calcAngle")?.value||"deg";
+ const modeLabel=$("calcModeLabel");
+ const syncAngleLabel=()=>{if(modeLabel)modeLabel.textContent=angle().toUpperCase()};
+ $("calcAngle")?.addEventListener("change",syncAngleLabel);syncAngleLabel();
  function calculate(input){
    let src=String(input||"").replace(/×/g,"*").replace(/÷/g,"/").replace(/π/g,"pi").replace(/√/g,"sqrt").replace(/−/g,"-").replace(/\s+/g,"");
    const tokens=src.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|(?:[A-Za-z]+)|[()+\-*/^%!]/gi);
