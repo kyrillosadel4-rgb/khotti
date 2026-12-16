@@ -1,9 +1,13 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-16-app-icon-v1';
+const CACHE_NAME = 'khotti-cache-v2026-12-16-png-icons-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './icon-monochrome-512.png',
   './calculator.html'
 ];
 
