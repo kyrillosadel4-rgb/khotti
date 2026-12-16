@@ -339,7 +339,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
-<link rel="stylesheet" href="lecture-workspace.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="stylesheet" href="lecture-workspace.css"><link rel="stylesheet" href="help-guide.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 
@@ -377,6 +377,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
         <span class="net-pill" id="netPill"><i></i><span id="netTxt">متصل</span></span>
       </div>
       <div class="top-actions" id="topActions">
+        <button class="pill-btn" id="helpGuideBtn" type="button" aria-haspopup="dialog">❔ شرح الاستخدام</button>
         <button class="pill-btn" id="deepFocusBtn" type="button" style="border-color:rgba(239,68,68,.45);color:var(--danger)">⛔ وضع العزل</button>
         <button class="pill-btn" id="coachb" type="button">🧠 نصيحة</button>
         <button class="icon-btn" id="refreshb" type="button" title="تحديث">🔄</button>
@@ -2050,5 +2051,6 @@ draw();
 })();
 </script>
 
+<script src="help-guide.js"></script>
 </body>
 </html>
