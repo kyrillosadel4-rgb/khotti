@@ -339,7 +339,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
-<link rel="stylesheet" href="lecture-workspace.css"><link rel="stylesheet" href="help-guide.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="stylesheet" href="lecture-workspace.css"><link rel="stylesheet" href="help-guide.css"><link rel="stylesheet" href="feedback.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 
@@ -735,6 +735,20 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     </section>
   </main>
 </div>
+
+<section class="feedback-dock" aria-label="Feedback">
+<button class="feedback-dock-btn" id="feedbackOpen" type="button"><span class="feedback-dock-icon">💬</span><span><b>رأيك يهمنا</b><small>اقتراح؟ مشكلة؟ ابعتلنا Feedback</small></span><span class="feedback-dock-arrow">←</span></button>
+</section>
+<div class="feedback-modal-bg" id="feedbackModal" hidden>
+<section class="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+<div class="feedback-modal-head"><div><span class="feedback-kicker">KHOTTI · FEEDBACK</span><h2 id="feedbackTitle">رأيك يطوّر خطتي 💚</h2><p>رسالتك بتتسجل مباشرة في صندوق الملاحظات.</p></div><button class="feedback-close" id="feedbackClose" type="button" aria-label="إغلاق">×</button></div>
+<form id="feedbackForm">
+<label for="feedbackType">نوع الرسالة</label><select id="feedbackType" required><option value="اقتراح">💡 اقتراح ميزة</option><option value="مشكلة تقنية">🐛 مشكلة أو Bug</option><option value="شكوى">⚠️ شكوى</option><option value="تقييم">⭐ تقييم التطبيق</option><option value="أخرى">💬 ملاحظة أخرى</option></select>
+<label for="feedbackMessage">اكتب رسالتك</label><textarea id="feedbackMessage" rows="5" maxlength="1500" placeholder="قولنا إيه اللي حصل أو إيه اللي نفسك يتضاف..." required></textarea><div class="feedback-count"><span id="feedbackCount">0</span>/1500</div>
+<label for="feedbackContact">وسيلة تواصل (اختياري)</label><input id="feedbackContact" type="text" maxlength="120" placeholder="إيميل أو وسيلة تواصل لو محتاج رد">
+<input id="feedbackWebsite" class="feedback-honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn feedback-submit" id="feedbackSubmit" type="submit">إرسال Feedback ↗</button><p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite">هتتسجل رسالتك كبلاغ مستقل على GitHub.</p>
+</form></section></div>
 
 <nav class="bottom-nav" id="bottomNav">
   <button class="bnav-btn active" data-tab="home"><span class="ico">🏠</span><span>الموجز</span></button>
@@ -2052,5 +2066,6 @@ draw();
 </script>
 
 <script src="help-guide.js"></script>
+<script src="feedback.js"></script>
 </body>
 </html>
