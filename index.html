@@ -257,6 +257,18 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 .simple-tool:active{transform:scale(.98)}.simple-tool:hover{border-color:var(--acc)}
 .simple-tool>span{font-size:1.45rem;color:var(--acc)}.simple-tool b{font-size:.87rem}.simple-tool small{font-size:.7rem;color:var(--mut);line-height:1.6}
 .simple-tool.ai-tool{background:linear-gradient(145deg,rgba(34,197,94,.12),var(--card));border-color:rgba(34,197,94,.35)}
+.ai-agent-card{border:1px solid rgba(34,197,94,.38);background:linear-gradient(155deg,rgba(34,197,94,.09),var(--card));}
+.ai-agent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ai-agent-status{font-size:.7rem;color:var(--mut);padding:4px 8px;border:1px solid var(--line);border-radius:20px}
+.ai-chat-log{display:grid;gap:9px;max-height:360px;overflow:auto;padding:8px 2px}
+.ai-msg{max-width:92%;padding:10px 12px;border-radius:13px;background:var(--card2);border:1px solid var(--line);font-size:.82rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-msg.user{margin-inline-start:auto;background:var(--acc-soft);border-color:rgba(34,197,94,.25)}
+.ai-agent-input{display:flex;gap:7px;align-items:flex-end}
+.ai-agent-input textarea{min-height:48px;max-height:120px;resize:vertical;flex:1}
+.ai-action-preview{padding:11px;border:1px dashed var(--acc);border-radius:12px;background:var(--acc-soft);font-size:.8rem}
+.ai-agent-foot{font-size:.7rem;color:var(--mut);line-height:1.7}
+@media(max-width:430px){.simple-tool-grid{grid-template-columns:1fr}.ai-agent-input{align-items:stretch}.ai-agent-input .btn{padding-inline:10px}}
+
 .simple-panel{animation:panelIn .22s ease both}.simple-ref-list{display:grid;gap:8px;margin-top:14px}
 .simple-ref{padding:11px;border:1px solid var(--line);background:var(--card2);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .simple-ref a{color:var(--acc);text-decoration:none}.simple-ref small{display:block;color:var(--mut)}
@@ -535,6 +547,23 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
         <button class="simple-tool" id="showReferences" type="button"><span>📚</span><b>مراجعي ومصادري</b><small>احتفظ بالكتب والمذكرات والروابط</small></button>
         <button class="simple-tool" id="showCalculator" type="button"><span>⌗</span><b>آلة حاسبة</b><small>حسابات سريعة داخل التطبيق</small></button>
       </div>
+      <div class="card simple-panel ai-agent-card" id="khottiAiPanel">
+        <div class="ai-agent-head">
+          <div class="card-title" style="margin:0">✦ مساعد خطتي الذكي</div>
+          <span class="ai-agent-status" id="khottiAiStatus">يتحقق من الاتصال…</span>
+        </div>
+        <p class="sm" style="margin:7px 0 10px">يفهم خطتك ومهامك، ويقترح تعديلات ينفذها داخل التطبيق بعد موافقتك.</p>
+        <div class="ai-chat-log" id="khottiAiLog" aria-live="polite">
+          <div class="ai-msg">أقدر أراجع مهامك، أضيف مهمة، أعلّم مهمة كمكتملة، أغيّر موعدها أو أحذفها بعد تأكيدك. جرّب: «ضيف فيزياء 60 دقيقة لبكرة».</div>
+        </div>
+        <div id="khottiAiAction" hidden></div>
+        <div class="ai-agent-input">
+          <textarea id="khottiAiInput" rows="2" maxlength="2000" placeholder="اكتب طلبك… مثال: إيه أكتر مادة متراكمة عندي؟"></textarea>
+          <button class="btn" id="khottiAiSend" type="button">إرسال</button>
+        </div>
+        <div class="ai-agent-foot">التعديلات لا تُنفذ تلقائيًا. هتشوف ملخص التغيير وتوافق عليه قبل ما يتطبق. بيانات المهام بتتبعت لخدمة الذكاء الاصطناعي عشان تفهم طلبك، ومفتاح الخدمة محفوظ على الخادم مش داخل التطبيق.</div>
+      </div>
+
       <div class="card simple-panel" id="referencePanel" hidden>
         <div class="card-title">📚 مراجعك الدراسية</div>
         <div class="tool-row"><select id="simpleRefSubject"></select><select id="simpleRefType"><option>كتاب شرح</option><option>كتاب تدريبات</option><option>مذكرة</option><option>فيديو / منصة</option><option>رابط آخر</option></select></div>
@@ -1503,6 +1532,7 @@ loadLocal();toolData();applyTheme();updateNet();render();toolRenderAll();
 (()=>{
 const SB_URL="https://brgxtciiizvcuawcveeu.supabase.co",SB_KEY="sb_publishable_figMXHyybCTUelWU876jXg_Smn_VMh1";
 const sb=(SB_URL&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
+window.khottiSupabase=sb;
 const wrap=$("appShell"),msg=t=>{if($("gMsg"))$("gMsg").textContent=t};
 let mode="login",isAdmin=false,added=false;
 
@@ -1825,10 +1855,7 @@ draw();
  function escRef(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
  $("showReferences").onclick=()=>{$("referencePanel").hidden=!$("referencePanel").hidden;$("calculatorPanel").hidden=true;fillRefs();drawRefs()};
  $("showCalculator").onclick=()=>{$("calculatorPanel").hidden=!$("calculatorPanel").hidden;$("referencePanel").hidden=true};
- $("openAiHelper").onclick=()=>{
-   const prompt="أنت مساعد مذاكرة لطالب ثانوية عامة في مصر. ساعدني بالعربية المصرية، واشرح خطوة بخطوة وبما يناسب منهج الثانوية العامة فقط. اسألني عن المادة والدرس إذا لم أحددهما.";
-   window.open("https://chatgpt.com/?q="+encodeURIComponent(prompt),"_blank","noopener");
- };
+ $("openAiHelper").onclick=()=>{ $("khottiAiPanel").scrollIntoView({behavior:"smooth",block:"center"});$("khottiAiInput").focus(); };
  $("simpleRefAdd").onclick=()=>{
    const subject=$("simpleRefSubject").value,name=$("simpleRefName").value.trim(),type=$("simpleRefType").value,url=$("simpleRefUrl").value.trim();
    if(!subject||!name){showToast("اختار المادة واكتب اسم المرجع");return}
@@ -1852,5 +1879,72 @@ draw();
 })();
 
 </script>
+
+<script>
+(()=> {
+ const $ai=id=>document.getElementById(id);
+ const log=$ai("khottiAiLog"), input=$ai("khottiAiInput"), send=$ai("khottiAiSend"), status=$ai("khottiAiStatus"), actionBox=$ai("khottiAiAction");
+ if(!log||!input||!send||!status||!actionBox)return;
+ const endpoint="https://brgxtciiizvcuawcveeu.supabase.co/functions/v1/khotti-ai";
+ let pending=null,busy=false;
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function line(text,who="assistant"){const d=document.createElement("div");d.className="ai-msg"+(who==="user"?" user":"");d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight}
+ function setStatus(t){status.textContent=t}
+ function taskContext(){return tasks.slice(0,80).map(t=>({id:t.id,title:t.l,subject:t.cn||SUB[t.s]||"أخرى",subject_code:t.s,minutes:t.m,due_date:t.f||null,completed:!!t.d}));}
+ function actionLabel(a){
+   const subject=SUB[a.subject_code]||"المادة";
+   if(a.type==="add_task")return "إضافة مهمة: "+a.title+" · "+subject+" · "+a.minutes+" دقيقة"+(a.due_date?" · "+a.due_date:"");
+   const t=tasks.find(x=>x.id===a.id),name=t?t.l:"المهمة المحددة";
+   if(a.type==="complete_task")return "تحديد المهمة كمكتملة: "+name;
+   if(a.type==="reschedule_task")return "تغيير موعد "+name+" إلى "+a.due_date;
+   if(a.type==="delete_task")return "حذف المهمة: "+name;
+   return "تغيير داخل التطبيق";
+ }
+ function preview(a){
+   pending=a;actionBox.hidden=false;
+   actionBox.innerHTML='<div class="ai-action-preview"><b>اقتراح المساعد — محتاج موافقتك</b><p style="margin:7px 0">'+esc(actionLabel(a))+'</p><div class="row"><button class="btn sm" id="khottiAiApply" type="button">موافق، نفّذ</button><button class="btn sm gh" id="khottiAiCancel" type="button">إلغاء</button></div></div>';
+   $ai("khottiAiApply").onclick=applyAction;
+   $ai("khottiAiCancel").onclick=()=>{pending=null;actionBox.hidden=true;line("تمام، ألغيت التغيير.","assistant")};
+ }
+ function applyAction(){
+   const a=pending;if(!a)return;
+   if(a.type==="add_task"){
+     if(!["P","C","A","D","E","O"].includes(a.subject_code)||!String(a.title||"").trim())return line("الاقتراح ناقص بيانات، مش هننفذه.","assistant");
+     addTasks([{s:a.subject_code,l:a.title,m:a.minutes,p:3,f:a.due_date||""}],"","");
+   }else{
+     const t=tasks.find(x=>x.id===a.id);if(!t)return line("المهمة دي مش موجودة دلوقتي؛ حدّث المحادثة وجرّب تاني.","assistant");
+     if(a.type==="complete_task"){if(!t.d){t.d=today();addStudyMinutes(t,t.m);if(timer.id===t.id)stopTimer();}}
+     else if(a.type==="reschedule_task"){if(!/^\d{4}-\d{2}-\d{2}$/.test(a.due_date)||Number.isNaN(Date.parse(a.due_date+"T12:00:00")))return line("التاريخ المقترح غير صالح.","assistant");t.f=a.due_date;}
+     else if(a.type==="delete_task"){if(timer.id===t.id)stopTimer();tasks=tasks.filter(x=>x.id!==t.id);}
+     else return line("نوع التغيير غير مدعوم.","assistant");
+     saveLocal();render();
+   }
+   pending=null;actionBox.hidden=true;line("تم تنفيذ التغيير داخل خطتك ✓","assistant");
+ }
+ async function ask(){
+   const message=input.value.trim();if(!message||busy)return;
+   const client=window.khottiSupabase;
+   if(!client){line("خدمة الحسابات مش جاهزة في التطبيق.","assistant");return}
+   busy=true;send.disabled=true;line(message,"user");input.value="";setStatus("المساعد بيفكر…");
+   try{
+     const {data:{session}}=await client.auth.getSession();
+     if(!session?.access_token)throw new Error("LOGIN_REQUIRED");
+     const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":"sb_publishable_figMXHyybCTUelWU876jXg_Smn_VMh1"},body:JSON.stringify({message,tasks:taskContext(),profile:{stage:cfg.stage,track:cfg.track,dream:cfg.dream}})});
+     const data=await response.json().catch(()=>({}));
+     if(!response.ok)throw new Error(data.error||"تعذر الاتصال بخدمة المساعد.");
+     line(data.reply||"وصلتني رسالتك.","assistant");
+     if(data.action)preview(data.action);
+     setStatus("متصل");
+   }catch(e){
+     const msg=e.message==="LOGIN_REQUIRED"?"سجّل دخولك الأول عشان المساعد يقدر يقرأ خطتك بأمان.":e.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي لسه محتاجة تفعيل على الخادم.":"حصلت مشكلة: "+e.message;
+     line(msg,"assistant");setStatus("غير متصل");
+   }finally{busy=false;send.disabled=false}
+ }
+ send.addEventListener("click",ask);
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}});
+ setStatus("جاهز بعد تفعيل الخدمة");
+})();
+</script>
+
 </body>
 </html>
