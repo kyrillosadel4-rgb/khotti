@@ -339,6 +339,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
+<link rel="stylesheet" href="lecture-workspace.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 
@@ -352,6 +353,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     <button class="nav-item" data-tab="tasks">✅ المهام والمخطط</button>
     <button class="nav-item" data-tab="pomo">🍅 بومودورو</button>
 <button class="nav-item" data-tab="timetable">📅 الجدول الدراسي</button>
+    <button class="nav-item" data-tab="lectures">📖 مذاكرة المحاضرات</button>
     <button class="nav-item" data-tab="calendar">🗓️ التقويم</button>
     <button class="nav-item" data-tab="plan">🎓 الخطة والمعدل</button>
     <button class="nav-item" data-tab="tools">🧰 أدوات</button>
@@ -586,6 +588,21 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     </section>
 
 
+<section id="tab-lectures" class="tab-view" hidden>
+<div class="lw-hero"><div class="lw-kicker">KHOTTI · AI WORKSPACE</div><h2>مذاكرة المحاضرات بالذكاء الاصطناعي</h2><p class="sm">حوّل ملف المحاضرة إلى خطة صفحات وجلسات، واشرح كل صفحة واختبر نفسك وتابع نقاط ضعفك.</p><div id="lwStatus" class="lw-gold">ارفع ملف المحاضرة للبدء</div></div>
+<div class="lw-card"><div class="lw-card-head"><b>١. ملف المحاضرة</b><span class="lw-gold">PDF / TXT</span></div><div class="lw-grid"><label class="lw-field">المادة<select id="lwSubject"></select></label><label class="lw-field">ملف المحاضرة<input id="lwFile" type="file" accept=".pdf,.txt,application/pdf,text/plain"></label></div><p id="lwDocInfo" class="sm">ارفع ملف PDF نصي أو TXT</p><button class="btn sm gh" id="lwClear">مسح الملف والبيانات</button><p class="sm">الملفات المصورة ضوئيًا لا تعمل في هذه النسخة. يتم حفظ النص المستخرج ونتائجك على هذا الجهاز.</p></div>
+<div class="lw-card"><div class="lw-card-head"><b>٢. إعداد خطة مخصصة</b><span class="lw-gold">CUSTOM PLAN</span></div><div class="lw-grid">
+<label class="lw-field">من صفحة<input id="lwFrom" type="number" min="1" value="1"></label><label class="lw-field">إلى صفحة<input id="lwTo" type="number" min="1" value="1"></label>
+<label class="lw-field">سرعة المذاكرة<select id="lwRate"><option value="relaxed">هادئ · 3 صفحات/ساعة</option><option value="balanced" selected>متوازن · 5 صفحات/ساعة</option><option value="fast">سريع · 8 صفحات/ساعة</option></select></label><label class="lw-field">تعديل الصفحات/ساعة<input id="lwRateCustom" type="number" min="1" max="30" value="5"></label>
+<label class="lw-field">ساعات المذاكرة يوميًا<input id="lwDaily" type="number" min=".5" max="16" step=".5" value="3"></label><label class="lw-field">مدة الجلسة<select id="lwSession"><option>25</option><option selected>45</option><option>60</option><option>90</option></select></label>
+<label class="lw-field">بداية الوقت<input id="lwStart" type="time" value="16:00"></label><label class="lw-field">نهاية الوقت<input id="lwEnd" type="time" value="22:00"></label><label class="lw-field">الراحة<select id="lwBreak"><option>5</option><option selected>10</option><option>15</option></select></label><label class="lw-field">نوع الخطة<select id="lwPlanType"><option value="day">خطة يومية</option><option value="week" selected>خطة أسبوعية</option></select></label></div>
+<p class="sm"><label><input type="checkbox" id="lwUnexplained"> الصفحات غير المشروحة فقط</label>　<label><input type="checkbox" id="lwFinalReview" checked> مراجعة نهائية</label></p><button class="btn lw-gold-btn" id="lwBuild" disabled>إنشاء معاينة الخطة</button><div id="lwPlanPreview" hidden><p id="lwPlanMeta" class="lw-gold"></p><div id="lwPlanList"></div><button class="btn lw-gold-btn" id="lwApprove">اعتماد الخطة</button></div></div>
+<div class="lw-card"><div class="lw-card-head"><b>٣. الجلسة القادمة</b><span class="lw-gold">NEXT SESSION</span></div><div id="lwNext"><p class="lw-muted">أنشئ الخطة واعتمدها لبدء أول جلسة.</p></div><p id="lwProgressText" class="sm"></p><div class="lw-progress"><i id="lwProgressFill"></i></div><div id="lwTimer" class="lw-timer">45:00</div><div class="lw-grid"><button class="btn" id="lwPause">إيقاف مؤقت</button><button class="btn gh" id="lwFinish">إنهاء الجلسة</button></div></div>
+<div class="lw-card"><div class="lw-card-head"><b>٤. مساحة الشرح والمراجعة</b><span class="lw-gold">AI WORKSPACE</span></div><div class="lw-grid"><label class="lw-field">عدد أسئلة الاختبار<input id="lwCount" type="number" min="3" max="12" value="5"></label><label class="lw-field">الشرح الأساسي<button class="btn lw-gold-btn" id="lwExplain" disabled>شرح صفحة بصفحة</button></label></div>
+<div class="lw-tabs"><button data-lw-tab="explanation" class="active">Explanation</button><button data-lw-tab="summary">Summary</button><button data-lw-tab="quiz">Quiz</button><button data-lw-tab="essay">Essay</button><button data-lw-tab="flashcards">Flashcards</button><button data-lw-tab="mindmap">Mind map</button><button data-lw-tab="weak">Weak Points</button></div>
+<div class="lw-grid"><label class="lw-field">أداة المذاكرة<select id="lwAction"><option value="summary">تلخيص</option><option value="quiz">اختبار اختيارات</option><option value="essay">أسئلة مقالية</option><option value="flashcards">بطاقات مراجعة</option><option value="mindmap">خريطة ذهنية</option></select></label><button class="btn" id="lwRun">إنشاء المحتوى</button></div><div id="lwOutput" class="lw-card" hidden></div><div class="lw-grid"><label class="lw-field">اسأل عن الشرح<textarea id="lwQuestion" rows="2" placeholder="اكتب سؤالك عن الصفحات…"></textarea></label><button class="btn lw-gold-btn" id="lwAsk">إرسال السؤال</button></div></div>
+<div class="lw-card"><div class="lw-card-head"><b>٥. تحليل نقاط الضعف</b><span class="lw-gold"><span id="lwWeakCount">0</span> صفحات</span></div><div id="lwWeakList"></div><button class="btn lw-gold-btn" id="lwReviewQuiz">اختبار مخصص للأخطاء</button></div>
+</section>
     <section id="tab-tools" class="tab-view" hidden>
       <div class="tools-welcome">
         <div class="tools-kicker">مساحة مساعدة</div>
@@ -722,6 +739,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
   <button class="bnav-btn active" data-tab="home"><span class="ico">🏠</span><span>الموجز</span></button>
   <button class="bnav-btn" data-tab="tasks"><span class="ico">✅</span><span>المهام</span></button>
   <button class="bnav-btn" data-tab="timetable"><span class="ico">📅</span><span>الجدول</span></button>
+  <button class="bnav-btn" data-tab="lectures"><span class="ico">📖</span><span>المحاضرات</span></button>
   <button class="bnav-btn" data-tab="tools"><span class="ico">🧰</span><span>أدوات</span></button>
   <button class="bnav-btn" data-tab="plan"><span class="ico">🎓</span><span>الخطة</span></button>
   <button class="bnav-btn" data-tab="settings"><span class="ico">⚙️</span><span>الإعدادات</span></button>
@@ -1570,6 +1588,7 @@ function renderStudyHub(){const box=$("studyHubContainer");if(!box)return;toolDa
 
 loadLocal();toolData();applyTheme();updateNet();render();toolRenderAll();
 </script>
+<script src="lecture-workspace.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (()=>{
