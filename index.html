@@ -77,7 +77,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav-item.active{background:var(--acc-soft);color:var(--acc);font-weight:700}
 .bottom-nav{
   position:fixed;bottom:0;left:0;right:0;z-index:35;background:var(--card);
-  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(8,1fr);  padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);  padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));
 }
 .bnav-btn{
   border:0;background:transparent;color:var(--mut);padding:6px 2px;font-size:.66rem;
@@ -247,6 +247,26 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 .undo-bar button{border:0;background:var(--acc);color:var(--on-acc);border-radius:8px;padding:5px 10px;font-weight:700}
 @media(min-width:860px){.undo-bar{bottom:20px}}
 
+
+/* Simple, polished study tools */
+.tools-welcome{padding:22px 18px;margin-bottom:12px;border-radius:20px;background:radial-gradient(circle at 12% 0%,rgba(34,197,94,.20),transparent 42%),linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--line)}
+.tools-kicker{color:var(--acc);font-size:.76rem;font-weight:700}
+.tools-welcome h2{margin:5px 0;font-size:1.35rem}.tools-welcome p{margin:0;color:var(--mut);font-size:.84rem}
+.simple-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.simple-tool{min-width:0;text-align:right;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:16px 13px;border-radius:17px;display:flex;flex-direction:column;gap:6px;cursor:pointer;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
+.simple-tool:active{transform:scale(.98)}.simple-tool:hover{border-color:var(--acc)}
+.simple-tool>span{font-size:1.45rem;color:var(--acc)}.simple-tool b{font-size:.87rem}.simple-tool small{font-size:.7rem;color:var(--mut);line-height:1.6}
+.simple-tool.ai-tool{background:linear-gradient(145deg,rgba(34,197,94,.12),var(--card));border-color:rgba(34,197,94,.35)}
+.simple-panel{animation:panelIn .22s ease both}.simple-ref-list{display:grid;gap:8px;margin-top:14px}
+.simple-ref{padding:11px;border:1px solid var(--line);background:var(--card2);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.simple-ref a{color:var(--acc);text-decoration:none}.simple-ref small{display:block;color:var(--mut)}
+.calc-display{font-size:1.5rem!important;text-align:left;direction:ltr;min-height:58px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.calc-grid button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;min-height:46px;font-size:1rem;cursor:pointer}
+.calc-grid button:active{background:var(--acc-soft)}.calc-grid .calc-eq{background:var(--acc);color:var(--on-acc);font-weight:800}
+@keyframes panelIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.simple-tool-grid{grid-template-columns:1fr}.simple-tool{display:grid;grid-template-columns:42px 1fr;align-items:center;column-gap:10px;padding:12px}.simple-tool>span{grid-row:span 2}.simple-tool small{grid-column:2}.tools-welcome{padding:18px}}
+
 </style>
 </head>
 <body>
@@ -263,7 +283,7 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 <button class="nav-item" data-tab="timetable">📅 الجدول الدراسي</button>
     <button class="nav-item" data-tab="calendar">🗓️ التقويم</button>
     <button class="nav-item" data-tab="plan">🎓 الخطة والمعدل</button>
-    <button class="nav-item" data-tab="tools">🧰 مركز التطوير</button>
+    <button class="nav-item" data-tab="tools">🧰 أدوات</button>
     <button class="nav-item" data-tab="settings">⚙️ الإعدادات</button>
   </aside>
 
@@ -493,6 +513,37 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 
 
     <section id="tab-tools" class="tab-view" hidden>
+      <div class="tools-welcome">
+        <div class="tools-kicker">مساحة مساعدة</div>
+        <h2>أدواتك في مكان واحد</h2>
+        <p>حاجات بسيطة تساعدك تذاكر من غير تعقيد.</p>
+      </div>
+      <div class="simple-tool-grid">
+        <button class="simple-tool ai-tool" id="openAiHelper" type="button"><span>✦</span><b>مساعد الذكاء الاصطناعي</b><small>اسأل عن شرح أو حل أو خطة مذاكرة</small></button>
+        <button class="simple-tool" id="showReferences" type="button"><span>📚</span><b>مراجعي ومصادري</b><small>احتفظ بالكتب والمذكرات والروابط</small></button>
+        <button class="simple-tool" id="showCalculator" type="button"><span>⌗</span><b>آلة حاسبة</b><small>حسابات سريعة داخل التطبيق</small></button>
+      </div>
+      <div class="card simple-panel" id="referencePanel" hidden>
+        <div class="card-title">📚 مراجعك الدراسية</div>
+        <div class="tool-row"><select id="simpleRefSubject"></select><select id="simpleRefType"><option>كتاب شرح</option><option>كتاب تدريبات</option><option>مذكرة</option><option>فيديو / منصة</option><option>رابط آخر</option></select></div>
+        <div class="tool-row"><input id="simpleRefName" placeholder="اسم الكتاب أو المصدر"><input id="simpleRefUrl" placeholder="رابط (اختياري)"></div>
+        <button class="btn" id="simpleRefAdd" type="button">إضافة مرجع</button>
+        <div id="simpleRefList" class="simple-ref-list"></div>
+      </div>
+      <div class="card simple-panel" id="calculatorPanel" hidden>
+        <div class="card-title">⌗ آلة حاسبة</div>
+        <input id="calcDisplay" class="calc-display" inputmode="decimal" placeholder="اكتب العملية، مثال: (25+15)*2">
+        <div class="calc-grid">
+          <button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button data-calc="/">÷</button>
+          <button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button data-calc="*">×</button>
+          <button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button data-calc="-">−</button>
+          <button data-calc="0">0</button><button data-calc=".">.</button><button data-calc="(">(</button><button data-calc="+">+</button>
+          <button data-calc=")">)</button><button data-calc="clear">مسح</button><button data-calc="back">⌫</button><button class="calc-eq" data-calc="=">=</button>
+        </div>
+        <div class="sm">تدعم العمليات الأساسية والأقواس.</div>
+      </div>
+      <div id="legacyTools" hidden>
+
       <div class="card">
         <div class="card-title"><span>🧰 مركز إدارة المذاكرة</span><span class="sm">كل بياناتك محفوظة محلياً</span></div>
         <div class="tool-row"><label class="sm">الحد اليومي (ساعات)<input id="toolDailyCap" type="number" min="1" max="16" step=".5"></label><button class="btn sm" id="toolAutoPlan" type="button">✨ توزيع التراكم تلقائياً</button></div>
@@ -546,6 +597,8 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
           <div id="noteResults" class="tool-list"></div>
         </div>
       </div>
+
+      </div>
     </section>
 
     <section id="tab-settings" class="tab-view" hidden>
@@ -586,9 +639,8 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
   <button class="bnav-btn" data-tab="tasks"><span class="ico">✅</span><span>المهام</span></button>
   <button class="bnav-btn" data-tab="pomo"><span class="ico">🍅</span><span>بومودورو</span></button>
   <button class="bnav-btn" data-tab="timetable"><span class="ico">📅</span><span>الجدول</span></button>
-  <button class="bnav-btn" data-tab="calendar"><span class="ico">🗓️</span><span>التقويم</span></button>
+  <button class="bnav-btn" data-tab="tools"><span class="ico">🧰</span><span>أدوات</span></button>
   <button class="bnav-btn" data-tab="plan"><span class="ico">🎓</span><span>الخطة</span></button>
-  <button class="bnav-btn" data-tab="tools"><span class="ico">🧰</span><span>المركز</span></button>
   <button class="bnav-btn" data-tab="settings"><span class="ico">⚙️</span><span>الإعدادات</span></button>
 </nav>
 
@@ -1711,6 +1763,52 @@ $("pomoFull").onclick=()=>toggleFull("pomoCard");
 ["w","s","l"].forEach(k=>{const i=$("pomo_"+k);i.value=P()[k];i.onchange=()=>{P()[k]=Math.max(1,Math.min(180,parseInt(i.value,10)||P()[k]));i.value=P()[k];saveLocal();if(k===phase)go(k)}});
 draw();
 })();
+</script>
+<script>
+
+/* Simple references, calculator and AI hand-off */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const legacySubjects=()=>Array.isArray(cfg.courses)?cfg.courses.map(c=>c.name):[];
+ function fillRefs(){
+   const sel=$("simpleRefSubject");if(!sel)return;
+   const prev=sel.value;sel.innerHTML='<option value="">اختر المادة</option>';
+   [...new Set([...legacySubjects(),...(cfg.resources||[]).map(r=>r.subject)])].forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.append(o)});
+   if(prev)sel.value=prev;
+ }
+ function drawRefs(){
+   const box=$("simpleRefList");if(!box)return;
+   box.innerHTML=(cfg.resources||[]).map((r,i)=>'<div class="simple-ref"><div><b>'+escRef(r.name)+'</b><small>'+escRef(r.subject)+' · '+escRef(r.type)+'</small></div>'+(r.url?'<a href="'+escRef(r.url)+'" target="_blank" rel="noopener">فتح ↗</a>':'<small>محفوظ داخل التطبيق</small>')+'</div>').join("")||'<p class="sm">لسه مفيش مراجع. أضف أول كتاب أو مذكرة هنا.</p>';
+ }
+ function escRef(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+ $("showReferences").onclick=()=>{$("referencePanel").hidden=!$("referencePanel").hidden;$("calculatorPanel").hidden=true;fillRefs();drawRefs()};
+ $("showCalculator").onclick=()=>{$("calculatorPanel").hidden=!$("calculatorPanel").hidden;$("referencePanel").hidden=true};
+ $("openAiHelper").onclick=()=>{
+   const prompt="أنت مساعد مذاكرة لطالب ثانوية عامة في مصر. ساعدني بالعربية المصرية، واشرح خطوة بخطوة وبما يناسب منهج الثانوية العامة فقط. اسألني عن المادة والدرس إذا لم أحددهما.";
+   window.open("https://chatgpt.com/?q="+encodeURIComponent(prompt),"_blank","noopener");
+ };
+ $("simpleRefAdd").onclick=()=>{
+   const subject=$("simpleRefSubject").value,name=$("simpleRefName").value.trim(),type=$("simpleRefType").value,url=$("simpleRefUrl").value.trim();
+   if(!subject||!name){showToast("اختار المادة واكتب اسم المرجع");return}
+   cfg.resources=cfg.resources||[];cfg.resources.push({id:"ref"+Date.now(),subject,name,type,total:1,done:0,url});
+   saveLocal();$("simpleRefName").value="";$("simpleRefUrl").value="";drawRefs();showToast("اتحفظ المرجع ✓");
+ };
+ const display=$("calcDisplay");
+ document.querySelectorAll("[data-calc]").forEach(b=>b.onclick=()=>{
+   const v=b.dataset.calc;
+   if(v==="clear"){display.value="";return}
+   if(v==="back"){display.value=display.value.slice(0,-1);return}
+   if(v==="="){
+     const expr=display.value;
+     if(!expr||!/^[0-9+*/().%\-\s]+$/.test(expr)){showToast("راجع العملية الحسابية");return}
+     try{const result=Function('"use strict";return ('+expr+')')();if(!Number.isFinite(result))throw Error();display.value=String(Math.round((result+Number.EPSILON)*1e10)/1e10)}catch(e){showToast("عملية غير صحيحة")}
+     return;
+   }
+   display.value+=v;
+ });
+ fillRefs();drawRefs();
+})();
+
 </script>
 </body>
 </html>
