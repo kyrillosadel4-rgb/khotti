@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-16-command-center';
+const CACHE_NAME = 'khotti-cache-v2026-12-16-simple-ui';
 const ASSETS = [
   './',
   './index.html',
