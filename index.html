@@ -1918,6 +1918,7 @@ draw();
  $("calcCopyResult").onclick=()=>{if(!display.value)return; navigator.clipboard?.writeText(display.value).then(()=>showToast("تم نسخ الناتج")).catch(()=>showToast("النسخ غير متاح"))};
 
  }
+ window.addEventListener("message",event=>{const frame=$("advancedCalculatorFrame");if(event.source!==frame?.contentWindow||event.origin!==location.origin)return;const data=event.data;if(data?.type!=="KHOTTI_CALC_ASK_AI")return;const aiInput=$("khottiAiInput");if(!aiInput)return;aiInput.value="حل واشرح المسألة دي خطوة بخطوة، ووضح القانون والتحقق من الناتج: "+String(data.expression||"")+" . وحدة الزوايا: "+(data.angle==="deg"?"Degree":data.angle==="grad"?"Gradian":"Radian")+". لو فيها جزء غير واضح اسألني بدل التخمين."; $("calculatorPanel").hidden=true;$("khottiAiPanel").scrollIntoView({behavior:"smooth",block:"center"});aiInput.focus();$("khottiAiSend").click()});
  fillRefs();drawRefs();
 })();
 
