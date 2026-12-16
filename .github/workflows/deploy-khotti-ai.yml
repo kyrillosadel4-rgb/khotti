@@ -1,4 +1,4 @@
-name: Deploy Khotti AI Function
+name: Deploy Khotti Edge Functions
 
 on:
   workflow_dispatch:
@@ -7,24 +7,27 @@ on:
       - main
     paths:
       - "supabase/functions/khotti-ai/**"
+      - "supabase/functions/khotti-feedback/**"
       - "supabase/config.toml"
       - ".github/workflows/deploy-khotti-ai.yml"
-
 permissions:
   contents: read
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+      GITHUB_FEEDBACK_TOKEN: ${{ secrets.GITHUB_FEEDBACK_TOKEN }}
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up Supabase CLI
-        uses: supabase/setup-cli@v1
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - name: Deploy Khotti AI function
+      - name: Configure feedback inbox token
+        if: env.GITHUB_FEEDBACK_TOKEN != ''
+        run: supabase secrets set GITHUB_FEEDBACK_TOKEN="$GITHUB_FEEDBACK_TOKEN" --project-ref "$SUPABASE_PROJECT_ID"
+      - name: Deploy Khotti AI
         run: supabase functions deploy khotti-ai --project-ref "$SUPABASE_PROJECT_ID" --yes
+      - name: Deploy Feedback inbox
+        run: supabase functions deploy khotti-feedback --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
