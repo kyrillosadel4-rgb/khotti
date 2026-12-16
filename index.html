@@ -299,6 +299,43 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 .logo-dot{border-radius:5px;box-shadow:0 0 16px rgba(34,197,94,.38)}
 @media(min-width:860px){.sidebar{padding:22px 16px}.nav-item{padding:12px 14px}.main-col{padding-top:24px}}
 
+
+/* ===== Khotti Focus Design System v1 ===== */
+:root{
+  --bg:#0B1020;--card:#131B2E;--card2:#1A243D;--ink:#F1F5F9;--mut:#9AA9C2;--line:rgba(148,163,184,.16);
+  --acc:#6C63FF;--acc-dark:#574FE0;--on-acc:#fff;--acc-soft:rgba(108,99,255,.16);
+  --warn:#F59E0B;--danger:#F87171;--info:#38BDF8;--shadow:0 12px 32px rgba(0,0,0,.2);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F8FAFC;--card:#FFFFFF;--card2:#F1F5F9;--ink:#0F172A;--mut:#64748B;--line:#E2E8F0;
+  --acc:#6258EA;--acc-dark:#5147D4;--on-acc:#fff;--acc-soft:rgba(98,88,234,.10);
+  --warn:#D97706;--danger:#DC2626;--info:#0284C7;--shadow:0 8px 24px rgba(15,23,42,.06);
+  color-scheme:light;
+}
+html,body{background:var(--bg);color:var(--ink)}
+.card{border-radius:20px;border-color:var(--line);background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--card) 88%,var(--card2)));box-shadow:var(--shadow)}
+.stat-box,.sub-card,.tool-panel,.tt-col{border-radius:16px;border-color:var(--line)}
+.btn{border-radius:15px;background:linear-gradient(135deg,var(--acc),var(--acc-dark));box-shadow:0 5px 16px rgba(108,99,255,.18);transition:transform .16s ease,filter .16s ease}
+.btn:active,.icon-btn:active,.pill-btn:active{transform:scale(.98)}
+.btn.gh,.icon-btn,.pill-btn{border-radius:14px}
+.nav-item,.bnav-btn{transition:background .18s ease,color .18s ease}
+.nav-item.active{background:var(--acc-soft);color:var(--acc)}
+.bnav-btn.active{color:var(--acc)}
+.bar i,.tool-progress i{background:linear-gradient(90deg,#6C63FF,#38BDF8)}
+.day-strip .dchip.active,.fpill.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.top-bar{padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#tab-home>.card:first-child{background:radial-gradient(circle at 8% 0%,rgba(108,99,255,.20),transparent 48%),linear-gradient(145deg,var(--card),var(--card2))}
+#tab-home>.card:first-child .bar{height:10px;border-radius:99px;background:var(--line)}
+#tab-home>.card:first-child .bar i{border-radius:99px;background:linear-gradient(90deg,#6C63FF,#38BDF8)}
+#deepFocusOverlay{background:radial-gradient(circle at 50% 25%,#182344 0%,#0B1020 58%);color:#F1F5F9}
+.df-clock{color:#8B85FF;text-shadow:0 0 30px rgba(108,99,255,.22)}
+.df-pill.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.timer-bar{background:linear-gradient(120deg,#6C63FF,#5147D4);color:#fff}
+.modal{border-radius:22px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
