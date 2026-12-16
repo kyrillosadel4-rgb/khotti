@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-17-help-guide-v1';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-feedback-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,9 @@ const ASSETS = [
   './lecture-workspace.js',
   './lecture-workspace.css',
   './help-guide.js',
-  './help-guide.css'
+  './help-guide.css',
+  './feedback.css',
+  './feedback.js'
 ];
 
 self.addEventListener('install', (event) => {
