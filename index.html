@@ -239,6 +239,7 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 .tool-list{display:grid;gap:7px;margin-top:8px}
 .tool-item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;font-size:.8rem}
 .tool-item small{color:var(--mut)}
+.fx-session-full{position:fixed!important;inset:0!important;z-index:105!important;overflow:auto!important;margin:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;background:#070a0e!important;color:#eef3f8!important;padding:24px!important}.fx-session-full .tool-clock{font-size:clamp(3.5rem,18vw,9rem)}
 .tool-clock{font-size:2.4rem;font-weight:800;text-align:center;color:var(--acc);direction:ltr;font-variant-numeric:tabular-nums}
 .tool-progress{height:7px;background:var(--line);border-radius:9px;overflow:hidden}.tool-progress i{display:block;height:100%;background:var(--acc)}
 .tool-chip{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;margin:2px;font-size:.72rem;color:var(--mut)}
@@ -508,8 +509,8 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
         <div class="tool-row"><label class="btn sm gh">اختيار ملف JSON<input id="toolImportFile" type="file" accept=".json,application/json" hidden></label></div>
         <div id="toolImportPreview" class="tool-panel" hidden></div>
       </div>
-      <div class="card">
-        <div class="card-title"><span>⏱️ جلسات التركيز الفعلية</span></div>
+      <div class="card" id="sessionCard">
+        <div class="card-title"><span>⏱️ جلسات التركيز الفعلية</span><button class="btn sm gh" id="sessionFull" type="button">⛶ وضع التركيز الكامل</button></div>
         <div class="tool-row"><select id="sessionSubject"></select><input id="sessionLesson" placeholder="الدرس"><select id="sessionSource"><option>كتاب خارجي</option><option>مذكرة</option><option>منصة أونلاين</option><option>كتاب الوزارة</option><option>مصدر آخر</option></select></div>
         <div class="tool-row"><select id="sessionMode"><option value="stopwatch">تصاعدي (Stopwatch)</option><option value="countdown">تنازلي حر</option><option value="pomo">بومودورو</option></select><select id="sessionPreset"><option value="50/10">50 / 10</option><option value="25/5">25 / 5</option><option value="custom">مخصص</option></select><input id="sessionCustom" type="number" min="5" max="240" value="50" placeholder="دقائق"></div>
         <div class="tool-clock" id="sessionClock">00:00:00</div>
@@ -1394,6 +1395,7 @@ function fxStart(){const subject=$("sessionSubject").value,lesson=$("sessionLess
 function fxPause(){if(!fxSession)return;if(fxPauseAt){fxPausedMs+=Date.now()-fxPauseAt;fxPauseAt=0;$("sessionPause").textContent="إيقاف مؤقت";fxIv=setInterval(fxDraw,1000)}else{fxPauseAt=Date.now();clearInterval(fxIv);fxIv=null;$("sessionPause").textContent="استكمال"}fxSaveState();fxDraw()}
 function fxFinish(){if(!fxSession)return;const endElapsed=fxElapsed(),net=Math.max(0,endElapsed-(fxSession.distractionSec||0));cfg.sessions.push({...fxSession,elapsedSec:endElapsed,netSec:net,endedAt:new Date().toISOString(),date:today(),hour:new Date(fxSession.startedAt).getHours()});fxSession=null;clearInterval(fxIv);fxIv=null;cfg.activeSession=null;fxPausedMs=0;fxPauseAt=0;$("sessionStart").disabled=false;$("sessionPause").disabled=true;$("sessionFinish").disabled=true;$("sessionDistraction").disabled=true;$("sessionClock").textContent="00:00:00";saveLocal();toolRenderAll();showToast("اتحفظت الجلسة ✓")}
 function fxLogDistraction(){if(!fxSession)return;const reason=$("distractionReason").value;fxSession.distractions.push({reason,at:new Date().toISOString()});fxSession.distractionSec=(fxSession.distractionSec||0)+60;fxSaveState();fxDraw();showToast("اتسجل التشتت: "+reason)}
+if($("sessionFull"))$("sessionFull").onclick=()=>{const card=$("sessionCard");card.classList.toggle("fx-session-full");$("sessionFull").textContent=card.classList.contains("fx-session-full")?"تصغير الشاشة":"⛶ وضع التركيز الكامل"};
 if($("sessionStart"))$("sessionStart").onclick=fxStart;if($("sessionPause"))$("sessionPause").onclick=fxPause;if($("sessionFinish"))$("sessionFinish").onclick=fxFinish;if($("sessionDistraction"))$("sessionDistraction").onclick=fxLogDistraction;
 if($("manualSessionAdd"))$("manualSessionAdd").onclick=()=>{const subject=$("sessionSubject").value,mins=Math.max(1,Math.min(1440,+$("manualSessionMinutes").value||0));if(!subject||!mins)return showToast("حدد المادة والمدة");const date=$("manualSessionDate").value||today();cfg.sessions.push({id:"manual"+Date.now(),subject,lesson:$("sessionLesson").value||"جلسة مضافة يدوياً",source:$("sessionSource").value,elapsedSec:mins*60,netSec:mins*60,startedAt:new Date(date+"T12:00").toISOString(),endedAt:new Date(date+"T12:00").toISOString(),date,hour:12,manual:true,distractions:[]});saveLocal();toolRenderAll();$("manualSessionMinutes").value="";showToast("اتضافت الجلسة يدوياً")};
 function toolRenderSessions(){
