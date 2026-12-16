@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-16-ai-agent';
+const CACHE_NAME = 'khotti-cache-v2026-12-16-scientific-tools';
 const ASSETS = [
   './',
   './index.html',
