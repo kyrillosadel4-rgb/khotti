@@ -1897,6 +1897,7 @@ draw();
    const t=tasks.find(x=>x.id===a.id),name=t?t.l:"المهمة المحددة";
    if(a.type==="complete_task")return "تحديد المهمة كمكتملة: "+name;
    if(a.type==="reschedule_task")return "تغيير موعد "+name+" إلى "+a.due_date;
+   if(a.type==="update_task")return "تعديل المهمة "+name+" إلى: "+a.title+" · "+(SUB[a.subject_code]||"المادة")+" · "+a.minutes+" دقيقة"+(a.due_date?" · "+a.due_date:"");
    if(a.type==="delete_task")return "حذف المهمة: "+name;
    return "تغيير داخل التطبيق";
  }
@@ -1915,6 +1916,7 @@ draw();
      const t=tasks.find(x=>x.id===a.id);if(!t)return line("المهمة دي مش موجودة دلوقتي؛ حدّث المحادثة وجرّب تاني.","assistant");
      if(a.type==="complete_task"){if(!t.d){t.d=today();addStudyMinutes(t,t.m);if(timer.id===t.id)stopTimer();}}
      else if(a.type==="reschedule_task"){if(!/^\d{4}-\d{2}-\d{2}$/.test(a.due_date)||Number.isNaN(Date.parse(a.due_date+"T12:00:00")))return line("التاريخ المقترح غير صالح.","assistant");t.f=a.due_date;}
+     else if(a.type==="update_task"){if(!["P","C","A","D","E","O"].includes(a.subject_code)||!String(a.title||"").trim()||!Number.isInteger(a.minutes)||a.minutes<5||a.minutes>600)return line("بيانات التعديل غير صالحة.","assistant");t.l=String(a.title).slice(0,120);t.s=a.subject_code;t.m=a.minutes;t.f=a.due_date||"";}
      else if(a.type==="delete_task"){if(timer.id===t.id)stopTimer();tasks=tasks.filter(x=>x.id!==t.id);}
      else return line("نوع التغيير غير مدعوم.","assistant");
      saveLocal();render();
