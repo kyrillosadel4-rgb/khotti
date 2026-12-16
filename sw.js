@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-16-simple-ui';
+const CACHE_NAME = 'khotti-cache-v2026-12-16-manual-update';
 const ASSETS = [
   './',
   './index.html',
@@ -6,10 +6,13 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
