@@ -267,6 +267,15 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 @keyframes panelIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @media(max-width:600px){.simple-tool-grid{grid-template-columns:1fr}.simple-tool{display:grid;grid-template-columns:42px 1fr;align-items:center;column-gap:10px;padding:12px}.simple-tool>span{grid-row:span 2}.simple-tool small{grid-column:2}.tools-welcome{padding:18px}}
 
+
+/* Visual refresh */
+.card{border-radius:18px;transition:border-color .2s,transform .2s}
+.btn,.pill-btn,.icon-btn,.nav-item,.bnav-btn{transition:background .18s,color .18s,border-color .18s,transform .18s}
+.btn:active,.pill-btn:active,.icon-btn:active{transform:scale(.98)}
+.brand h1{letter-spacing:-.04em}
+.logo-dot{border-radius:5px;box-shadow:0 0 16px rgba(34,197,94,.38)}
+@media(min-width:860px){.sidebar{padding:22px 16px}.nav-item{padding:12px 14px}.main-col{padding-top:24px}}
+
 </style>
 </head>
 <body>
@@ -637,7 +646,6 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 <nav class="bottom-nav" id="bottomNav">
   <button class="bnav-btn active" data-tab="home"><span class="ico">🏠</span><span>الموجز</span></button>
   <button class="bnav-btn" data-tab="tasks"><span class="ico">✅</span><span>المهام</span></button>
-  <button class="bnav-btn" data-tab="pomo"><span class="ico">🍅</span><span>بومودورو</span></button>
   <button class="bnav-btn" data-tab="timetable"><span class="ico">📅</span><span>الجدول</span></button>
   <button class="bnav-btn" data-tab="tools"><span class="ico">🧰</span><span>أدوات</span></button>
   <button class="bnav-btn" data-tab="plan"><span class="ico">🎓</span><span>الخطة</span></button>
