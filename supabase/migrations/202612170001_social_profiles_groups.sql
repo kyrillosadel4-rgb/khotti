@@ -154,3 +154,8 @@ for insert to authenticated with check (user_id=auth.uid());
 drop policy if exists "users update own weekly reports" on public.weekly_study_reports;
 create policy "users update own weekly reports" on public.weekly_study_reports
 for update to authenticated using (user_id=auth.uid()) with check (user_id=auth.uid());
+
+-- Explicit API grants for the authenticated social experience.
+grant select on public.study_groups, public.study_group_members to authenticated;
+grant select,insert on public.study_group_messages to authenticated;
+grant select,insert,update on public.weekly_study_reports to authenticated;
