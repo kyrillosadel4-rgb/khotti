@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id);
   const el=(tag,txt,parent,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;if(parent)parent.append(n);return n};
   const btn=(parent,label,fn,cls="btn sm")=>{const b=el("button",label,parent,cls);b.type="button";b.onclick=fn;return b};
-  const overlay=()=>{const bg=el("div","",document.body,"modal-bg");const box=el("div","",bg,"modal social-modal");const close=btn(box,"إغلاق ×",()=>bg.remove(),"btn sm gh");close.style.float="left";bg.addEventListener("click",e=>{if(e.target===bg)bg.remove()});return {bg,box}};
+  const overlay=()=>{const bg=el("div","",document.body,"modal-bg");const box=el("div","",bg,"modal social-modal");const cleanup=()=>{if(bg._cleanup){bg._cleanup();bg._cleanup=null}};const close=btn(box,"إغلاق ×",()=>{cleanup();bg.remove()},"btn sm gh");close.style.float="left";bg.addEventListener("click",e=>{if(e.target===bg){cleanup();bg.remove()}});return {bg,box}};
   const notice=t=>{let n=$("khottiSocialNotice");if(!n){n=el("div","",document.body);n.id="khottiSocialNotice";n.className="social-notice";}n.textContent=t;n.hidden=false;setTimeout(()=>{n.hidden=true},4200)};
   const getSession=async()=>{const {data}=await sb.auth.getSession();return data.session};
   let currentProfile=null,isAdmin=false;
@@ -99,16 +99,57 @@
     (data||[]).forEach(m=>{const g=m.study_groups;if(!g)return;const card=el("article","",list,"social-group");el("b",g.name,card);el("p",g.description||"مجموعة مذاكرة",card,"social-muted");el("small","كود الدعوة: "+g.invite_code,card);btn(card,"افتح الشلة والمحادثة",()=>openGroup(g),"btn sm")});
   }
   async function openGroup(g){
-    const {box}=overlay();el("h2","📚 "+g.name,box);
+    const {bg,box}=overlay();el("h2","📚 "+g.name,box);
     const code=el("div","كود الدعوة: "+g.invite_code,box,"social-id");
     btn(code,"نسخ الكود",()=>navigator.clipboard?.writeText(g.invite_code).then(()=>notice("تم نسخ الكود")),"btn sm gh");
+
+    el("h3","⏱️ غرفة المذاكرة المشتركة",box);
+    const online=el("p","جاري معرفة الموجودين…",box,"social-muted");
+    const presenceSession=await getSession();
+    let channel=null;
+    if(presenceSession&&sb.channel){
+      channel=sb.channel("khotti-study-room-"+g.id,{config:{presence:{key:presenceSession.user.id}}});
+      channel.on("presence",{event:"sync"},()=>{
+        const state=channel.presenceState();online.textContent="🟢 موجودون الآن في الغرفة: "+Object.keys(state).length;
+      });
+      channel.subscribe(status=>{if(status==="SUBSCRIBED")channel.track({name:currentProfile?.name||"طالب",state:"مذاكرة"});});
+      bg._cleanup=()=>{if(channel)channel.unsubscribe();if(sessionTick)clearInterval(sessionTick);if(messageTick)clearInterval(messageTick)};
+    }
+    const subject=el("input","",box);subject.placeholder="المادة (مثلاً: فيزياء)";
+    const goal=el("input","",box);goal.placeholder="هدف الجلسة (مثلاً: حل 20 سؤال)";
+    const duration=el("select","",box);duration.innerHTML='<option value="25">25 دقيقة</option><option value="45">45 دقيقة</option><option value="60">60 دقيقة</option><option value="90">90 دقيقة</option>';
+    const sessionInfo=el("div","",box,"social-report");
+    let sessionTick=null,messageTick=null;
+    const loadSession=async()=>{
+      const {data,error}=await sb.from("study_group_sessions").select("*").eq("group_id",g.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+      sessionInfo.textContent="";
+      if(error){el("p","غرفة المذاكرة تحتاج تحديث قاعدة البيانات.",sessionInfo,"social-muted");return}
+      if(!data){el("p","مفيش جلسة شغالة حاليًا. ابدأ واحدة وخلي أصحابك يدخلوا الغرفة.",sessionInfo,"social-muted");return}
+      const ends=new Date(data.ends_at).getTime(),active=ends>Date.now();
+      el("b",active?"🟢 جلسة شغالة الآن":"انتهت آخر جلسة",sessionInfo);
+      el("p",data.subject+" · "+data.duration_minutes+" دقيقة",sessionInfo);
+      if(data.goal)el("p","الهدف: "+data.goal,sessionInfo);
+      const clock=el("strong",active?"متبقي…":"تمت الجلسة ✓",sessionInfo);
+      if(sessionTick)clearInterval(sessionTick);
+      if(active)sessionTick=setInterval(()=>{const left=Math.max(0,Math.ceil((ends-Date.now())/1000));clock.textContent=left?("متبقي "+Math.floor(left/60)+" د "+String(left%60).padStart(2,"0")+" ث"):"انتهت الجلسة ✓";},1000);
+    };
+    btn(box,"ابدأ جلسة مذاكرة مشتركة",async()=>{
+      const mins=Number(duration.value)||25;
+      const {error}=await sb.rpc("start_study_group_session",{target_group:g.id,study_subject:subject.value.trim()||"مذاكرة عامة",study_goal:goal.value.trim(),duration:mins});
+      if(error)return notice("تعذر بدء الجلسة. تأكد من تطبيق تحديث قاعدة البيانات.");
+      notice("بدأت الجلسة! أصحابك يقدروا يفتحوا الشلة وينضموا.");
+      await loadSession();
+    });
+    await loadSession();
+
+    el("h3","💬 دردشة الشلة",box);
     const feed=el("div","",box,"social-chat");
     const load=async()=>{
-      feed.textContent="";
       const {data,error}=await sb.from("study_group_messages").select("id,user_id,body,created_at").eq("group_id",g.id).order("created_at",{ascending:true}).limit(80);
-      if(error){el("p","تعذر تحميل الرسائل.",feed);return}
-      const ids=[...new Set((data||[]).map(x=>x.user_id))];
-      const names={};if(ids.length){const p=await sb.from("profiles").select("id,name").in("id",ids);(p.data||[]).forEach(x=>names[x.id]=x.name)}
+      if(error){feed.textContent="تعذر تحميل الرسائل.";return}
+      feed.textContent="";
+      const ids=[...new Set((data||[]).map(x=>x.user_id))],names={};
+      if(ids.length){const p=await sb.from("profiles").select("id,name").in("id",ids);(p.data||[]).forEach(x=>names[x.id]=x.name)}
       (data||[]).forEach(m=>{const item=el("div","",feed,"social-message");el("b",names[m.user_id]||"طالب",item);el("p",m.body,item);el("small",new Date(m.created_at).toLocaleString("ar-EG"),item,"social-muted")});
       feed.scrollTop=feed.scrollHeight;
     };
@@ -122,6 +163,8 @@
       input.value="";await load();
     });
     btn(box,"تحديث الرسائل",load,"btn sm gh");
+    messageTick=setInterval(load,12000);
+    if(!bg._cleanup)bg._cleanup=()=>{if(sessionTick)clearInterval(sessionTick);if(messageTick)clearInterval(messageTick)};
   }
   async function weeklyReport(){
     const session=await getSession();if(!session||!currentProfile?.weekly_report_opt_in)return;
