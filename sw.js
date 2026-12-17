@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'khotti-cache-';
-const CACHE_NAME = 'khotti-cache-v2026-12-17-theme-library-presets-v4';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-full-visual-refresh-v1';
 const APP_SCOPE = self.registration.scope;
 const ASSETS = [
   './',
@@ -22,7 +22,8 @@ const ASSETS = [
   './navigation-refresh.css',
   './navigation-refresh.js',
   './home-redesign.css',
-  './app-experience.css'
+  './app-experience.css',
+  './visual-overhaul.css'
 ];
 
 self.addEventListener('install', (event) => {
