@@ -36,7 +36,7 @@ jobs:
           [[ -n "$SUPABASE_ACCESS_TOKEN" ]] || missing+=("SUPABASE_ACCESS_TOKEN")
           [[ -n "$SUPABASE_PROJECT_ID" ]] || missing+=("SUPABASE_PROJECT_ID")
           if (( ${#missing[@]} > 0 )); then
-            printf 'Missing required GitHub Actions secrets: %s\\n' "${missing[*]}"
+            printf 'Missing required GitHub Actions secrets: %s\n' "${missing[*]}"
             exit 1
           fi
 
