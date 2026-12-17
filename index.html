@@ -43,8 +43,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 .upd-bar button{border:0;background:var(--on-acc);color:var(--acc);border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
 
-.app-shell{display:flex;min-height:100vh;max-width:1180px;margin:0 auto}
-.sidebar{display:none;width:230px;flex-shrink:0;padding:18px 14px;border-inline-end:1px solid var(--line);position:sticky;top:0;height:100vh;flex-direction:column;gap:6px;background:var(--bg)}
+.app-shell{display:flex;min-height:100vh;max-width:1440px;margin:0 auto}
+.sidebar{display:none;width:260px;flex-shrink:0;padding:18px 14px;border-inline-end:1px solid var(--line);position:sticky;top:0;height:100vh;flex-direction:column;gap:6px;background:var(--bg)}
 .main-col{flex:1;min-width:0;padding:14px 14px 28px}
 @media(min-width:860px){
   .sidebar{display:flex}
@@ -406,8 +406,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     <section id="tab-home" class="tab-view">
       <div class="card home-welcome-banner">
         <div class="home-welcome-copy">
-          <h2>مرحباً بك مجدداً 👋</h2>
-          <p>استمر في تحقيق أهدافك .. أنت أقرب مما تتخيل!</p>
+          <h2 id="homeGreeting">مرحباً بك مجدداً 👋</h2>
+          <p id="homeLevelHint">خطوة صغيرة النهارده أحسن من خطة كبيرة متتنفذش.</p>
           <div class="home-dream-row">
             <span class="sm">حلمي / هدفي:</span>
             <input type="text" id="dream" maxlength="80" placeholder="مثلاً: كلية هندسة القاهرة / امتياز مع مرتبة الشرف">
@@ -1126,7 +1126,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
   </div>
   <form id="gForm" hidden>
     <p class="su sm" style="margin:0 0 8px">🎁 تجربة مجانية لمدة 7 أيام تبدأ من لحظة التسجيل. دخول التطبيق متاح بعد موافقة الإدارة.</p>
-    <input id="gName" class="su" placeholder="اسمك" maxlength="60">
+    <input id="gName" class="su" placeholder="اسمك" maxlength="60" autocomplete="name">
+    <label class="su sm" for="gGender">طريقة المخاطبة</label>
+    <select id="gGender" class="su" aria-label="طريقة المخاطبة"><option value="male">ذكر</option><option value="female">أنثى</option></select>
+    <label class="su sm" for="gLevel">مستواك الحالي في المذاكرة</label>
+    <select id="gLevel" class="su" aria-label="مستواك الحالي"><option value="beginner">لسه ببدأ ومحتاج حد يمشيني خطوة خطوة</option><option value="intermediate" selected>متوسط — بفهم بس محتاج تنظيم</option><option value="advanced">شاطر — عايز تحدي وتحسين مستوايا</option></select>
     <input id="gPhone" type="tel" placeholder="رقم الموبايل (01…)" autocomplete="username">
     <input id="gPass" type="password" placeholder="كلمة السر (8 حروف على الأقل)">
     <label class="su sm">صورتك <input id="gPhoto" type="file" accept="image/*" style="margin-top:4px"></label>
@@ -2098,7 +2102,9 @@ function showKhottiPop(message,duration=2100){
   const close=()=>{if(overlay.isConnected)overlay.remove()};
   overlay.addEventListener("click",close);window.setTimeout(close,duration);
 }
-function showWelcome(){showKhottiPop("يلا بينا يا عم الفحل 💪",2100)}
+function audiencePrefs(){const m=window.khottiUserMeta||{};return{gender:m.gender==="female"?"female":"male",level:["beginner","intermediate","advanced"].includes(m.learning_level)?m.learning_level:"intermediate"}}
+function applyAudienceCopy(){const p=audiencePrefs(),f=p.gender==="female",g=$("homeGreeting"),h=$("homeLevelHint");if(g)g.textContent=f?"إيه يا ملكة؟ 👑":"إيه يا فحل؟ 💪";if(h)h.textContent=p.level==="beginner"?"هنبدأ بأبسط خطوة، ومش هنكدّس عليك مهام كتير مرة واحدة.":p.level==="advanced"?"هنشتغل بتحدي أعلى، ونقيس التقدم بالإنجاز والإتقان.":"هنرتب يومك لمهام واضحة ومتوازنة، خطوة ورا خطوة.";const ai=document.querySelector(".ai-welcome-bubble b");if(ai)ai.textContent=f?"أهلاً يا بطلة 👑":"أهلاً يا بطل 👑";if(f){const root=$("appShell")||document.body,w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);const pairs=[["يا بطل","يا بطلة"],["اختار","اختاري"],["اكتب","اكتبي"],["اضغط","اضغطي"],["ابدأ","ابدئي"],["افتح","افتحي"],["حدد","حددي"],["راجع","راجعي"],["استخدم","استخدمي"],["تابع","تابعي"],["ضيف","ضيفي"],["سجل","سجلي"],["احفظ","احفظي"],["كمّل","كمّلي"]];nodes.forEach(n=>{let v=n.nodeValue;pairs.forEach(([a,b])=>v=v.split(a).join(b));if(v!==n.nodeValue)n.nodeValue=v})}}
+function showWelcome(){const p=audiencePrefs();showKhottiPop(p.gender==="female"?"إيه يا ملكة؟ يلا نبدأ 💜":"إيه يا فحل؟ يلا بينا 💪",2100)}
 
 function enter(){
   if($("gate"))$("gate").hidden=true;
@@ -2121,7 +2127,7 @@ async function check(){
   try{
     const {data:{session}}=await sb.auth.getSession();
     if(!session){view("login");return}
-    const id=session.user.id;
+    const id=session.user.id;window.khottiUserMeta=session.user.user_metadata||{};cfg.gender=window.khottiUserMeta.gender==="female"?"female":"male";cfg.learningLevel=["beginner","intermediate","advanced"].includes(window.khottiUserMeta.learning_level)?window.khottiUserMeta.learning_level:"intermediate";saveLocal();applyAudienceCopy();
     const [p,a]=await Promise.all(["profiles","admins"].map(t=>sb.from(t).select("*").eq("id",id).maybeSingle()));
     if(p.error||a.error){view("login","تعذر التحقق من الحساب، جرّب تسجيل الدخول تاني.");return}
     isAdmin=!!a.data;
@@ -2154,7 +2160,7 @@ async function shrink(file){
 if($("gForm"))$("gForm").onsubmit=async e=>{
   e.preventDefault();
   if(!sb)return msg("التسجيل مش متاح دلوقتي.");
-  const phone=norm($("gPhone").value.replace(/\s/g,"")),password=$("gPass").value,name=$("gName").value.trim(),file=$("gPhoto").files[0],su=mode==="signup";
+  const phone=norm($("gPhone").value.replace(/\s/g,"")),password=$("gPass").value,name=$("gName").value.trim(),file=$("gPhoto").files[0],gender=$("gGender").value,learningLevel=$("gLevel").value,su=mode==="signup";
   if(!/^01[0125]\d{8}$/.test(phone))return msg("اكتب رقم موبايل مصري صحيح (11 رقم).");
   if(password.length<8)return msg("كلمة السر 8 حروف على الأقل.");
   if(su&&(!name||!file||!$("gOk").checked))return msg("اكتب اسمك، ضيف صورتك، ووافق على الشرط.");
@@ -2163,15 +2169,15 @@ if($("gForm"))$("gForm").onsubmit=async e=>{
   try{
     if(su){
       const pic=await shrink(file);
-      let r=await sb.auth.signUp(cred);
+      let r=await sb.auth.signUp({...cred,options:{data:{gender,learning_level:learningLevel}}});
       if(r.error)r=await sb.auth.signInWithPassword(cred);
       if(r.error||!r.data.session)throw 0;
       const path=r.data.user.id+".jpg";
       const up=await sb.storage.from("photos").upload(path,pic,{contentType:"image/jpeg"});
       if(up.error&&!/exist|duplicate/i.test(up.error.message))throw 0;
       const ins=await sb.from("profiles").insert({name,phone,photo:path});
-      if(ins.error&&ins.error.code!=="23505")throw 0;
-    }else if((await sb.auth.signInWithPassword(cred)).error)throw 0;
+      if(ins.error&&ins.error.code!=="23505")throw 0;window.khottiUserMeta={gender,learning_level:learningLevel};cfg.gender=gender;cfg.learningLevel=learningLevel;saveLocal();
+    }else{const login=await sb.auth.signInWithPassword(cred);if(login.error)throw 0;window.khottiUserMeta=login.data.user?.user_metadata||{};}
     await check();
     if(su&&window.khottiOpenBilling)window.khottiOpenBilling();
   }catch(x){msg(su?"الطلب متبعتش. لو عندك حساب ادخل بيه، أو جرّب تاني.":"الرقم أو كلمة السر غلط، أو مفيش نت.")}
@@ -2526,7 +2532,7 @@ draw();
    try{
      const {data:{session}}=await client.auth.getSession();
      if(!session?.access_token)throw new Error("LOGIN_REQUIRED");
-     const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":"sb_publishable_figMXHyybCTUelWU876jXg_Smn_VMh1"},body:JSON.stringify({message,tasks:taskContext(),profile:{stage:cfg.stage,track:cfg.track,dream:cfg.dream}})});
+     const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":"sb_publishable_figMXHyybCTUelWU876jXg_Smn_VMh1"},body:JSON.stringify({message,tasks:taskContext(),profile:{stage:cfg.stage,track:cfg.track,dream:cfg.dream,gender:cfg.gender||"male",learning_level:cfg.learningLevel||"intermediate"}})});
      const data=await response.json().catch(()=>({}));
      if(!response.ok)throw new Error(data.error||"تعذر الاتصال بخدمة المساعد.");
      line(data.reply||"وصلتني رسالتك.","assistant");
