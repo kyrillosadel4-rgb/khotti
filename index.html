@@ -1620,9 +1620,43 @@ function toolExport(){
 }
 if($("toolExportBtn"))$("toolExportBtn").onclick=toolExport;
 let pendingImport=null;
+function importDateValid(v){if(typeof v!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00.000Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v}
+function normalizeImportedTasks(rows){
+ if(!Array.isArray(rows)||rows.length>2000)throw Error("task_count");
+ const seen=new Set();
+ return rows.map((t,i)=>{
+  if(!t||typeof t!=="object"||typeof t.l!=="string"||!t.l.trim())throw Error("task");
+  const id=String(t.id||"").slice(0,80)||"imp"+Date.now().toString(36)+i;
+  if(seen.has(id))throw Error("duplicate_id");seen.add(id);
+  const due=typeof t.f==="string"&&importDateValid(t.f)?t.f:"";
+  const done=typeof t.d==="string"&&importDateValid(t.d)?t.d:(t.d===true?today():"");
+  return {id,s:["P","C","A","D","E","O"].includes(t.s)?t.s:"O",l:t.l.trim().slice(0,120),m:Math.max(5,Math.min(600,Math.round(Number(t.m)||60))),p:[1,2,3].includes(+t.p)?+t.p:3,f:due,cn:String(t.cn||"").slice(0,80),o:Number.isFinite(+t.o)?Math.max(0,Math.floor(+t.o)):i+1,d:done,...(typeof t.activity==="string"?{activity:t.activity.slice(0,30)}:{})};
+ });
+}
 function toolImportPreview(file){
- const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tasks)||!(d.schemaVersion===1||d.schemaVersion==null))throw Error("schema");if(d.tasks.some(t=>!t||typeof t.l!=="string"||!Number.isFinite(+t.m)||+t.m<1))throw Error("task");const ids=new Map(tasks.map(t=>[t.id,t]));const fresh=d.tasks.filter(t=>!t.id||!ids.has(t.id)).length;const changed=d.tasks.filter(t=>t.id&&ids.has(t.id)&&JSON.stringify(t)!==JSON.stringify(ids.get(t.id))).length;pendingImport=d;const box=$("toolImportPreview");box.hidden=false;box.innerHTML='<b>معاينة الملف ✓</b><p class="sm">مهام جديدة: '+fresh+' · مهام ستتحدث: '+changed+' · إجمالي الملف: '+d.tasks.length+'</p><div class="tool-row"><button class="btn sm" id="toolMerge" type="button">دمج (Merge)</button><button class="btn sm danger" id="toolReplace" type="button">استبدال (Replace)</button><button class="btn sm gh" id="toolCancelImport" type="button">إلغاء</button></div>'; $("toolMerge").onclick=()=>toolApplyImport("merge");$("toolReplace").onclick=()=>toolApplyImport("replace");$("toolCancelImport").onclick=()=>{pendingImport=null;box.hidden=true};}catch(e){showToast("ملف JSON غير صالح أو لا يطابق Schema")}};r.readAsText(file)}
-function toolApplyImport(mode){if(!pendingImport)return;const incoming=pendingImport.tasks;if(mode==="replace")tasks=incoming.map(t=>({...t}));else{const map=new Map(tasks.map(t=>[t.id,t]));incoming.forEach(t=>{if(!t.id||!map.has(t.id)){const nt={...t,id:t.id||"imp"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)};tasks.push(nt)}else map.set(t.id,{...map.get(t.id),...t})});tasks=tasks.map(t=>map.get(t.id)||t)}if(pendingImport.cfg)cfg={...cfg,...pendingImport.cfg};pendingImport=null;$("toolImportPreview").hidden=true;saveLocal();render();toolRenderAll();showToast(mode==="replace"?"تم الاستبدال":"تم الدمج")}
+ const r=new FileReader();r.onload=()=>{try{
+  const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tasks)||!(d.schemaVersion===1||d.schemaVersion==null))throw Error("schema");
+  const safeTasks=normalizeImportedTasks(d.tasks),ids=new Map(tasks.map(t=>[t.id,t]));
+  const fresh=safeTasks.filter(t=>!ids.has(t.id)).length,changed=safeTasks.filter(t=>ids.has(t.id)&&JSON.stringify(t)!==JSON.stringify(ids.get(t.id))).length;
+  pendingImport={tasks:safeTasks,cfg:d.cfg&&typeof d.cfg==="object"?{hrs:Number.isFinite(+d.cfg.hrs)?Math.max(.5,Math.min(16,+d.cfg.hrs)):undefined,st:Number.isFinite(+d.cfg.st)?Math.max(0,Math.min(1439,+d.cfg.st)):undefined,en:Number.isFinite(+d.cfg.en)?Math.max(0,Math.min(1439,+d.cfg.en)):undefined}:null};
+  const box=$("toolImportPreview");box.hidden=false;
+  box.innerHTML='<b>معاينة الملف ✓</b><p class="sm">مهام جديدة: '+fresh+' · مهام ستتحدث: '+changed+' · إجمالي الملف: '+safeTasks.length+'</p><div class="tool-row"><button class="btn sm" id="toolMerge" type="button">دمج (Merge)</button><button class="btn sm danger" id="toolReplace" type="button">استبدال (Replace)</button><button class="btn sm gh" id="toolCancelImport" type="button">إلغاء</button></div>';
+  $("toolMerge").onclick=()=>toolApplyImport("merge");$("toolReplace").onclick=()=>toolApplyImport("replace");$("toolCancelImport").onclick=()=>{pendingImport=null;box.hidden=true};
+ }catch(e){showToast("ملف النسخة الاحتياطية غير صالح أو يحتوي على بيانات غير مدعومة.")}};r.readAsText(file)}
+function toolApplyImport(mode){
+ if(!pendingImport)return;
+ const previousTasks=tasks,previousCfg=cfg,incoming=pendingImport.tasks;
+ if(mode==="replace")tasks=incoming.map(t=>({...t}));
+ else{
+  const map=new Map(tasks.map(t=>[t.id,t]));
+  incoming.forEach(t=>{if(!map.has(t.id))map.set(t.id,{...t});else map.set(t.id,{...map.get(t.id),...t})});
+  tasks=Array.from(map.values());
+ }
+ if(pendingImport.cfg){const patch=Object.fromEntries(Object.entries(pendingImport.cfg).filter(([,v])=>v!==undefined));cfg={...cfg,...patch}}
+ pendingImport=null;$("toolImportPreview").hidden=true;
+ if(!saveLocal()){tasks=previousTasks;cfg=previousCfg;render();toolRenderAll();return}
+ render();toolRenderAll();showToast(mode==="replace"?"تم الاستبدال":"تم الدمج")
+}
 if($("toolImportFile"))$("toolImportFile").onchange=e=>{const f=e.target.files[0];if(f)toolImportPreview(f);e.target.value=""};
 /* Focus sessions */
 let fxIv=null,fxStarted=0,fxPausedMs=0,fxPauseAt=0,fxSession=null;
