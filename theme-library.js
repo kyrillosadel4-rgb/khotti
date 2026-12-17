@@ -18,9 +18,9 @@
  const $=id=>document.getElementById(id);
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function readSaved(){
-  const a=window.cfg&&cfg.appearance;
+  const a=(typeof cfg!=="undefined")?cfg.appearance:null;
   if(a&&typeof a==="object")saved={...defaults,...a};
-  else if(window.cfg&&cfg.theme==="light")saved.themeId="paper";
+  else if(typeof cfg!=="undefined"&&cfg.theme==="light")saved.themeId="paper";
   else saved={...defaults};
   draft={...saved};
  }
@@ -61,7 +61,7 @@
  $("themeMotion").addEventListener("change",previewChange);
  $("themeSave").addEventListener("click",()=>{
   saved={...draft};
-  if(window.cfg){cfg.appearance={...saved};cfg.theme=presets.find(p=>p.id===saved.themeId)?.mode||"dark";if(typeof saveLocal==="function")saveLocal();}
+  if(typeof cfg!=="undefined"){cfg.appearance={...saved};cfg.theme=presets.find(p=>p.id===saved.themeId)?.mode||"dark";if(typeof saveLocal==="function")saveLocal();}
   apply(saved);render();
   if(typeof showToast==="function")showToast("تم حفظ مظهرك وتطبيقه على خطتي ✓");
  });
