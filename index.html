@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>خطتي — للجامعة والثانوية العامة</title>
+<script>
+if(location.hostname==="localhost"){
+  document.write('<script src="capacitor.js"><\\/script>');
+  document.write('<script src="vendor/speech-recognition.js"><\\/script>');
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Alexandria:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="manifest" href="manifest.json">
@@ -1822,24 +1828,44 @@ $("resetAllBtn").onclick=()=>{if(!$("resetAllBtn").dataset.arm){$("resetAllBtn")
 (()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$("mic"),field=$("box");
   if(!b||!field)return;
+  const native=window.capacitorSpeechRecognition?.SpeechRecognition;
+  const isNative=!!(window.Capacitor?.isNativePlatform?.()||location.hostname==="localhost");
+  let on=false,base="";
+  const reset=()=>{on=false;b.classList.remove("on");b.setAttribute("aria-pressed","false")};
+  const setText=text=>{if(!text)return;field.value=[base,text].filter(Boolean).join(" ").trim();field.dispatchEvent(new Event("input",{bubbles:true}))};
   const explainError=code=>({
     "not-allowed":"إذن الميكروفون مرفوض. اسمح للتطبيق باستخدام الميكروفون من إعدادات الهاتف.",
-    "service-not-allowed":"خدمة التعرف على الصوت غير مسموح بها على الجهاز.",
+    "service-not-allowed":"خدمة التعرف على الصوت غير متاحة على الجهاز.",
     "audio-capture":"مش قادر أوصل للميكروفون. اتأكد إنه مش مستخدم بواسطة تطبيق تاني.",
     "network":"خدمة تحويل الصوت لنص محتاجة اتصال إنترنت. اتأكد من الشبكة وحاول تاني.",
     "no-speech":"ملقتش كلام واضح. جرّب تتكلم قريب من الميكروفون.",
     "aborted":"تم إيقاف التسجيل.",
     "language-not-supported":"التعرف على العربية غير مدعوم في خدمة الصوت الحالية."
   }[code]||("تعذر تشغيل الميكروفون ("+String(code||"unknown")+")."));
+  if(isNative){
+    b.onclick=async()=>{
+      if(on)return;
+      if(!native){showToast("مكوّن الميكروفون الأصلي غير موجود في هذه النسخة. نزّل آخر تحديث للتطبيق.");return}
+      base=field.value.trim();on=true;b.classList.add("on");b.setAttribute("aria-pressed","true");say("بسمعك…");
+      try{
+        const availability=await native.available();
+        if(!availability?.available)throw new Error("ميزة التعرف على الصوت غير متاحة على الجهاز.");
+        const permission=await native.requestPermissions();
+        if(permission?.speechRecognition!=="granted")throw new Error("اسمح لخطتي باستخدام الميكروفون من إعدادات الهاتف.");
+        const result=await native.start({language:"ar-EG",maxResults:3,prompt:"اتكلم الآن",popup:true,partialResults:false});
+        const transcript=Array.isArray(result?.matches)?result.matches.join(" ").trim():"";
+        if(transcript)setText(transcript);else showToast("ملقتش كلام واضح. جرّب تاني.");
+      }catch(error){showToast(error?.message||"تعذر تشغيل الميكروفون. راجع إذن الميكروفون وحاول تاني.")}
+      finally{reset()}
+    };
+    return;
+  }
   if(!SR){
-    b.hidden=false;
-    b.title="التعرف الصوتي غير مدعوم في هذا المتصفح";
+    b.hidden=false;b.title="التعرف الصوتي غير مدعوم في هذا المتصفح";
     b.onclick=()=>showToast("التعرف الصوتي غير مدعوم هنا. افتح خطتي في Google Chrome وحدّث التطبيق.");
     return;
   }
   const rec=new SR();rec.lang="ar-EG";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
-  let on=false,base="";
-  const reset=()=>{on=false;b.classList.remove("on");b.setAttribute("aria-pressed","false")};
   rec.onstart=()=>{on=true;b.classList.add("on");b.setAttribute("aria-pressed","true");say("بسمعك…")};
   rec.onresult=e=>{
     let intr="",fin="";
@@ -1848,15 +1874,14 @@ $("resetAllBtn").onclick=()=>{if(!$("resetAllBtn").dataset.arm){$("resetAllBtn")
       if(e.results[i].isFinal)fin+=" "+tr;else intr+=" "+tr;
     }
     if(fin)base=(base+fin).trim();
-    field.value=(base+" "+intr).trim();
-    field.dispatchEvent(new Event("input",{bubbles:true}));
+    field.value=(base+" "+intr).trim();field.dispatchEvent(new Event("input",{bubbles:true}));
   };
   rec.onerror=e=>{reset();if(e.error!=="aborted")showToast(explainError(e.error))};
   rec.onend=reset;
   b.onclick=()=>{
     if(on){try{rec.stop()}catch(e){reset();showToast("تعذر إيقاف التسجيل.")}return}
     base=field.value.trim();
-    try{rec.start()}catch(e){reset();showToast("المتصفح رفض بدء التسجيل. اقفل الميكروفون وافتحه تاني، وتأكد من إذن الميكروفون.")};
+    try{rec.start()}catch(e){reset();showToast("المتصفح رفض بدء التسجيل. تأكد من إذن الميكروفون وحاول تاني.")};
   };
 })();
 
