@@ -965,13 +965,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 </section>
 <div class="feedback-modal-bg" id="feedbackModal" hidden>
 <section class="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
-<div class="feedback-modal-head"><div><span class="feedback-kicker">KHOTTI · FEEDBACK</span><h2 id="feedbackTitle">رأيك يطوّر خطتي 💚</h2><p>رسالتك بتتسجل مباشرة في صندوق الملاحظات.</p></div><button class="feedback-close" id="feedbackClose" type="button" aria-label="إغلاق">×</button></div>
+<div class="feedback-modal-head"><div><span class="feedback-kicker">KHOTTI · FEEDBACK</span><h2 id="feedbackTitle">رأيك يطوّر خطتي 💚</h2><p>تنبيه خصوصية: قد تظهر الرسالة في مستودع GitHub عام. لا تكتب اسمك أو رقمك أو بريدك أو أي بيانات شخصية.</p></div><button class="feedback-close" id="feedbackClose" type="button" aria-label="إغلاق">×</button></div>
 <form id="feedbackForm">
 <label for="feedbackType">نوع الرسالة</label><select id="feedbackType" required><option value="اقتراح">💡 اقتراح ميزة</option><option value="مشكلة تقنية">🐛 مشكلة أو Bug</option><option value="شكوى">⚠️ شكوى</option><option value="تقييم">⭐ تقييم التطبيق</option><option value="أخرى">💬 ملاحظة أخرى</option></select>
 <label for="feedbackMessage">اكتب رسالتك</label><textarea id="feedbackMessage" rows="5" maxlength="1500" placeholder="قولنا إيه اللي حصل أو إيه اللي نفسك يتضاف..." required></textarea><div class="feedback-count"><span id="feedbackCount">0</span>/1500</div>
-<label for="feedbackContact">وسيلة تواصل (اختياري)</label><input id="feedbackContact" type="text" maxlength="120" placeholder="إيميل أو وسيلة تواصل لو محتاج رد">
+
 <input id="feedbackWebsite" class="feedback-honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-<button class="btn feedback-submit" id="feedbackSubmit" type="submit">إرسال Feedback ↗</button><p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite">هتتسجل رسالتك كبلاغ مستقل على GitHub.</p>
+<button class="btn feedback-submit" id="feedbackSubmit" type="submit">إرسال Feedback ↗</button><p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite">قد يظهر نص رسالتك في مستودع عام؛ لا ترسل بيانات شخصية.</p>
 </form></section></div>
 
 <nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
