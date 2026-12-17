@@ -26,21 +26,27 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
     steps:
-      - name: Verify signing secrets are configured
-        if: github.event_name == 'workflow_dispatch'
+      - name: Check Android signing configuration
+        id: signing
         shell: bash
         run: |
           set -euo pipefail
           missing=0
           for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEY_ALIAS ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD; do
             if [[ -z "${!name:-}" ]]; then
-              echo "::error::Required GitHub Actions secret is missing: ${name}"
+              echo "::notice::Android signing secret is not configured: ${name}"
               missing=1
             fi
           done
           if [[ "$missing" -ne 0 ]]; then
-            echo "Configure the four signing secrets in the repository Actions secrets before running this workflow."
-            exit 1
+            if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+              echo "::error::Configure all four Android signing secrets before manually requesting a signed release."
+              exit 1
+            fi
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Building an unsigned AAB. Configure signing secrets to produce a signed release on main."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Checkout
@@ -91,8 +97,7 @@ jobs:
         working-directory: android
         run: ./gradlew bundleRelease
 
-      - name: Verify unsigned Android App Bundle
-        if: github.event_name != 'workflow_dispatch'
+      - name: Verify Android App Bundle
         shell: bash
         run: |
           set -euo pipefail
@@ -100,7 +105,7 @@ jobs:
           grep -F "appId: 'com.khotti.study'" capacitor.config.ts
 
       - name: Sign and verify Android App Bundle
-        if: github.event_name == 'workflow_dispatch'
+        if: steps.signing.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -129,7 +134,7 @@ jobs:
           EOF
 
       - name: Upload signed release bundle
-        if: github.event_name == 'workflow_dispatch'
+        if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: khotti-android-release-aab
