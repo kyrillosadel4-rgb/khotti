@@ -56,7 +56,11 @@
   $("themeShape").value=draft.shape;
   $("themeMotion").value=draft.motion;
   if($("themeAccent"))$("themeAccent").value=draft.accentColor||presets.find(p=>p.id===draft.themeId)?.colors[2]||"#8b82ff";
-  $("themeStatus").textContent=draft.themeId===saved.themeId&&draft.density===saved.density&&draft.shape===saved.shape&&draft.motion===saved.motion?"المظهر المحفوظ حاليًا":"معاينة غير محفوظة — جرّب الشكل قبل اعتماده";
+  const unchanged=draft.themeId===saved.themeId&&draft.density===saved.density&&draft.shape===saved.shape&&draft.motion===saved.motion&&(draft.accentColor||"")===(saved.accentColor||"");
+  $("themeStatus").textContent=unchanged?"المظهر المحفوظ حاليًا":"معاينة غير محفوظة — جرّب الشكل قبل اعتماده";
+  $("themeStatus").dataset.state=unchanged?"saved":"preview";
+  const previewTitle=$("themePreviewTitle");
+  if(previewTitle){const active=presets.find(p=>p.id===draft.themeId)||presets[0];previewTitle.textContent="خطتي · "+active.name+" · "+(draft.accentColor?"لون مخصص":"اللون الأصلي");}
  }
  function previewChange(){
   draft.density=$("themeDensity").value;
