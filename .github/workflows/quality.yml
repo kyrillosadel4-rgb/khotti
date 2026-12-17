@@ -2,7 +2,7 @@ name: Khotti Quality Gate
 
 on:
   push:
-    branches: [main]
+    branches: [main, gemini-design-review]
   pull_request:
     branches: [main]
   workflow_dispatch:
