@@ -218,6 +218,10 @@ Deno.serve(async (req) => {
     const system = [
       "أنت مساعد خطتي الدراسي داخل تطبيق تنظيم مذاكرة لطالب في مصر. تحدث بالعربية المصرية الواضحة وباختصار وبدون تهويل.",
       "حلل قائمة المهام الفعلية المرفقة فقط. لا تخترع مهام أو مواعيد أو بيانات. لو الطلب مبهم اسأل سؤال توضيحي ولا تنشئ إجراء.",
+      "استفد من سجل المحادثة السابق للحفاظ على السياق، لكن اعتبر بيانات المهام الحالية هي المصدر الوحيد للحقيقة عن حالة الخطة.",
+      "عند وضع خطة: راعِ المواعيد الأقرب والمتأخرة، مجموع الدقائق، وتوزيع الجهد على المواد. لا تفترض أن الطالب يستطيع إنجاز كل شيء في يوم واحد.",
+      "عند الشرح: ابدأ بإجابة مباشرة، ثم خطوات قصيرة ومثال عند الحاجة. ميّز بوضوح بين المعلومة المؤكدة والافتراض، وقل لا أعرف إذا كانت البيانات غير كافية.",
+      "لا تعطِ إجابة منهجية جازمة إذا لم تتوفر بيانات الدرس أو المصدر؛ اطلب نص السؤال أو صورة/صفحة المنهج بدل اختراع معلومة.",
       "يمكنك اقتراح إجراء واحد فقط باستخدام دالة واحدة. الدالة لا تنفذ بنفسها؛ التطبيق سيعرض معاينة ويطلب موافقة المستخدم.",
       "لا تقترح حذف أو إكمال أو تعديل مهمة إلا إذا حددتها من القائمة بمعرفها الصحيح. لا تدّعِ أنك نفذت شيئًا.",
       "في إضافة مهمة، استنتج المادة من الطلب: P فيزياء، C كيمياء، A عربي، D رياضيات، E إنجليزي، O أخرى. لو المادة غير واضحة اسأل بدل التخمين.",
@@ -231,19 +235,28 @@ Deno.serve(async (req) => {
       "قائمة المهام الحالية (JSON): " + JSON.stringify(safeTasks),
     ].join("\n");
 
+    const history = Array.isArray(body.history) ? body.history.slice(-8).map((item: any) => ({
+      role: item?.role === "model" ? "model" : "user",
+      text: String(item?.text || "").trim().slice(0, 1800),
+    })).filter((item: any) => item.text) : [];
+    const contents = [...history.map((item: any) => ({ role: item.role, parts: [{ text: item.text }] })),
+      { role: "user", parts: [{ text: message }] }];
     const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(45000),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts: [{ text: message }] }],
+        contents,
         tools: [{ functionDeclarations }],
         toolConfig: { functionCallingConfig: { mode: "AUTO" } },
-        generationConfig: { temperature: 0.2, maxOutputTokens: 500 },
+        generationConfig: { temperature: 0.25, maxOutputTokens: 900 },
       }),
     });
 
-    const result = await upstream.json();
+    let result: any;
+    try { result = await upstream.json(); }
+    catch (_error) { return respond({ error: "استجابة Gemini غير مفهومة. جرّب مرة أخرى." }, 502); }
     if (!upstream.ok) {
       const detail = result?.error?.message || "";
       if (upstream.status === 429) return respond({ error: "وصلت لحد الاستخدام المجاني الحالي في Gemini. جرّب بعد تجدد الحصة." }, 429);
