@@ -38,9 +38,9 @@ jobs:
             exit 1
           fi
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: 2.122.0
 
       - name: Apply pending database migrations over the IPv4-compatible pooler
         run: supabase db push --db-url "$SUPABASE_DB_URL" --yes
