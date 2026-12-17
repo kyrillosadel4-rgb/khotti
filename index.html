@@ -920,7 +920,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
   <div id="gHome">
     <button class="btn" type="button" data-go="signup">اعمل حساب</button>
     <button class="btn gh" type="button" data-go="login">عندي حساب</button>
-    <button class="btn gh" type="button" id="gDemo">جرّب التطبيق</button>
+    <button class="btn gh" type="button" id="gDemo">جرّب التطبيق لمدة 7 أيام</button>
   </div>
   <form id="gForm" hidden>
     <input id="gName" class="su" placeholder="اسمك" maxlength="60">
@@ -1842,8 +1842,8 @@ async function requests(){
     for(const [label,status] of [["اقبل","approved"],["ارفض","rejected"]]){
       const b=el("button",label,row);b.className="btn sm"+(status==="rejected"?" gh":"");
       b.onclick=async()=>{
-        const r=await sb.from("profiles").update({status}).eq("id",p.id).select();
-        if(r.error||!r.data.length)return showToast("متحفظش، جرّب تاني");
+        const r=await sb.rpc("admin_set_account_status",{target_user:p.id,new_status:status});
+        if(r.error||r.data!==true)return showToast("متحفظش. راجع صلاحيات الإدارة وتحديث قاعدة البيانات.");
         if(status==="rejected")await sb.storage.from("photos").remove([p.photo]);
         row.remove();
       };
