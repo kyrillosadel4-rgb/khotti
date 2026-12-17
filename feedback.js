@@ -34,9 +34,9 @@ try{
 const {data:{session},error:sessionError}=await client.auth.getSession();
 if(sessionError||!session?.access_token)throw Error("سجّل دخولك الأول لإرسال الملاحظات.");
 show("جاري إرسال رسالتك…");
-const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":publishableKey},body:JSON.stringify({category:$("feedbackType").value,message:text,contact:$("feedbackContact").value.trim(),website:$("feedbackWebsite").value,appVersion:"2026-12-17"})});
+const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":publishableKey},body:JSON.stringify({category:$("feedbackType").value,message:text,website:$("feedbackWebsite").value,appVersion:"2026-12-17"})});
 const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error||"تعذر إرسال الرسالة.");
-show("وصلت رسالتك واتسجلت بنجاح في صندوق Feedback على GitHub. 💚","success");form.reset();count.textContent="0";setTimeout(hide,2200);
+show("تم تسجيل البلاغ. تذكير: قد يظهر نص الرسالة في مستودع عام، فلا ترسل بيانات شخصية. 💚","success");form.reset();count.textContent="0";setTimeout(hide,2200);
 }catch(err){show("مقدرتش أبعت الرسالة: "+err.message+" — جرّب تاني.","error")}finally{submit.disabled=false}
 };
 })();
