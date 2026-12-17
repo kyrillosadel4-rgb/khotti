@@ -72,6 +72,23 @@ Deno.serve(async (req) => {
   const origin = req.headers.get("origin") || "";
   if (origin && origin !== "https://kyrillosadel4-rgb.github.io") return json({ error: "Origin not allowed" }, 403);
 
+  // The function is deployed without gateway JWT verification, so verify the
+  // Supabase access token here before allowing any Gemini-backed operation.
+  const authorization = req.headers.get("authorization") || "";
+  const accessToken = authorization.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!accessToken) return json({ error: "سجّل دخولك الأول لاستخدام المساعد." }, 401);
+  if (!supabaseUrl || !supabaseAnonKey) return json({ error: "إعدادات التحقق من الحساب غير مكتملة." }, 503);
+  try {
+    const authResponse = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+      headers: { "Authorization": "Bearer " + accessToken, "apikey": supabaseAnonKey },
+    });
+    if (!authResponse.ok) return json({ error: "جلسة الدخول غير صالحة أو انتهت. سجّل دخولك مرة أخرى." }, 401);
+  } catch (_error) {
+    return json({ error: "تعذر التحقق من جلسة الدخول حاليًا." }, 503);
+  }
+
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) return json({ error: "الخدمة لم تُفعّل بعد: أضف GEMINI_API_KEY في Supabase Edge Function Secrets." }, 503);
 
@@ -86,8 +103,13 @@ Deno.serve(async (req) => {
       const subject = String(body.subject || "غير محدد").slice(0, 80);
       const docName = String(body.documentName || "المحاضرة").slice(0, 120);
       const question = String(body.question || "").slice(0, 1200);
-      const pageItems = Array.isArray(body.pages) ? body.pages.slice(0, 8).map((p: any) => ({ page: Math.max(1, Math.min(10000, Number(p.page) || 1)), text: String(p.text || "").slice(0, 9000) })).filter((p: any) => p.text.trim()) : [];
+      const allowedTasks = ["explanation", "summary", "quiz", "review_quiz", "essay", "flashcards", "mindmap", "ask"];
+      if (!allowedTasks.includes(task)) return json({ error: "نوع طلب المذاكرة غير مدعوم." }, 400);
+      const pageItems = Array.isArray(body.pages) ? body.pages.slice(0, 8).map((p: any) => ({ page: Math.max(1, Math.min(10000, Number(p.page) || 1)), text: String(p.text || "").slice(0, 4500) })).filter((p: any) => p.text.trim()) : [];
       if (!pageItems.length) return json({ error: "لم يصل نص صفحات قابل للشرح." }, 400);
+      if (pageItems.reduce((total: number, p: any) => total + p.text.length, 0) > 36000) {
+        return json({ error: "حجم الصفحات كبير. اختار صفحات أقل أو قسّم المحاضرة إلى أجزاء أصغر." }, 413);
+      }
       const prompts: Record<string, string> = {
         explanation: "اشرح كل صفحة على حدة وبالترتيب: الفكرة العامة، شرح تفصيلي منظم، أهم النقاط والقوانين والتعريفات، ومثال عند الحاجة. لا تدمج الصفحات ولا تخترع معلومات. وضح ما لا يظهر في النص.",
         summary: "لخّص كل صفحة منفصلة ثم استخرج أهم النقاط والقوانين والمصطلحات للمراجعة.",
