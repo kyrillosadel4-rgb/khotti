@@ -149,6 +149,19 @@ Deno.serve(async (req) => {
   // Upgrade reasoning quality by default; retain a server-side override for cost/latency tuning.
   const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
 
+  const reserveAiQuota = async () => {
+    const quotaResponse = await fetch(supabaseBase + "/rest/v1/rpc/consume_khotti_ai_quota", {
+      method: "POST",
+      headers: { ...userHeaders, "Content-Type": "application/json" },
+      body: "{}",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!quotaResponse.ok) return { ok: false, allowed: false, retryAfterSeconds: 0 };
+    const quotaPayload = await quotaResponse.json();
+    const quota = Array.isArray(quotaPayload) ? quotaPayload[0] : quotaPayload;
+    return { ok: !!quota, allowed: quota?.allowed === true, retryAfterSeconds: Math.max(0, Number(quota?.retry_after_seconds) || 0) };
+  };
+
   try {
     const body = await req.json();
     const isWorkspace = body.mode === "workspace";
@@ -167,6 +180,9 @@ Deno.serve(async (req) => {
       if (pageItems.reduce((total: number, p: any) => total + p.text.length, 0) > 36000) {
         return respond({ error: "حجم الصفحات كبير. اختار صفحات أقل أو قسّم المحاضرة إلى أجزاء أصغر." }, 413);
       }
+      const quota = await reserveAiQuota();
+      if (!quota.ok) return respond({ error: "تعذر التحقق من حد استخدام المساعد حاليًا. حاول بعد قليل." }, 503);
+      if (!quota.allowed) return respond({ error: "وصلت لحد استخدام المساعد المسموح لحسابك. جرّب بعد " + quota.retryAfterSeconds + " ثانية.", retryAfterSeconds: quota.retryAfterSeconds }, 429);
       const prompts: Record<string, string> = {
         explanation: "اشرح كل صفحة على حدة وبالترتيب: الفكرة العامة، شرح تفصيلي منظم، أهم النقاط والقوانين والتعريفات، ومثال عند الحاجة. لا تدمج الصفحات ولا تخترع معلومات. وضح ما لا يظهر في النص.",
         summary: "لخّص كل صفحة منفصلة ثم استخرج أهم النقاط والقوانين والمصطلحات للمراجعة.",
@@ -219,6 +235,10 @@ Deno.serve(async (req) => {
       due_date: t.due_date ? String(t.due_date).slice(0, 10) : null,
       completed: !!t.completed,
     }));
+
+    const quota = await reserveAiQuota();
+    if (!quota.ok) return respond({ error: "تعذر التحقق من حد استخدام المساعد حاليًا. حاول بعد قليل." }, 503);
+    if (!quota.allowed) return respond({ error: "وصلت لحد استخدام المساعد المسموح لحسابك. جرّب بعد " + quota.retryAfterSeconds + " ثانية.", retryAfterSeconds: quota.retryAfterSeconds }, 429);
 
     const system = [
       "أنت مساعد خطتي الدراسي داخل تطبيق تنظيم مذاكرة لطالب في مصر. تحدث بالعربية المصرية الواضحة وباختصار وبدون تهويل.",
