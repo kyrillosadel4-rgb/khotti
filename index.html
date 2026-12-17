@@ -2507,7 +2507,8 @@ draw();
    const box=$("simpleRefList");if(!box)return;
    box.innerHTML=(cfg.resources||[]).map((r,i)=>'<div class="simple-ref"><div><b>'+escRef(r.name)+'</b><small>'+escRef(r.subject)+' · '+escRef(r.type)+'</small></div>'+(safeRefUrl(r.url)?'<a href="'+escRef(safeRefUrl(r.url))+'" target="_blank" rel="noopener noreferrer">فتح ↗</a>':'<small>محفوظ داخل التطبيق</small>')+'</div>').join("")||'<p class="sm">لسه مفيش مراجع. أضف أول كتاب أو مذكرة هنا.</p>';
  }
- function safeRefUrl(value){try{const u=new URL(String(value||""));return u.protocol==="https:"||u.protocol==="http:"?u.href:""}catch(_e){return ""}}\n function escRef(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+ function safeRefUrl(value){try{const u=new URL(String(value||""));return u.protocol==="https:"||u.protocol==="http:"?u.href:""}catch(_e){return ""}}
+ function escRef(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
  $("showReferences").onclick=()=>{$("referencePanel").hidden=!$("referencePanel").hidden;$("calculatorPanel").hidden=true;fillRefs();drawRefs()};
  $("showCalculator").onclick=()=>{$("calculatorPanel").hidden=!$("calculatorPanel").hidden;$("referencePanel").hidden=true};
  $("openPomodoroTool").onclick=()=>{document.querySelector('[data-tab="pomo"]').click()};
