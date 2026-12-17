@@ -125,3 +125,30 @@ end; $$;
 grant execute on function public.create_study_group(text,text) to authenticated;
 grant execute on function public.join_study_group(text) to authenticated;
 grant execute on function public.admin_set_account_status(uuid,text) to authenticated;
+
+-- Ensure future profiles receive a permanent human-readable account code.
+create or replace function public.set_khotti_account_code()
+returns trigger language plpgsql set search_path=public
+as $$
+begin
+  if new.account_code is null or trim(new.account_code)='' then
+    new.account_code := 'KHT-' || upper(substr(replace(new.id::text, '-', ''), 1, 8));
+  end if;
+  return new;
+end; $$;
+drop trigger if exists profiles_set_khotti_account_code on public.profiles;
+create trigger profiles_set_khotti_account_code before insert or update of id on public.profiles
+for each row execute function public.set_khotti_account_code();
+
+-- Users can edit only their own profile fields; account status remains admin-controlled.
+drop policy if exists "users update own khotti profile" on public.profiles;
+create policy "users update own khotti profile" on public.profiles
+for update to authenticated using (id=auth.uid()) with check (id=auth.uid());
+
+-- Weekly reports are private to their owner. The AI report is saved only after opt-in.
+drop policy if exists "users insert own weekly reports" on public.weekly_study_reports;
+create policy "users insert own weekly reports" on public.weekly_study_reports
+for insert to authenticated with check (user_id=auth.uid());
+drop policy if exists "users update own weekly reports" on public.weekly_study_reports;
+create policy "users update own weekly reports" on public.weekly_study_reports
+for update to authenticated using (user_id=auth.uid()) with check (user_id=auth.uid());
