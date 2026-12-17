@@ -340,7 +340,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 
 </style>
 <link rel="stylesheet" href="lecture-workspace.css"><link rel="stylesheet" href="theme-library.css">
-<link rel="stylesheet" href="navigation-refresh.css"><link rel="stylesheet" href="help-guide.css"><link rel="stylesheet" href="feedback.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="stylesheet" href="navigation-refresh.css">
+  <link rel="stylesheet" href="home-redesign.css"><link rel="stylesheet" href="help-guide.css"><link rel="stylesheet" href="feedback.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 
@@ -387,6 +388,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     </div>
 
     <section id="tab-home" class="tab-view">
+      <section class="home-focus" aria-labelledby="homeFocusHeading">
+        <div class="home-focus-top"><span class="home-focus-kicker">خطوتك الجاية</span><span class="home-focus-status" id="homeFocusStatus">جاهز تبدأ؟</span></div>
+        <h2 id="homeFocusHeading">خلّينا نبدأ بخطوة واحدة</h2>
+        <p id="homeNextTitle">أضف مهامك عشان خطتي يحدد لك الخطوة التالية.</p>
+        <div class="home-focus-meta" id="homeNextMeta">مش مطلوب تخلص كل حاجة مرة واحدة.</div>
+        <button class="btn home-focus-action" id="homeNextAction" data-go-tab="tasks" type="button">افتح مهامي <span aria-hidden="true">←</span></button>
+      </section>
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
           <div style="flex:1;min-width:180px">
@@ -1312,6 +1320,20 @@ function buildTaskLi(x,startMin,isDoneRow){
 
 function render(){
   const days=plan(),td=today(),tot=tasks.length,dn=tasks.filter(t=>t.d).length;
+  const homePending=tasks.filter(t=>!t.d);
+  const homeNext=homePending[0]||null;
+  const homeFocusTitle=$("homeNextTitle"),homeFocusMeta=$("homeNextMeta"),homeFocusStatus=$("homeFocusStatus"),homeFocusAction=$("homeNextAction");
+  if(homeNext){
+    homeFocusTitle.textContent=homeNext.l||"مهمة مذاكرة";
+    homeFocusMeta.textContent=`حوالي ${hm(homeNext.m||0)} · ${homePending.length} مهمة متبقية`;
+    homeFocusStatus.textContent="الخطوة التالية";
+    homeFocusAction.textContent="افتح قائمة مهامي ←";
+  }else{
+    homeFocusTitle.textContent=tot?"ممتاز! خلصت كل المهام المسجلة 🎉":"أول خطوة: سجّل اللي عليك";
+    homeFocusMeta.textContent=tot?"مفيش مهام متبقية في قائمتك حاليًا.":"ضيف أول مهمة، وخلي خطتي يرتب لك يومك.";
+    homeFocusStatus.textContent=tot?"مكتمل":"نبدأ ببساطة";
+    homeFocusAction.textContent=tot?"راجع إنجازك":"أضف مهمة";
+  }
   $("pb").style.width=(tot?dn/tot*100:0)+"%";
   $("pt").textContent=tot?`خلصت ${dn} من ${tot} مهمة — فاضل ${hm(tasks.filter(t=>!t.d).reduce((a,t)=>a+t.m,0))}`:"لسه مفيش مهام";
   const todayDoneMin=tasks.filter(t=>t.d===td).reduce((a,t)=>a+t.m,0);
