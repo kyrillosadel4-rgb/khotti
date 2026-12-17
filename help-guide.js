@@ -29,6 +29,94 @@
       </div>
       <footer class="help-guide-foot"><button type="button" class="btn" id="helpGuideDone">تمام، فهمت</button></footer>
     </article>`;
+  const videoSection = document.createElement("section");
+  videoSection.className = "help-video-hub";
+  videoSection.setAttribute("aria-label", "فيديوهات شرح الاستخدام");
+  videoSection.innerHTML = `
+    <div class="help-video-heading"><div><span class="help-guide-kicker">شرح بالفيديو</span><h3>🎬 اتفرّج واتعلّم من داخل خطتي</h3><p>فيديوهات قصيرة لكل جزء، ومع كل فيديو ملخص مكتوب.</p></div><span class="help-video-live">داخل التطبيق</span></div>
+    <div class="help-video-player-wrap" id="helpVideoPlayerWrap" hidden>
+      <video id="helpGuideVideo" controls playsinline preload="metadata"></video>
+      <div class="help-video-now"><b id="helpVideoTitle"></b><span id="helpVideoDuration"></span></div>
+      <p id="helpVideoSummary" class="help-video-summary"></p>
+    </div>
+    <div class="help-video-status" id="helpVideoStatus" role="status" aria-live="polite">جاري تحميل قائمة الفيديوهات…</div>
+    <div class="help-video-list" id="helpVideoList"></div>
+    <p class="help-video-footnote">الفيديوهات تُحمّل عند تشغيلها، ولا تُضاف إلى حجم ملف التطبيق.</p>
+  `;
+  const guideContent = modal.querySelector(".help-guide-content");
+  if (guideContent) guideContent.prepend(videoSection);
+
+  const videoEl = videoSection.querySelector("#helpGuideVideo");
+  const playerWrap = videoSection.querySelector("#helpVideoPlayerWrap");
+  const videoStatus = videoSection.querySelector("#helpVideoStatus");
+  const videoList = videoSection.querySelector("#helpVideoList");
+  const videoTitle = videoSection.querySelector("#helpVideoTitle");
+  const videoDuration = videoSection.querySelector("#helpVideoDuration");
+  const videoSummary = videoSection.querySelector("#helpVideoSummary");
+  const fallbackVideos = [
+    {id:"welcome",title:"جولة سريعة في خطتي",category:"البداية",duration:"60 ثانية",src:"",summary:"تعرّف على أقسام التطبيق، وابدأ بتحديد مرحلتك وهدفك الدراسي."},
+    {id:"tasks",title:"إضافة المهام ومتابعة الإنجاز",category:"المهام",duration:"45–60 ثانية",src:"",summary:"اختار المادة، اكتب المهمة، حدّد وقتها، وعلّمها كمكتملة بعد تنفيذها."},
+    {id:"schedule",title:"تنظيم الجدول والتقويم",category:"الجدول",duration:"45–60 ثانية",src:"",summary:"رتّب مواعيدك الأسبوعية واستخدم التقويم لمراجعة المهام حسب التاريخ."},
+    {id:"focus",title:"مؤقت التركيز ووضع العزل",category:"التركيز",duration:"30–60 ثانية",src:"",summary:"اضبط جلسة تركيز مناسبة، وحدد المهام التي ستعمل عليها قبل البدء."},
+    {id:"lectures",title:"مذاكرة المحاضرات وملفات PDF",category:"المحاضرات",duration:"60–90 ثانية",src:"",summary:"ارفع ملفًا نصيًا قابلًا للقراءة، جهّز خطة الجلسات، وتابع تقدمك."},
+    {id:"ai",title:"استخدام المساعد الذكي",category:"الأدوات والذكاء الاصطناعي",duration:"45–60 ثانية",src:"",summary:"اكتب سؤالًا محددًا، وراجع أي اقتراح لتغيير مهامك قبل الموافقة."},
+    {id:"settings",title:"الحساب والإعدادات وحل المشاكل",category:"الإعدادات",duration:"45–60 ثانية",src:"",summary:"راجع إعداداتك، واستخدم التحديث والنسخ الاحتياطي عند الحاجة."}
+  ];
+  const safeVideoUrl = value => {
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      const parsed = new URL(value.trim(), document.baseURI);
+      return ["https:", "http:"].includes(parsed.protocol) ? parsed.href : "";
+    } catch (_) { return ""; }
+  };
+  function renderVideoGuides(videos) {
+    videoList.textContent = "";
+    videos.forEach(item => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "help-video-card";
+      const title = document.createElement("b");
+      title.textContent = item.title || "فيديو شرح";
+      const meta = document.createElement("small");
+      meta.textContent = (item.category || "شرح") + " · " + (item.duration || "فيديو قصير");
+      const summary = document.createElement("span");
+      summary.textContent = item.summary || "";
+      const src = safeVideoUrl(item.src);
+      const state = document.createElement("em");
+      state.textContent = src ? "▶ تشغيل الفيديو" : "الفيديو قيد التجهيز";
+      card.append(title, meta, summary, state);
+      card.disabled = !src;
+      if (src) {
+        card.addEventListener("click", () => {
+          videoEl.pause();
+          videoEl.src = src;
+          const poster = safeVideoUrl(item.poster);
+          if (poster) videoEl.poster = poster; else videoEl.removeAttribute("poster");
+          videoTitle.textContent = item.title || "شرح الاستخدام";
+          videoDuration.textContent = item.duration || "";
+          videoSummary.textContent = item.summary || "";
+          playerWrap.hidden = false;
+          videoStatus.textContent = "الفيديو جاهز للتشغيل.";
+          videoEl.load();
+          videoEl.play().catch(() => { videoStatus.textContent = "اضغط تشغيل داخل مشغّل الفيديو."; });
+          playerWrap.scrollIntoView({behavior:"smooth",block:"nearest"});
+        });
+      }
+      videoList.append(card);
+    });
+    const ready = videos.filter(v => safeVideoUrl(v.src)).length;
+    videoStatus.textContent = ready
+      ? "متاح حاليًا " + ready + " من " + videos.length + " فيديوهات."
+      : "قائمة الشروحات جاهزة، وسيظهر زر التشغيل هنا بمجرد رفع ملفات الفيديو.";
+  }
+  fetch("./help-videos.json", {cache:"no-store"})
+    .then(response => { if (!response.ok) throw new Error("catalog unavailable"); return response.json(); })
+    .then(data => renderVideoGuides(Array.isArray(data.videos) ? data.videos : fallbackVideos))
+    .catch(() => renderVideoGuides(fallbackVideos));
+
+  videoEl.addEventListener("error", () => {
+    videoStatus.textContent = "تعذر تشغيل الفيديو. راجع رابط الملف أو صيغة MP4 / WebM.";
+  });
   document.body.appendChild(modal);
   let previousFocus = null;
   let previousOverflow = "";
