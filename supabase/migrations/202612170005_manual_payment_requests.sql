@@ -13,6 +13,11 @@ create table if not exists public.khotti_payment_settings (
 insert into public.khotti_payment_settings(id) values (true)
 on conflict (id) do nothing;
 
+-- Initial public payment destination requested for both supported transfer methods.
+update public.khotti_payment_settings
+set receiver_phone = '01055266435', updated_at = now()
+where id = true and receiver_phone is null;
+
 create table if not exists public.khotti_payment_requests (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
