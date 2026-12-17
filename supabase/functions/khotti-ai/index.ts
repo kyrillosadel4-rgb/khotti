@@ -146,6 +146,8 @@ Deno.serve(async (req) => {
 
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) return respond({ error: "الخدمة لم تُفعّل بعد: أضف GEMINI_API_KEY في Supabase Edge Function Secrets." }, 503);
+  // Upgrade reasoning quality by default; retain a server-side override for cost/latency tuning.
+  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
 
   try {
     const body = await req.json();
@@ -187,11 +189,11 @@ Deno.serve(async (req) => {
         { text: "نص الصفحات:\n" + pageItems.map((p: any) => "=== PAGE " + p.page + " ===\n" + p.text).join("\n\n") },
         ...(question ? [{ text: "سؤال الطالب: " + question }] : [])
       ] }];
-      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
+      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent", {
         method: "POST", headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
         signal: AbortSignal.timeout(60000),
         body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents,
-          generationConfig: { temperature: 0.25, maxOutputTokens: task === "explanation" ? 7000 : 4500,
+          generationConfig: { thinkingConfig: { thinkingLevel: "MEDIUM" }, maxOutputTokens: task === "explanation" ? 7000 : 4500,
             ...(task === "quiz" || task === "review_quiz" || task === "flashcards" ? { responseMimeType: "application/json" } : {}) } })
       });
       let result: any;
@@ -244,7 +246,7 @@ Deno.serve(async (req) => {
     })).filter((item: any) => item.text) : [];
     const contents = [...history.map((item: any) => ({ role: item.role, parts: [{ text: item.text }] })),
       { role: "user", parts: [{ text: message }] }];
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent", {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(45000),
@@ -253,7 +255,7 @@ Deno.serve(async (req) => {
         contents,
         tools: [{ functionDeclarations }],
         toolConfig: { functionCallingConfig: { mode: "AUTO" } },
-        generationConfig: { temperature: 0.25, maxOutputTokens: 900 },
+        generationConfig: { thinkingConfig: { thinkingLevel: "MEDIUM" }, maxOutputTokens: 1200 },
       }),
     });
 
