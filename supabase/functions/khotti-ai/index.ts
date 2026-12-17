@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
   if (!accessToken) return json({ error: "سجّل دخولك الأول لاستخدام المساعد." }, 401);
   if (!supabaseUrl || !supabaseAnonKey) return json({ error: "إعدادات التحقق من الحساب غير مكتملة." }, 503);
   try {
-    const authResponse = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+    const authResponse = await fetch(supabaseUrl.replace(/\/+$/, "") + "/auth/v1/user", {
       headers: { "Authorization": "Bearer " + accessToken, "apikey": supabaseAnonKey },
     });
     if (!authResponse.ok) return json({ error: "جلسة الدخول غير صالحة أو انتهت. سجّل دخولك مرة أخرى." }, 401);
