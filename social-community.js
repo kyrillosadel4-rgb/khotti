@@ -12,15 +12,22 @@
   let currentProfile=null,isAdmin=false;
   function addTopButtons(){
     const host=$("topActions");if(!host)return;
-    const keepOne=(id,label,handler)=>{
-      const matches=host.querySelectorAll("#"+id);
-      for(let i=1;i<matches.length;i++)matches[i].remove();
-      if(!matches.length)btn(host,label,handler,"pill-btn");
+    const ensure=(id,label,handler)=>{
+      // The shared button helper does not assign IDs; identify existing controls by their exact label.
+      const matches=[...host.querySelectorAll("button")].filter(node=>
+        node.id===id || node.dataset.khottiControl===id || node.textContent.trim()===label
+      );
+      let control=matches.shift();
+      matches.forEach(node=>node.remove());
+      if(!control)control=btn(host,label,handler,"pill-btn");
+      control.id=id;
+      control.dataset.khottiControl=id;
+      control.onclick=handler;
     };
-    keepOne("khottiProfileBtn","👤 ملفي",openProfile);
-    keepOne("khottiGroupsBtn","👥 شلتي",openGroups);
-    if(isAdmin)keepOne("khottiAccountsBtn","⚙️ الحسابات",openAccounts);
-    else host.querySelectorAll("#khottiAccountsBtn").forEach(node=>node.remove());
+    ensure("khottiProfileBtn","👤 ملفي",openProfile);
+    ensure("khottiGroupsBtn","👥 شلتي",openGroups);
+    if(isAdmin)ensure("khottiAccountsBtn","⚙️ الحسابات",openAccounts);
+    else host.querySelectorAll('[data-khotti-control="khottiAccountsBtn"],#khottiAccountsBtn').forEach(node=>node.remove());
   }
   async function refreshProfile(){
     const session=await getSession();if(!session)return;
