@@ -1311,7 +1311,13 @@ function activateUserStorage(userId){
     }catch(error){console.warn("Khotti account storage parse failed",error)}
   }
   if(!Array.isArray(cfg.courses))cfg.courses=[];
-  if(!Array.isArray(cfg.gpaRows)||!cfg.gpaRows.length)cfg.gpaRows=JSON.parse(JSON.stringify(DEFAULT_CFG.gpaRows||[]));
+  if(!Array.isArray(cfg.gpaRows)||!cfg.gpaRows.length){
+    cfg.gpaRows=[{name:"مادة 1",credits:3,grade:"A"},{name:"مادة 2",credits:3,grade:"B+"},{name:"مادة 3",credits:2,grade:"A-"}];
+  }
+  if(!cfg.thanScores)cfg.thanScores={};
+  if(!cfg.studyMinBySub)cfg.studyMinBySub={};
+  if(!cfg.lessonsBySub)cfg.lessonsBySub={};
+  if(!cfg.notesBySub)cfg.notesBySub={};
 }
 async function restoreCloudState(userId){
   activateUserStorage(userId);
