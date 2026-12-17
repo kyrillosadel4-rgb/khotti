@@ -1,13 +1,18 @@
 // Khotti AI agent — Supabase Edge Function powered by Gemini API.
 // Keep GEMINI_API_KEY in Supabase Function secrets. Never expose it in index.html.
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://kyrillosadel4-rgb.github.io",
+const allowedOrigins = new Set([
+  "https://kyrillosadel4-rgb.github.io",
+  "https://localhost",       // Capacitor 6+ Android
+  "capacitor://localhost",   // Capacitor iOS
+]);
+const corsHeadersFor = (origin: string) => ({
+  "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://kyrillosadel4-rgb.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
-};
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+});
+const json = (body: unknown, status = 200, origin = "") =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeadersFor(origin), "Content-Type": "application/json" } });
 
 const functionDeclarations = [
   {
@@ -67,10 +72,14 @@ const validDate = (value: unknown): value is string => {
 };
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   const origin = req.headers.get("origin") || "";
-  if (origin && origin !== "https://kyrillosadel4-rgb.github.io") return json({ error: "Origin not allowed" }, 403);
+  const respond = (body: unknown, status = 200) => json(body, status, origin);
+  if (req.method === "OPTIONS") {
+    if (origin && !allowedOrigins.has(origin)) return new Response("Origin not allowed", { status: 403, headers: corsHeadersFor("") });
+    return new Response("ok", { headers: corsHeadersFor(origin) });
+  }
+  if (req.method !== "POST") return respond({ error: "Method not allowed" }, 405);
+  if (origin && !allowedOrigins.has(origin)) return respond({ error: "Origin not allowed" }, 403);
 
   // The function is deployed without gateway JWT verification, so verify the
   // Supabase access token here before allowing any Gemini-backed operation.
@@ -78,25 +87,25 @@ Deno.serve(async (req) => {
   const accessToken = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!accessToken) return json({ error: "سجّل دخولك الأول لاستخدام المساعد." }, 401);
-  if (!supabaseUrl || !supabaseAnonKey) return json({ error: "إعدادات التحقق من الحساب غير مكتملة." }, 503);
+  if (!accessToken) return respond({ error: "سجّل دخولك الأول لاستخدام المساعد." }, 401);
+  if (!supabaseUrl || !supabaseAnonKey) return respond({ error: "إعدادات التحقق من الحساب غير مكتملة." }, 503);
   try {
     const authResponse = await fetch(supabaseUrl.replace(/\/+$/, "") + "/auth/v1/user", {
       headers: { "Authorization": "Bearer " + accessToken, "apikey": supabaseAnonKey },
     });
-    if (!authResponse.ok) return json({ error: "جلسة الدخول غير صالحة أو انتهت. سجّل دخولك مرة أخرى." }, 401);
+    if (!authResponse.ok) return respond({ error: "جلسة الدخول غير صالحة أو انتهت. سجّل دخولك مرة أخرى." }, 401);
   } catch (_error) {
-    return json({ error: "تعذر التحقق من جلسة الدخول حاليًا." }, 503);
+    return respond({ error: "تعذر التحقق من جلسة الدخول حاليًا." }, 503);
   }
 
   const apiKey = Deno.env.get("GEMINI_API_KEY");
-  if (!apiKey) return json({ error: "الخدمة لم تُفعّل بعد: أضف GEMINI_API_KEY في Supabase Edge Function Secrets." }, 503);
+  if (!apiKey) return respond({ error: "الخدمة لم تُفعّل بعد: أضف GEMINI_API_KEY في Supabase Edge Function Secrets." }, 503);
 
   try {
     const body = await req.json();
     const isWorkspace = body.mode === "workspace";
     const message = String(body.message || "").trim().slice(0, 2000);
-    if (!isWorkspace && !message) return json({ error: "اكتب طلبك الأول." }, 400);
+    if (!isWorkspace && !message) return respond({ error: "اكتب طلبك الأول." }, 400);
 
     if (isWorkspace) {
       const task = String(body.workspaceTask || "explanation").slice(0, 40);
@@ -104,11 +113,11 @@ Deno.serve(async (req) => {
       const docName = String(body.documentName || "المحاضرة").slice(0, 120);
       const question = String(body.question || "").slice(0, 1200);
       const allowedTasks = ["explanation", "summary", "quiz", "review_quiz", "essay", "flashcards", "mindmap", "ask"];
-      if (!allowedTasks.includes(task)) return json({ error: "نوع طلب المذاكرة غير مدعوم." }, 400);
+      if (!allowedTasks.includes(task)) return respond({ error: "نوع طلب المذاكرة غير مدعوم." }, 400);
       const pageItems = Array.isArray(body.pages) ? body.pages.slice(0, 8).map((p: any) => ({ page: Math.max(1, Math.min(10000, Number(p.page) || 1)), text: String(p.text || "").slice(0, 4500) })).filter((p: any) => p.text.trim()) : [];
-      if (!pageItems.length) return json({ error: "لم يصل نص صفحات قابل للشرح." }, 400);
+      if (!pageItems.length) return respond({ error: "لم يصل نص صفحات قابل للشرح." }, 400);
       if (pageItems.reduce((total: number, p: any) => total + p.text.length, 0) > 36000) {
-        return json({ error: "حجم الصفحات كبير. اختار صفحات أقل أو قسّم المحاضرة إلى أجزاء أصغر." }, 413);
+        return respond({ error: "حجم الصفحات كبير. اختار صفحات أقل أو قسّم المحاضرة إلى أجزاء أصغر." }, 413);
       }
       const prompts: Record<string, string> = {
         explanation: "اشرح كل صفحة على حدة وبالترتيب: الفكرة العامة، شرح تفصيلي منظم، أهم النقاط والقوانين والتعريفات، ومثال عند الحاجة. لا تدمج الصفحات ولا تخترع معلومات. وضح ما لا يظهر في النص.",
@@ -141,12 +150,12 @@ Deno.serve(async (req) => {
       const result = await upstream.json();
       if (!upstream.ok) {
         const detail = result?.error?.message || "";
-        if (upstream.status === 429) return json({ error: "وصلت لحد الاستخدام الحالي في Gemini. جرّب بعد تجدد الحصة." }, 429);
-        return json({ error: "تعذر توليد المحتوى الدراسي. " + detail.slice(0, 200) }, 502);
+        if (upstream.status === 429) return respond({ error: "وصلت لحد الاستخدام الحالي في Gemini. جرّب بعد تجدد الحصة." }, 429);
+        return respond({ error: "تعذر توليد المحتوى الدراسي. " + detail.slice(0, 200) }, 502);
       }
       const parts = result?.candidates?.[0]?.content?.parts || [];
       const reply = parts.filter((p: any) => typeof p.text === "string").map((p: any) => p.text).join("\n").trim();
-      return json({ reply: reply || "لم يصل محتوى من النموذج. جرّب مرة أخرى." });
+      return respond({ reply: reply || "لم يصل محتوى من النموذج. جرّب مرة أخرى." });
     }
 
     const tasksIn = Array.isArray(body.tasks) ? body.tasks.slice(0, 80) : [];
@@ -188,23 +197,23 @@ Deno.serve(async (req) => {
     const result = await upstream.json();
     if (!upstream.ok) {
       const detail = result?.error?.message || "";
-      if (upstream.status === 429) return json({ error: "وصلت لحد الاستخدام المجاني الحالي في Gemini. جرّب بعد تجدد الحصة." }, 429);
+      if (upstream.status === 429) return respond({ error: "وصلت لحد الاستخدام المجاني الحالي في Gemini. جرّب بعد تجدد الحصة." }, 429);
       if (upstream.status === 400 || upstream.status === 403 || upstream.status === 404) {
-        return json({ error: "Gemini رفض الطلب أو المفتاح أو النموذج. راجع أن المفتاح من Google AI Studio وأن Gemini API مفعّل. التفاصيل: " + detail.slice(0, 240) }, 502);
+        return respond({ error: "Gemini رفض الطلب أو المفتاح أو النموذج. راجع أن المفتاح من Google AI Studio وأن Gemini API مفعّل. التفاصيل: " + detail.slice(0, 240) }, 502);
       }
-      return json({ error: "تعذر على Gemini الرد حاليًا. " + detail.slice(0, 180) }, 502);
+      return respond({ error: "تعذر على Gemini الرد حاليًا. " + detail.slice(0, 180) }, 502);
     }
 
     const parts = result?.candidates?.[0]?.content?.parts || [];
     const call = parts.find((part: any) => part.functionCall)?.functionCall;
     const textReply = parts.filter((part: any) => typeof part.text === "string").map((part: any) => part.text).join("\n").trim();
 
-    if (!call) return json({ reply: textReply || "ممكن توضح طلبك أكتر؟", action: null });
+    if (!call) return respond({ reply: textReply || "ممكن توضح طلبك أكتر؟", action: null });
 
     const args = call.args || {};
     const action: any = { type: call.name, ...args };
     if (action.type !== "add_task" && !safeTasks.some((t) => t.id === action.id)) {
-      return json({ reply: "مش لاقي المهمة المطلوبة في قائمتك الحالية. اختارها بالاسم بشكل أوضح.", action: null });
+      return respond({ reply: "مش لاقي المهمة المطلوبة في قائمتك الحالية. اختارها بالاسم بشكل أوضح.", action: null });
     }
 
     if (action.type === "add_task") {
@@ -212,14 +221,14 @@ Deno.serve(async (req) => {
       action.due_date = action.due_date === "" ? null : action.due_date;
       if (!action.title || !["P", "C", "A", "D", "E", "O"].includes(action.subject_code) ||
           !Number.isInteger(action.minutes) || action.minutes < 5 || action.minutes > 600) {
-        return json({ reply: "بيانات المهمة مش واضحة كفاية. اكتب المادة والمدة.", action: null });
+        return respond({ reply: "بيانات المهمة مش واضحة كفاية. اكتب المادة والمدة.", action: null });
       }
       if (action.due_date !== null && !validDate(action.due_date)) {
-        return json({ reply: "التاريخ مش واضح؛ اكتب التاريخ بشكل محدد.", action: null });
+        return respond({ reply: "التاريخ مش واضح؛ اكتب التاريخ بشكل محدد.", action: null });
       }
     }
     if (action.type === "reschedule_task" && !validDate(action.due_date)) {
-      return json({ reply: "التاريخ الجديد مش واضح.", action: null });
+      return respond({ reply: "التاريخ الجديد مش واضح.", action: null });
     }
     if (action.type === "update_task") {
       action.title = String(action.title || "").trim().slice(0, 120);
@@ -227,7 +236,7 @@ Deno.serve(async (req) => {
       if (!action.title || !["P", "C", "A", "D", "E", "O"].includes(action.subject_code) ||
           !Number.isInteger(action.minutes) || action.minutes < 5 || action.minutes > 600 ||
           (action.due_date !== null && !validDate(action.due_date))) {
-        return json({ reply: "بيانات التعديل مش واضحة كفاية.", action: null });
+        return respond({ reply: "بيانات التعديل مش واضحة كفاية.", action: null });
       }
     }
 
@@ -238,9 +247,9 @@ Deno.serve(async (req) => {
       update_task: "جهزت تعديل المهمة",
       delete_task: "جهزت حذف المهمة",
     };
-    if (!labels[action.type]) return json({ reply: "العملية دي مش متاحة حاليًا.", action: null });
-    return json({ reply: labels[action.type] + ". راجع المعاينة واضغط موافق لو التغيير مناسب.", action });
+    if (!labels[action.type]) return respond({ reply: "العملية دي مش متاحة حاليًا.", action: null });
+    return respond({ reply: labels[action.type] + ". راجع المعاينة واضغط موافق لو التغيير مناسب.", action });
   } catch (_error) {
-    return json({ error: "حصل خطأ أثناء معالجة الطلب." }, 500);
+    return respond({ error: "حصل خطأ أثناء معالجة الطلب." }, 500);
   }
 });
