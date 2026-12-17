@@ -57,3 +57,12 @@
 #themeLibraryCard .theme-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #themeLibraryCard .theme-actions button{flex:1}
 @media(max-width:420px){#themeLibraryCard .theme-grid{gap:7px}#themeLibraryCard .theme-swatch{height:56px}}
+
+/* Keep focus surfaces and floating study controls in sync with the chosen palette */
+#deepFocusOverlay{background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--acc) 20%,var(--bg)),var(--bg) 62%)!important;color:var(--ink)!important}
+#deepFocusOverlay .df-clock{color:var(--acc)!important;text-shadow:0 0 26px var(--acc-soft)}
+#deepFocusOverlay .df-pill{background:var(--card2);border-color:var(--line);color:var(--ink)}
+#deepFocusOverlay .df-pill.active{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.timer-bar:not(.is-full){background:linear-gradient(120deg,var(--acc),var(--acc-dark));color:var(--on-acc)}
+#tab-home>.card:first-child{background:radial-gradient(circle at 8% 0%,var(--acc-soft),transparent 48%),linear-gradient(145deg,var(--card),var(--card2))}
+#tab-home>.card:first-child .bar i{background:linear-gradient(90deg,var(--acc),var(--info))}
