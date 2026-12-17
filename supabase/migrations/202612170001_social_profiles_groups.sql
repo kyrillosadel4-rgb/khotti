@@ -159,3 +159,37 @@ for update to authenticated using (user_id=auth.uid()) with check (user_id=auth.
 grant select on public.study_groups, public.study_group_members to authenticated;
 grant select,insert on public.study_group_messages to authenticated;
 grant select,insert,update on public.weekly_study_reports to authenticated;
+
+-- Shared live study rooms inside each private group.
+create table if not exists public.study_group_sessions (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.study_groups(id) on delete cascade,
+  created_by uuid not null references auth.users(id) on delete cascade,
+  subject text not null default 'مذاكرة عامة' check (char_length(subject) between 2 and 80),
+  goal text not null default '' check (char_length(goal) <= 180),
+  duration_minutes integer not null default 25 check (duration_minutes between 5 and 180),
+  started_at timestamptz not null default now(),
+  ends_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists study_group_sessions_group_created_idx on public.study_group_sessions(group_id,created_at desc);
+alter table public.study_group_sessions enable row level security;
+drop policy if exists "members read group study sessions" on public.study_group_sessions;
+create policy "members read group study sessions" on public.study_group_sessions for select to authenticated
+using (public.is_study_group_member(group_id));
+grant select on public.study_group_sessions to authenticated;
+
+create or replace function public.start_study_group_session(target_group uuid, study_subject text, study_goal text, duration integer)
+returns public.study_group_sessions
+language plpgsql security definer set search_path=public
+as $$
+declare new_session public.study_group_sessions;
+begin
+  if auth.uid() is null or not public.is_study_group_member(target_group) then raise exception 'غير مصرح'; end if;
+  if duration not between 5 and 180 then raise exception 'مدة الجلسة من 5 إلى 180 دقيقة'; end if;
+  insert into public.study_group_sessions(group_id,created_by,subject,goal,duration_minutes,ends_at)
+  values(target_group,auth.uid(),left(trim(coalesce(study_subject,'مذاكرة عامة')),80),left(trim(coalesce(study_goal,'')),180),duration,now()+make_interval(mins=>duration))
+  returning * into new_session;
+  return new_session;
+end; $$;
+grant execute on function public.start_study_group_session(uuid,text,text,integer) to authenticated;
