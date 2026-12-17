@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'khotti-cache-';
-const CACHE_NAME = 'khotti-cache-v2026-12-17-full-visual-refresh-v1';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-full-visual-refresh-v2';
 const APP_SCOPE = self.registration.scope;
 const ASSETS = [
   './',
