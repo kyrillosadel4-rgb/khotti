@@ -61,11 +61,16 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Install locked packaging dependencies
-        run: bun install --frozen-lockfile
+      - name: Install packaging dependencies and refresh lockfile
+        run: bun install
 
-      - name: Install pinned Android speech recognition plugin
-        run: npm install --no-save --package-lock=false --ignore-scripts @capacitor-community/speech-recognition@7.0.1
+      - name: Upload generated lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: khotti-generated-bun-lock
+          path: bun.lock
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Prepare web app bundle
         shell: bash
