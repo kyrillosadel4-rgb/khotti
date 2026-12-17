@@ -189,7 +189,7 @@ Deno.serve(async (req) => {
         { text: "نص الصفحات:\n" + pageItems.map((p: any) => "=== PAGE " + p.page + " ===\n" + p.text).join("\n\n") },
         ...(question ? [{ text: "سؤال الطالب: " + question }] : [])
       ] }];
-      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent", {
+      const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST", headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
         signal: AbortSignal.timeout(60000),
         body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents,
@@ -246,7 +246,7 @@ Deno.serve(async (req) => {
     })).filter((item: any) => item.text) : [];
     const contents = [...history.map((item: any) => ({ role: item.role, parts: [{ text: item.text }] })),
       { role: "user", parts: [{ text: message }] }];
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent", {
+    const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(45000),
