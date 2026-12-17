@@ -1,0 +1,154 @@
+(()=> {
+  const sb=window.khottiSupabase;
+  if(!sb)return;
+  const $=id=>document.getElementById(id);
+  const el=(tag,txt,parent,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;if(parent)parent.append(n);return n};
+  const btn=(parent,label,fn,cls="btn sm")=>{const b=el("button",label,parent,cls);b.type="button";b.onclick=fn;return b};
+  const overlay=()=>{const bg=el("div","",document.body,"modal-bg");const box=el("div","",bg,"modal social-modal");const close=btn(box,"إغلاق ×",()=>bg.remove(),"btn sm gh");close.style.float="left";bg.addEventListener("click",e=>{if(e.target===bg)bg.remove()});return {bg,box}};
+  const notice=t=>{let n=$("khottiSocialNotice");if(!n){n=el("div","",document.body);n.id="khottiSocialNotice";n.className="social-notice";}n.textContent=t;n.hidden=false;setTimeout(()=>{n.hidden=true},4200)};
+  const getSession=async()=>{const {data}=await sb.auth.getSession();return data.session};
+  let currentProfile=null,isAdmin=false;
+  function addTopButtons(){
+    const host=$("topActions");if(!host)return;
+    if(!$("khottiProfileBtn"))btn(host,"👤 ملفي",openProfile,"pill-btn");
+    if(!$("khottiGroupsBtn"))btn(host,"👥 شلتي",openGroups,"pill-btn");
+    if(isAdmin&&!$("khottiAccountsBtn"))btn(host,"⚙️ الحسابات",openAccounts,"pill-btn");
+  }
+  async function refreshProfile(){
+    const session=await getSession();if(!session)return;
+    const {data,error}=await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
+    if(!error)currentProfile=data;
+    const {data:admin}=await sb.from("admins").select("id").eq("id",session.user.id).maybeSingle();
+    isAdmin=!!admin;addTopButtons();
+  }
+  async function openProfile(){
+    await refreshProfile();
+    const session=await getSession();if(!session)return;
+    const {box}=overlay();el("h2","👤 ملفي الشخصي",box);
+    const p=currentProfile||{};
+    const id=el("div","",box,"social-id");el("small","معرّف الحساب الثابت",id);
+    const code=p.account_code||("KHT-"+session.user.id.replace(/-/g,"").slice(0,8).toUpperCase());
+    const codeRow=el("div",code,id,"social-code");
+    btn(id,"نسخ المعرّف",()=>{navigator.clipboard?.writeText(code).then(()=>notice("تم نسخ المعرّف")).catch(()=>notice("انسخ المعرّف يدويًا"))},"btn sm gh");
+    const uuid=el("small","ID: "+session.user.id,box,"social-muted");
+    const name=el("input","",box);name.value=p.name||"";name.maxLength=60;name.placeholder="اسم العرض";
+    const bio=el("textarea","",box);bio.value=p.bio||"";bio.maxLength=240;bio.rows=3;bio.placeholder="اكتب نبذة قصيرة عنك (اختياري)";
+    const opt=el("label","",box,"social-opt");const check=el("input","",opt);check.type="checkbox";check.checked=!!p.weekly_report_opt_in;el("span","أوافق على تحليل ملخص مذاكرتي وإرسال تقرير تحفيزي أسبوعي بالذكاء الاصطناعي.",opt);
+    btn(box,"حفظ الملف",async()=>{
+      const patch={name:name.value.trim(),bio:bio.value.trim(),weekly_report_opt_in:check.checked};
+      if(!patch.name)return notice("اكتب اسم العرض الأول.");
+      if(check.checked&&!p.weekly_report_last_sent_at)patch.weekly_report_last_sent_at=new Date().toISOString();
+      const {error}=await sb.from("profiles").update(patch).eq("id",session.user.id);
+      if(error)return notice("تعذر الحفظ. تأكد من تطبيق تحديث قاعدة البيانات الاجتماعي.");
+      currentProfile={...p,...patch};notice("اتحفظ ملفك الشخصي ✓");
+    });
+    el("h3","📈 تقاريرك الأسبوعية",box);
+    const reports=el("div","",box,"social-reports");
+    const {data,error}=await sb.from("weekly_study_reports").select("week_start,completed_tasks,study_minutes,ai_message,created_at").eq("user_id",session.user.id).order("week_start",{ascending:false}).limit(5);
+    if(error)el("p","فعّل تحديث قاعدة البيانات لعرض التقارير.",reports,"social-muted");
+    else if(!data?.length)el("p","أول تقرير هيظهر بعد أسبوع من تفعيل الموافقة ووجود نشاط مذاكرة.",reports,"social-muted");
+    else data.forEach(x=>{const card=el("article","",reports,"social-report");el("b","أسبوع "+x.week_start,card);el("p",x.completed_tasks+" مهمة مكتملة · "+x.study_minutes+" دقيقة مذاكرة",card);el("p",x.ai_message,card)});
+  }
+  async function openAccounts(){
+    if(!isAdmin)return;
+    const {box}=overlay();el("h2","⚙️ إدارة الحسابات",box);
+    el("p","فعّل الحسابات أو أوقفها مؤقتًا. إيقاف الحساب يمنع صاحبه من الدخول ولا يحذف بياناته.",box,"social-muted");
+    const list=el("div","",box,"social-account-list");
+    const {data,error}=await sb.from("profiles").select("id,name,phone,status,account_code,created_at").order("created_at",{ascending:false}).limit(250);
+    if(error){el("p","تعذر تحميل الحسابات. تأكد من صلاحيات الأدمن.",list);return}
+    el("p","عدد الحسابات: "+data.length,list,"social-muted");
+    data.forEach(p=>{
+      const card=el("div","",list,"social-account");
+      el("b",p.name||"بدون اسم",card);el("small",(p.account_code||p.id.slice(0,12))+" · "+(p.phone||"بدون هاتف")+" · "+(p.status||"غير محدد"),card,"social-muted");
+      const actions=el("div","",card,"row");
+      if(p.status!=="approved")btn(actions,"تفعيل",()=>setStatus(p.id,"approved",card));
+      if(p.status!=="suspended")btn(actions,"إيقاف مؤقت",()=>setStatus(p.id,"suspended",card),"btn sm gh");
+      if(p.status==="suspended")btn(actions,"إعادة التفعيل",()=>setStatus(p.id,"approved",card));
+      if(p.status!=="rejected")btn(actions,"رفض",()=>setStatus(p.id,"rejected",card),"btn sm gh");
+    });
+  }
+  async function setStatus(id,status,card){
+    const {data,error}=await sb.rpc("admin_set_account_status",{target_user:id,new_status:status});
+    if(error||data!==true){notice("تعذر تغيير الحالة. طبّق تحديث قاعدة البيانات أولًا.");return}
+    notice("تم تحديث حالة الحساب.");card.querySelector("small").textContent=card.querySelector("small").textContent.replace(/ · (pending|approved|rejected|suspended|غير محدد)$/,"")+" · "+status;
+    openAccounts();
+  }
+  async function openGroups(){
+    const {box}=overlay();el("h2","👥 شلة المذاكرة",box);
+    el("p","اعمل مجموعة خاصة بأصحابك وشاركوا رسائل التشجيع والتقدم. الانضمام بكود دعوة فقط.",box,"social-muted");
+    const name=el("input","",box);name.placeholder="اسم الشلة";
+    const desc=el("input","",box);desc.placeholder="وصف بسيط (اختياري)";
+    btn(box,"＋ إنشاء شلة",async()=>{
+      if(name.value.trim().length<2)return notice("اسم الشلة لازم يكون حرفين على الأقل.");
+      const {data,error}=await sb.rpc("create_study_group",{group_name:name.value.trim(),group_description:desc.value.trim()});
+      if(error)return notice("تعذر الإنشاء. تأكد من تطبيق تحديث قاعدة البيانات.");
+      notice("اتعملت الشلة! كود الدعوة: "+(data?.[0]?.invite_code||"افتح القائمة"));
+      openGroups();
+    });
+    const joinRow=el("div","",box,"row");const code=el("input","",joinRow);code.placeholder="كود دعوة الشلة";
+    btn(joinRow,"انضمام",async()=>{
+      const {error}=await sb.rpc("join_study_group",{code:code.value.trim()});
+      if(error)return notice(error.message?.includes("كود")?"كود الدعوة غير صحيح.":"تعذر الانضمام. راجع تحديث قاعدة البيانات.");
+      notice("انضممت للشلة ✓");openGroups();
+    });
+    el("h3","شِلَلك",box);
+    const list=el("div","",box,"social-groups");
+    const {data,error}=await sb.from("study_group_members").select("group_id,role,study_groups(id,name,description,invite_code)").order("joined_at",{ascending:false});
+    if(error){el("p","ميزة المجموعات تحتاج تطبيق ملف تحديث قاعدة البيانات الموجود في مستودع GitHub.",list,"social-muted");return}
+    if(!data?.length)el("p","لسه مش في أي شلة. أنشئ واحدة أو استخدم كود دعوة صاحبك.",list,"social-muted");
+    (data||[]).forEach(m=>{const g=m.study_groups;if(!g)return;const card=el("article","",list,"social-group");el("b",g.name,card);el("p",g.description||"مجموعة مذاكرة",card,"social-muted");el("small","كود الدعوة: "+g.invite_code,card);btn(card,"افتح الشلة والمحادثة",()=>openGroup(g),"btn sm")});
+  }
+  async function openGroup(g){
+    const {box}=overlay();el("h2","📚 "+g.name,box);
+    const code=el("div","كود الدعوة: "+g.invite_code,box,"social-id");
+    btn(code,"نسخ الكود",()=>navigator.clipboard?.writeText(g.invite_code).then(()=>notice("تم نسخ الكود")),"btn sm gh");
+    const feed=el("div","",box,"social-chat");
+    const load=async()=>{
+      feed.textContent="";
+      const {data,error}=await sb.from("study_group_messages").select("id,user_id,body,created_at").eq("group_id",g.id).order("created_at",{ascending:true}).limit(80);
+      if(error){el("p","تعذر تحميل الرسائل.",feed);return}
+      const ids=[...new Set((data||[]).map(x=>x.user_id))];
+      const names={};if(ids.length){const p=await sb.from("profiles").select("id,name").in("id",ids);(p.data||[]).forEach(x=>names[x.id]=x.name)}
+      (data||[]).forEach(m=>{const item=el("div","",feed,"social-message");el("b",names[m.user_id]||"طالب",item);el("p",m.body,item);el("small",new Date(m.created_at).toLocaleString("ar-EG"),item,"social-muted")});
+      feed.scrollTop=feed.scrollHeight;
+    };
+    await load();
+    const row=el("div","",box,"row");const input=el("input","",row);input.placeholder="اكتب رسالة تشجيع أو تحديث مذاكرتك…";input.maxLength=1200;input.style.flex="1";
+    btn(row,"إرسال",async()=>{
+      const body=input.value.trim();if(!body)return;
+      const session=await getSession();if(!session)return;
+      const {error}=await sb.from("study_group_messages").insert({group_id:g.id,user_id:session.user.id,body});
+      if(error)return notice("تعذر إرسال الرسالة.");
+      input.value="";await load();
+    });
+    btn(box,"تحديث الرسائل",load,"btn sm gh");
+  }
+  async function weeklyReport(){
+    const session=await getSession();if(!session||!currentProfile?.weekly_report_opt_in)return;
+    const last=currentProfile.weekly_report_last_sent_at;
+    if(!last||Date.now()-new Date(last).getTime()<7*86400000)return;
+    if(!window.khottiGetWeeklySnapshot)return;
+    const snap=window.khottiGetWeeklySnapshot();
+    const {data:{session:auth}}=await sb.auth.getSession();if(!auth?.access_token)return;
+    const res=await fetch("https://brgxtciiizvcuawcveeu.supabase.co/functions/v1/khotti-ai",{
+      method:"POST",headers:{"Authorization":"Bearer "+auth.access_token,"apikey":"sb_publishable_figMXHyybCTUelWU876jXg_Smn_VMh1","Content-Type":"application/json"},
+      body:JSON.stringify({message:"اكتب تقرير مذاكرة أسبوعي لطالب: عدد المهام المكتملة "+snap.completed+"، المهام المتبقية "+snap.pending+"، دقائق المذاكرة المسجلة "+snap.minutes+". اعرض ملاحظة واقعية عن التقدم ونقطة تحسين واحدة ورسالة تحفيزية قصيرة. لا تخترع بيانات ولا توبخ الطالب.",tasks:snap.tasks,profile:{name:currentProfile.name,weekly_summary:true}})
+    });
+    const result=await res.json().catch(()=>({}));
+    if(!res.ok||!result.reply)return;
+    const start=new Date();start.setDate(start.getDate()-7);
+    const weekStart=start.toISOString().slice(0,10);
+    const {error}=await sb.from("weekly_study_reports").upsert({user_id:session.user.id,week_start:weekStart,completed_tasks:snap.completed,study_minutes:snap.minutes,ai_message:String(result.reply).slice(0,4000)},{onConflict:"user_id,week_start"});
+    if(error)return;
+    const now=new Date().toISOString();
+    await sb.from("profiles").update({weekly_report_last_sent_at:now}).eq("id",session.user.id);
+    currentProfile.weekly_report_last_sent_at=now;
+    notice("📩 تقريرك الأسبوعي جاهز! افتح ملفك الشخصي وشوف تقدمك.");
+  }
+  async function init(){
+    const session=await getSession();if(!session)return;
+    await refreshProfile();weeklyReport();
+  }
+  sb.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(init,250)});
+  init();
+})();
