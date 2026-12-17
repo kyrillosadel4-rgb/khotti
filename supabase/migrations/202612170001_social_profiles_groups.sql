@@ -55,11 +55,11 @@ as $$ select exists(select 1 from public.admins a where a.id=auth.uid()); $$;
 
 create or replace function public.is_study_group_member(target_group uuid)
 returns boolean language sql stable security definer set search_path=public
-as $ select exists(select 1 from public.study_group_members m where m.group_id=target_group and m.user_id=auth.uid()); $;
+as $$ select exists(select 1 from public.study_group_members m where m.group_id=target_group and m.user_id=auth.uid()); $$;
 
 create or replace function public.is_khotti_active_user()
 returns boolean language sql stable security definer set search_path=public
-as $ select public.is_khotti_admin() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.status='approved'); $;
+as $$ select public.is_khotti_admin() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.status='approved'); $$;
 
 alter table public.study_groups enable row level security;
 alter table public.study_group_members enable row level security;
