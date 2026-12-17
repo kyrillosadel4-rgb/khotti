@@ -12,22 +12,35 @@
   let currentProfile=null,isAdmin=false;
   function addTopButtons(){
     const host=$("topActions");if(!host)return;
-    const ensure=(id,label,handler)=>{
-      // The shared button helper does not assign IDs; identify existing controls by their exact label.
-      const matches=[...host.querySelectorAll("button")].filter(node=>
-        node.id===id || node.dataset.khottiControl===id || node.textContent.trim()===label
+    const specs=[
+      ["khottiProfileBtn","👤 ملفي",openProfile,true],
+      ["khottiGroupsBtn","👥 شلتي",openGroups,true],
+      ["khottiAccountsBtn","⚙️ الحسابات",openAccounts,isAdmin]
+    ];
+    const normalize=value=>String(value||"").replace(/\\s+/g," ").trim();
+    for(const [id,label,handler,enabled] of specs){
+      const matches=[...document.querySelectorAll("button")].filter(node=>
+        node.id===id || node.dataset.khottiControl===id || normalize(node.textContent)===label
       );
-      let control=matches.shift();
-      matches.forEach(node=>node.remove());
+      if(!enabled){
+        matches.forEach(node=>node.remove());
+        continue;
+      }
+      let control=matches.find(node=>host.contains(node))||matches[0];
+      matches.forEach(node=>{if(node!==control)node.remove()});
       if(!control)control=btn(host,label,handler,"pill-btn");
+      if(control.parentElement!==host)host.append(control);
       control.id=id;
       control.dataset.khottiControl=id;
+      control.type="button";
       control.onclick=handler;
-    };
-    ensure("khottiProfileBtn","👤 ملفي",openProfile);
-    ensure("khottiGroupsBtn","👥 شلتي",openGroups);
-    if(isAdmin)ensure("khottiAccountsBtn","⚙️ الحسابات",openAccounts);
-    else host.querySelectorAll('[data-khotti-control="khottiAccountsBtn"],#khottiAccountsBtn').forEach(node=>node.remove());
+    }
+  }
+  function watchTopButtons(){
+    if(window.__khottiTopButtonsObserver||!document.documentElement)return;
+    window.__khottiTopButtonsObserver=new MutationObserver(()=>addTopButtons());
+    window.__khottiTopButtonsObserver.observe(document.documentElement,{childList:true,subtree:true});
+    addTopButtons();
   }
   async function refreshProfile(){
     const session=await getSession();if(!session)return;
@@ -209,4 +222,5 @@
   }
   sb.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(init,250)});
   init();
+  watchTopButtons();
 })();
