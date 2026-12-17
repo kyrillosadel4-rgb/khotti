@@ -102,6 +102,9 @@
     notice("تم تحديث حالة الحساب.");card.remove();
   }
   async function openGroups(){
+    await refreshProfile();
+    const session=await getSession();
+    if(!session)return notice("سجّل دخولك الأول عشان تستخدم شلل المذاكرة.");
     const {bg,box}=overlay();el("h2","👥 شلة المذاكرة",box);
     el("p","اعمل مجموعة خاصة بأصحابك وشاركوا رسائل التشجيع والتقدم. الانضمام بكود دعوة فقط.",box,"social-muted");
     const name=el("input","",box);name.placeholder="اسم الشلة";
@@ -109,15 +112,17 @@
     btn(box,"＋ إنشاء شلة",async()=>{
       if(name.value.trim().length<2)return notice("اسم الشلة لازم يكون حرفين على الأقل.");
       const {data,error}=await sb.rpc("create_study_group",{group_name:name.value.trim(),group_description:desc.value.trim()});
-      if(error)return notice("تعذر الإنشاء. تأكد من تطبيق تحديث قاعدة البيانات.");
-      notice("اتعملت الشلة! كود الدعوة: "+(data?.[0]?.invite_code||"افتح القائمة"));
-      bg.remove();openGroups();
+      if(error){notice("فشل إنشاء الشلة: "+(error.message||"راجع اتصالك وقاعدة البيانات."));return}
+      const invite=data?.[0]?.invite_code||data?.invite_code;
+      if(!invite){notice("الشلة اتعملت لكن تعذر قراءة كود الدعوة. افتح القائمة وحدّثها.");}
+      else notice("اتعملت الشلة! كود الدعوة: "+invite);
+      bg.remove();await openGroups();
     });
     const joinRow=el("div","",box,"row");const code=el("input","",joinRow);code.placeholder="كود دعوة الشلة";
     btn(joinRow,"انضمام",async()=>{
       const {error}=await sb.rpc("join_study_group",{code:code.value.trim()});
-      if(error)return notice(error.message?.includes("كود")?"كود الدعوة غير صحيح.":"تعذر الانضمام. راجع تحديث قاعدة البيانات.");
-      notice("انضممت للشلة ✓");bg.remove();openGroups();
+      if(error){notice(error.message?.includes("كود")?"كود الدعوة غير صحيح.":"فشل الانضمام: "+(error.message||"راجع الكود والاتصال."));return}
+      notice("انضممت للشلة ✓");bg.remove();await openGroups();
     });
     el("h3","شِلَلك",box);
     const list=el("div","",box,"social-groups");
@@ -176,9 +181,15 @@
       const {data,error}=await sb.from("study_group_messages").select("id,user_id,body,created_at").eq("group_id",g.id).order("created_at",{ascending:true}).limit(80);
       if(error){feed.textContent="تعذر تحميل الرسائل.";return}
       feed.textContent="";
-      const {data:members}=await sb.rpc("get_study_group_member_names",{target_group:g.id});
-      const names={};(members||[]).forEach(x=>names[x.user_id]=x.display_name)
-      (data||[]).forEach(m=>{const item=el("div","",feed,"social-message");el("b",names[m.user_id]||"طالب",item);el("p",m.body,item);el("small",new Date(m.created_at).toLocaleString("ar-EG"),item,"social-muted")});
+      const {data:members,error:membersError}=await sb.rpc("get_study_group_member_names",{target_group:g.id});
+      const names={};
+      if(!membersError)(members||[]).forEach(x=>{names[x.user_id]=x.display_name});
+      (data||[]).forEach(m=>{
+        const item=el("div","",feed,"social-message");
+        el("b",names[m.user_id]||"طالب",item);
+        el("p",m.body,item);
+        el("small",new Date(m.created_at).toLocaleString("ar-EG"),item,"social-muted");
+      });
       feed.scrollTop=feed.scrollHeight;
     };
     await load();
