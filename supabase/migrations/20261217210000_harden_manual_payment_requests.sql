@@ -80,6 +80,7 @@ declare
   req public.khotti_payment_requests%rowtype;
   profile_status text;
   starts_at timestamptz := now();
+  existing_period_end timestamptz;
   ends_at timestamptz;
 begin
   if auth.uid() is null or not public.is_khotti_admin() then
@@ -116,6 +117,12 @@ begin
   where id = p_request_id;
 
   if p_approve then
+    select current_period_end into existing_period_end
+    from public.khotti_entitlements
+    where user_id = req.user_id
+    for update;
+
+    starts_at := greatest(now(), coalesce(existing_period_end, now()));
     ends_at := starts_at + case
       when req.plan_interval = 'monthly' then interval '1 month'
       else interval '1 year'
