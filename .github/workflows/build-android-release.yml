@@ -1,6 +1,8 @@
 name: Build Khotti Android Release AAB
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,7 @@ jobs:
 
     steps:
       - name: Verify signing secrets are configured
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
@@ -83,7 +86,16 @@ jobs:
         working-directory: android
         run: ./gradlew bundleRelease
 
+      - name: Verify unsigned Android App Bundle
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s android/app/build/outputs/bundle/release/app-release.aab
+          grep -F "appId: 'com.khotti.study'" capacitor.config.ts
+
       - name: Sign and verify Android App Bundle
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
@@ -112,6 +124,7 @@ jobs:
           EOF
 
       - name: Upload signed release bundle
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: khotti-android-release-aab
