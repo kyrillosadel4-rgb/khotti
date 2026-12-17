@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'khotti-cache-';
-const CACHE_NAME = 'khotti-cache-v2026-12-17-performance-v8';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-help-videos-v9';
 const APP_SCOPE = self.registration.scope;
 const ASSETS = [
   './',
@@ -15,6 +15,7 @@ const ASSETS = [
   './lecture-workspace.css',
   './help-guide.js',
   './help-guide.css',
+  './help-videos.json',
   './feedback.css',
   './feedback.js',
   './theme-library.css',
