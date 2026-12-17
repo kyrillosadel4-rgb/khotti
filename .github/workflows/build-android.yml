@@ -84,7 +84,10 @@ jobs:
         run: npx cap add android
 
       - name: Sync web app into Android
-        run: npx cap sync android
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx cap sync android
           grep -q "SpeechRecognition" android/app/src/main/assets/capacitor.plugins.json
 
       - name: Build APK
