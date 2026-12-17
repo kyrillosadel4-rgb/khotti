@@ -108,7 +108,7 @@ returns uuid language plpgsql security definer set search_path=public
 as $$
 declare target public.study_groups;
 begin
-  if auth.uid() is null then raise exception 'يجب تسجيل الدخول أولاً'; end if;
+  if auth.uid() is null or not public.is_khotti_active_user() then raise exception 'الحساب غير مفعّل'; end if;
   select * into target from public.study_groups g where g.invite_code=upper(trim(code));
   if target.id is null then raise exception 'كود الشلة غير صحيح'; end if;
   insert into public.study_group_members(group_id,user_id,role) values(target.id,auth.uid(),'member')
