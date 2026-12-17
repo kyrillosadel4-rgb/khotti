@@ -11,7 +11,7 @@
   {id:"sand",name:"Sand",desc:"بيج دافئ ومريح",mode:"light",colors:["#f4efe5","#fffaf0","#ad7544"]},
   {id:"glass",name:"Glass",desc:"زجاجي وتقني",mode:"dark",colors:["#101426","#283151","#a78bfa"]}
  ];
- const defaults={themeId:"midnight",density:"comfortable",shape:"round",motion:"balanced"};
+ const defaults={themeId:"midnight",density:"comfortable",shape:"round",motion:"balanced",accentColor:""};
  let saved={...defaults},draft={...defaults};
  const card=document.getElementById("themeLibraryCard");
  if(!card)return;
@@ -31,6 +31,11 @@
   root.dataset.density=a.density||"comfortable";
   root.dataset.shape=a.shape||"round";
   root.dataset.motion=a.motion||"balanced";
+  const custom=typeof a.accentColor==="string"&&/^#[0-9a-fA-F]{6}$/.test(a.accentColor)?a.accentColor:"";
+  root.style.setProperty("--acc",custom||p.colors[2]);
+  root.style.setProperty("--acc-dark",custom?"color-mix(in srgb,"+custom+" 78%,#000)":"");
+  root.style.setProperty("--acc-soft",custom?"color-mix(in srgb,"+custom+" 15%,transparent)":"");
+  root.style.setProperty("--on-acc",custom?"#fff":"");
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.content=p.colors[0];
   const themeBtn=$("themeb");
@@ -48,6 +53,7 @@
   $("themeDensity").value=draft.density;
   $("themeShape").value=draft.shape;
   $("themeMotion").value=draft.motion;
+  if($("themeAccent"))$("themeAccent").value=draft.accentColor||presets.find(p=>p.id===draft.themeId)?.colors[2]||"#8b82ff";
   $("themeStatus").textContent=draft.themeId===saved.themeId&&draft.density===saved.density&&draft.shape===saved.shape&&draft.motion===saved.motion?"المظهر المحفوظ حاليًا":"معاينة غير محفوظة — جرّب الشكل قبل اعتماده";
  }
  function previewChange(){
@@ -59,6 +65,8 @@
  $("themeDensity").addEventListener("change",previewChange);
  $("themeShape").addEventListener("change",previewChange);
  $("themeMotion").addEventListener("change",previewChange);
+ $("themeAccent")?.addEventListener("input",()=>{draft.accentColor=$("themeAccent").value;apply(draft);render()});
+ $("themeAccentReset")?.addEventListener("click",()=>{draft.accentColor="";apply(draft);render()});
  $("themeSave").addEventListener("click",()=>{
   const previous={...saved};
   saved={...draft};
