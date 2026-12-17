@@ -63,8 +63,10 @@
   const previous={...saved};
   saved={...draft};
   if(typeof cfg!=="undefined"){
+   const previousCfgAppearance=cfg.appearance,previousCfgTheme=cfg.theme;
    cfg.appearance={...saved};cfg.theme=presets.find(p=>p.id===saved.themeId)?.mode||"dark";
    if(typeof saveLocal==="function"&&!saveLocal()){
+    cfg.appearance=previousCfgAppearance;cfg.theme=previousCfgTheme;
     saved=previous;draft={...saved};apply(saved);render();return;
    }
   }
