@@ -60,8 +60,14 @@
  $("themeShape").addEventListener("change",previewChange);
  $("themeMotion").addEventListener("change",previewChange);
  $("themeSave").addEventListener("click",()=>{
+  const previous={...saved};
   saved={...draft};
-  if(typeof cfg!=="undefined"){cfg.appearance={...saved};cfg.theme=presets.find(p=>p.id===saved.themeId)?.mode||"dark";if(typeof saveLocal==="function")saveLocal();}
+  if(typeof cfg!=="undefined"){
+   cfg.appearance={...saved};cfg.theme=presets.find(p=>p.id===saved.themeId)?.mode||"dark";
+   if(typeof saveLocal==="function"&&!saveLocal()){
+    saved=previous;draft={...saved};apply(saved);render();return;
+   }
+  }
   apply(saved);render();
   if(typeof showToast==="function")showToast("تم حفظ مظهرك وتطبيقه على خطتي ✓");
  });
