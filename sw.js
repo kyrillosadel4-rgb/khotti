@@ -18,7 +18,7 @@ const ASSETS = [
   './theme-library.css',
   './theme-library.js',
   './navigation-refresh.css',
-  './navigation-refresh.js'
+  './navigation-refresh.js, "home-redesign.css"'
 ];
 
 self.addEventListener('install', (event) => {
