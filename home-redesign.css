@@ -1,0 +1,18 @@
+/* Home page: calm, action-first hierarchy */
+#tab-home{display:flex;flex-direction:column;gap:14px}
+#tab-home>.card{margin:0}
+.home-focus{position:relative;overflow:hidden;padding:22px;border:1px solid color-mix(in srgb,var(--acc) 34%,var(--line));border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 15%,var(--card)),var(--card));box-shadow:0 12px 32px rgba(0,0,0,.08)}
+.home-focus:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;inset-inline-end:-65px;top:-70px;background:color-mix(in srgb,var(--acc) 12%,transparent);pointer-events:none}
+.home-focus-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.home-focus-kicker{font-size:.78rem;font-weight:800;color:var(--acc);letter-spacing:.02em}
+.home-focus-status{font-size:.72rem;padding:5px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);font-weight:700}
+.home-focus h2{font-size:clamp(1.2rem,4vw,1.55rem);line-height:1.35;margin:0 0 9px;font-weight:850}
+#homeNextTitle{font-size:1.05rem;font-weight:750;line-height:1.6;margin:0 0 5px;overflow-wrap:anywhere}
+.home-focus-meta{font-size:.82rem;color:var(--muted);margin-bottom:17px}
+.home-focus-action{min-height:44px;padding-inline:18px;display:inline-flex;align-items:center;gap:12px}
+#tab-home .stat-grid{margin:0;gap:9px}
+#tab-home .stat-box{border-radius:16px;padding:12px 10px}
+#tab-home .day-strip{padding-block:3px}
+#tab-home .card-title{gap:10px}
+#tab-home .home-quick-add{order:8}
+@media(max-width:520px){.home-focus{padding:19px;border-radius:18px}#tab-home{gap:11px}#tab-home .stat-box small{font-size:.68rem}}
