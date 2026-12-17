@@ -4,9 +4,7 @@ alter table public.profiles
   add column if not exists account_code text,
   add column if not exists bio text not null default '',
   add column if not exists weekly_report_opt_in boolean not null default false,
-  add column if not exists weekly_report_last_sent_at timestamptz,
-  add column if not exists trial_started_at timestamptz,
-  add column if not exists trial_expires_at timestamptz;
+  add column if not exists weekly_report_last_sent_at timestamptz;
 
 update public.profiles
 set account_code = 'KHT-' || upper(substr(replace(id::text, '-', ''), 1, 8))
