@@ -35,7 +35,9 @@
   root.style.setProperty("--acc",custom||p.colors[2]);
   root.style.setProperty("--acc-dark",custom?"color-mix(in srgb,"+custom+" 78%,#000)":"");
   root.style.setProperty("--acc-soft",custom?"color-mix(in srgb,"+custom+" 15%,transparent)":"");
-  root.style.setProperty("--on-acc",custom?"#fff":"");
+  const rgb=custom?custom.match(/[0-9a-f]{2}/ig).map(v=>parseInt(v,16)):null;
+  const brightness=rgb?((rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000):0;
+  root.style.setProperty("--on-acc",custom?(brightness>165?"#172033":"#fff"):"");
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.content=p.colors[0];
   const themeBtn=$("themeb");
