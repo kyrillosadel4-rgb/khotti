@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'khotti-cache-';
-const CACHE_NAME = 'khotti-cache-v2026-12-17-full-visual-refresh-v2';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-focus-rewards-v1';
 const APP_SCOPE = self.registration.scope;
 const ASSETS = [
   './',
@@ -23,7 +23,8 @@ const ASSETS = [
   './navigation-refresh.js',
   './home-redesign.css',
   './app-experience.css',
-  './visual-overhaul.css'
+  './visual-overhaul.css',
+  './focus-rewards.css'
 ];
 
 self.addEventListener('install', (event) => {
