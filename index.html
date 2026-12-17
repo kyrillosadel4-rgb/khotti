@@ -343,7 +343,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 <link rel="stylesheet" href="navigation-refresh.css">
   <link rel="stylesheet" href="app-experience.css">
   <link rel="stylesheet" href="home-redesign.css">
-  <link rel="stylesheet" href="visual-overhaul.css?v=2"><link rel="stylesheet" href="help-guide.css"><link rel="stylesheet" href="feedback.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="stylesheet" href="visual-overhaul.css?v=2">
+<link rel="stylesheet" href="focus-rewards.css?v=1"><link rel="stylesheet" href="help-guide.css"><link rel="stylesheet" href="feedback.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 
@@ -2141,7 +2142,7 @@ draw();
      addTasks([{s:a.subject_code,l:a.title,m:a.minutes,p:3,f:a.due_date||""}],"","");
    }else{
      const t=tasks.find(x=>x.id===a.id);if(!t)return line("المهمة دي مش موجودة دلوقتي؛ حدّث المحادثة وجرّب تاني.","assistant");
-     if(a.type==="complete_task"){if(!t.d){t.d=today();addStudyMinutes(t,t.m);if(timer.id===t.id)stopTimer();}}
+     if(a.type==="complete_task"){if(!t.d){t.d=today();addStudyMinutes(t,t.m);awardTaskReward(t);if(timer.id===t.id)stopTimer();}}
      else if(a.type==="reschedule_task"){if(!/^\d{4}-\d{2}-\d{2}$/.test(a.due_date)||Number.isNaN(Date.parse(a.due_date+"T12:00:00")))return line("التاريخ المقترح غير صالح.","assistant");t.f=a.due_date;}
      else if(a.type==="update_task"){if(!["P","C","A","D","E","O"].includes(a.subject_code)||!String(a.title||"").trim()||!Number.isInteger(a.minutes)||a.minutes<5||a.minutes>600)return line("بيانات التعديل غير صالحة.","assistant");t.l=String(a.title).slice(0,120);t.s=a.subject_code;t.m=a.minutes;t.f=a.due_date||"";}
      else if(a.type==="delete_task"){if(timer.id===t.id)stopTimer();tasks=tasks.filter(x=>x.id!==t.id);}
