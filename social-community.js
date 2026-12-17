@@ -148,8 +148,8 @@
       const {data,error}=await sb.from("study_group_messages").select("id,user_id,body,created_at").eq("group_id",g.id).order("created_at",{ascending:true}).limit(80);
       if(error){feed.textContent="تعذر تحميل الرسائل.";return}
       feed.textContent="";
-      const ids=[...new Set((data||[]).map(x=>x.user_id))],names={};
-      if(ids.length){const p=await sb.from("profiles").select("id,name").in("id",ids);(p.data||[]).forEach(x=>names[x.id]=x.name)}
+      const {data:members}=await sb.rpc("get_study_group_member_names",{target_group:g.id});
+      const names={};(members||[]).forEach(x=>names[x.user_id]=x.display_name)
       (data||[]).forEach(m=>{const item=el("div","",feed,"social-message");el("b",names[m.user_id]||"طالب",item);el("p",m.body,item);el("small",new Date(m.created_at).toLocaleString("ar-EG"),item,"social-muted")});
       feed.scrollTop=feed.scrollHeight;
     };
