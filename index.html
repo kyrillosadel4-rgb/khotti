@@ -651,7 +651,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
         <div class="card-title"><span>🧮 الآلة العلمية المتقدمة</span><span class="sm">CalcES-style</span></div>
         <iframe id="advancedCalculatorFrame" src="calculator.html" title="الآلة العلمية المتقدمة" loading="lazy" style="display:block;width:100%;height:calc(100dvh - 150px);min-height:680px;border:0;border-radius:12px;background:#0b1118"></iframe>
       </div>
-      <div id="legacyTools" hidden>
+      <details class="advanced-tools">
+        <summary class="advanced-tools-summary"><span class="advanced-tools-icon">🧩</span><span><b>الأدوات المتقدمة</b><small>جلسات فعلية، مراجعات، بنك أخطاء، ملاحظات، وتصدير بيانات</small></span><span class="advanced-tools-chevron">⌄</span></summary>
+        <div id="legacyTools">
 
       <div class="card">
         <div class="card-title"><span>🧰 مركز إدارة المذاكرة</span><span class="sm">كل بياناتك محفوظة محلياً</span></div>
@@ -708,6 +710,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
       </div>
 
       </div>
+      </details>
     </section>
 
     
