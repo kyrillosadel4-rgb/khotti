@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build installable debug APK and signed release APK when signing is configured
+    name: Build installable debug APK without release credentials
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
