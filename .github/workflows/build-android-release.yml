@@ -3,6 +3,8 @@ name: Build Khotti Android Release AAB
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -49,6 +51,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -65,8 +70,8 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Install packaging dependencies
-        run: npm install
+      - name: Install locked packaging dependencies
+        run: bun install --frozen-lockfile
 
       - name: Prepare web app bundle
         shell: bash
@@ -87,7 +92,7 @@ jobs:
         run: ./gradlew bundleRelease
 
       - name: Verify unsigned Android App Bundle
-        if: github.event_name == 'pull_request'
+        if: github.event_name != 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
