@@ -69,6 +69,7 @@
     }
   }
   btn.addEventListener("click",open);
+  window.khottiOpenBilling=open;
   const mount=()=>{if(!document.body.contains(btn))document.body.append(btn);};
   const remove=()=>btn.remove();
   sb.auth.onAuthStateChange((_event,session)=>{if(session)mount();else remove();});
