@@ -1292,9 +1292,14 @@ async function pushCloudState(){
       return;
     }
     cloudRevision=Number(result.current_revision);
+    if(!Number.isSafeInteger(cloudRevision)||cloudRevision<1)throw new Error("Invalid cloud revision");
     cloudConflict=false;
     cloudLocalDirty=JSON.stringify({schemaVersion:1,tasks,cfg})!==encoded;
-    if(cloudLocalDirty)cloudSyncDirty=true;
+    if(!cloudLocalDirty){
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify({tasks,cfg,ts:Date.now(),pendingCloudSync:false}))}catch(_e){}
+    }else{
+      cloudSyncDirty=true;
+    }
   }catch(error){
     failed=true;
     cloudSyncDirty=true;
@@ -1346,15 +1351,21 @@ async function restoreCloudState(userId){
     const {data,error}=await window.khottiSupabase.from("khotti_user_app_state")
       .select("payload,updated_at,revision").eq("user_id",userId).maybeSingle();
     if(error)throw error;
-    let local={tasks,cfg,ts:0};
+    let local={tasks,cfg,ts:0,pendingCloudSync:false};
     try{local=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null")||local}catch(_e){}
     const cloudTime=data?.updated_at?Date.parse(data.updated_at):0;
     const localTime=Number(local.ts)||0;
     cloudRevision=data?Number(data.revision):null;
+    if(data?.payload&&typeof data.payload==="object"&&local.pendingCloudSync===true){
+      cloudSyncReady=true;
+      cloudConflict=true;
+      showToast("عندك تغييرات محلية لم تصل للسحابة، وفيه نسخة أحدث موجودة. حافظنا على النسختين ومنعنا الاستبدال التلقائي؛ صدّر بيانات الجهاز قبل أي استعادة.");
+      return;
+    }
     if(data?.payload&&typeof data.payload==="object"&&cloudTime>localTime){
       tasks=Array.isArray(data.payload.tasks)?data.payload.tasks:[];
       if(data.payload.cfg&&typeof data.payload.cfg==="object")cfg={...cfg,...data.payload.cfg};
-      localStorage.setItem(STORAGE_KEY,JSON.stringify({tasks,cfg,ts:cloudTime}));
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({tasks,cfg,ts:cloudTime,pendingCloudSync:false}));
       cloudLocalDirty=false;
       applyTheme();render();toolRenderAll();
       showToast("تم استرجاع أحدث نسخة من السحابة ✓");
@@ -1378,7 +1389,7 @@ window.addEventListener("online",()=>{
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")void pushCloudState()});
 function saveLocal(){
   try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify({tasks,cfg,ts:Date.now()}));
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({tasks,cfg,ts:Date.now(),pendingCloudSync:true}));
     cloudLocalDirty=true;
     scheduleCloudSync();
     return true;
