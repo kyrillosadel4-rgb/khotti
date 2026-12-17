@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id),modal=$("feedbackModal"),form=$("feedbackForm"),open=$("feedbackOpen"),close=$("feedbackClose");
 if(!modal||!form||!open||!close)return;
 const endpoint="https://brgxtciiizvcuawcveeu.supabase.co/functions/v1/khotti-feedback",message=$("feedbackMessage"),count=$("feedbackCount"),status=$("feedbackStatus"),submit=$("feedbackSubmit");
+const publishableKey="sb_publishable_figMXHyybCTUelWU876jXg_Smn_VMh1";
 const show=(t,k="")=>{status.textContent=t;status.className="feedback-status "+k};
 let previousFocus=null,previousOverflow="";
 const focusable=()=>[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden&&el.getAttribute("aria-hidden")!=="true");
@@ -26,8 +27,15 @@ else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.ac
 message.oninput=()=>count.textContent=String(message.value.length);
 form.onsubmit=async e=>{
 e.preventDefault();const text=message.value.trim();if(text.length<5)return show("اكتب تفاصيل أكتر شوية.","error");if($("feedbackWebsite").value)return;
-submit.disabled=true;show("جاري إرسال رسالتك…");
-try{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:$("feedbackType").value,message:text,contact:$("feedbackContact").value.trim(),website:$("feedbackWebsite").value,appVersion:"2026-12-17"})});const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error||"تعذر إرسال الرسالة.");
+const client=window.khottiSupabase;
+if(!client)return show("خدمة الحسابات مش جاهزة في التطبيق.","error");
+submit.disabled=true;show("جاري التحقق من حسابك…");
+try{
+const {data:{session},error:sessionError}=await client.auth.getSession();
+if(sessionError||!session?.access_token)throw Error("سجّل دخولك الأول لإرسال الملاحظات.");
+show("جاري إرسال رسالتك…");
+const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":publishableKey},body:JSON.stringify({category:$("feedbackType").value,message:text,contact:$("feedbackContact").value.trim(),website:$("feedbackWebsite").value,appVersion:"2026-12-17"})});
+const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error||"تعذر إرسال الرسالة.");
 show("وصلت رسالتك واتسجلت بنجاح في صندوق Feedback على GitHub. 💚","success");form.reset();count.textContent="0";setTimeout(hide,2200);
 }catch(err){show("مقدرتش أبعت الرسالة: "+err.message+" — جرّب تاني.","error")}finally{submit.disabled=false}
 };
