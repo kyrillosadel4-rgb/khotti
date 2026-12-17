@@ -72,10 +72,38 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Verify and prepare install package
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          test -s "$APK"
+          mkdir -p artifacts
+          "$AAPT" dump badging "$APK" | tee artifacts/apk-metadata.txt
+          grep -F "package: name='com.khotti.study'" artifacts/apk-metadata.txt
+          cp "$APK" artifacts/Khotti-debug.apk
+          sha256sum artifacts/Khotti-debug.apk | tee artifacts/SHA256SUMS.txt
+          cat > artifacts/INSTALL.txt <<'EOF'
+          خطتي — Android APK
+
+          1) فك ضغط الحزمة.
+          2) افتح Khotti-debug.apk على هاتف Android.
+          3) وافق على التثبيت من هذا المصدر إذا طلب Android ذلك.
+          4) افتح التطبيق وسجّل الدخول.
+
+          نوع النسخة: Debug APK قابلة للتثبيت والتجربة.
+          معرّف التطبيق: com.khotti.study
+
+          ملاحظة التحديث: نسخة Debug قد تستخدم مفتاح توقيع مختلفًا في كل عملية بناء.
+          إذا رفض Android تثبيت تحديث فوق نسخة أقدم، احذف النسخة القديمة ثم ثبّت الجديدة.
+          لا تحذف النسخة القديمة قبل التأكد من مزامنة بيانات حسابك.
+          EOF
+
+      - name: Upload install package
         uses: actions/upload-artifact@v4
         with:
-          name: khotti-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: khotti-android-install-package
+          path: artifacts/
           if-no-files-found: error
           retention-days: 30
