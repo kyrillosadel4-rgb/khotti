@@ -9,7 +9,10 @@
   {id:"forest",name:"Forest",desc:"أخضر طبيعي",mode:"dark",colors:["#101b17","#192820","#76c893"]},
   {id:"rose",name:"Rose",desc:"وردي دافئ",mode:"dark",colors:["#21151e","#2d1d2a","#f08ab7"]},
   {id:"sand",name:"Sand",desc:"بيج دافئ ومريح",mode:"light",colors:["#f4efe5","#fffaf0","#ad7544"]},
-  {id:"glass",name:"Glass",desc:"زجاجي وتقني",mode:"dark",colors:["#101426","#283151","#a78bfa"]}
+  {id:"glass",name:"Glass",desc:"زجاجي وتقني",mode:"dark",colors:["#101426","#283151","#a78bfa"]},
+  {id:"aurora",name:"Aurora",desc:"نيون سماوي ومستقبلي",mode:"dark",colors:["#091525","#132943","#5ee7f5"]},
+  {id:"graphite",name:"Graphite",desc:"فحمي فاخر بلمسة ذهبية",mode:"dark",colors:["#151515","#242424","#e7b85c"]},
+  {id:"cloud",name:"Cloud",desc:"فاتح وهادئ بلمسة لافندر",mode:"light",colors:["#f1f3fa","#ffffff","#6975df"]}
  ];
  const defaults={themeId:"midnight",density:"comfortable",shape:"round",motion:"balanced",accentColor:""};
  let saved={...defaults},draft={...defaults};
