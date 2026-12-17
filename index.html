@@ -1746,7 +1746,7 @@ function render(){
   if(!dayClasses.length)hcl.innerHTML='<p class="sm">مفيش محاضرات أو حصص مسجلة لليوم ده.</p>';
   else dayClasses.forEach(c=>{
     const div=document.createElement("div");div.className="tt-slot";div.style.background=c.color;
-    div.innerHTML=`<b>${c.name}</b><small>${f(vt(c.start))} - ${f(vt(c.end))}${c.room?" · "+c.room:""}${c.prof?" · "+c.prof:""}</small>`;
+    div.innerHTML=`<b>${toolEsc(c.name)}</b><small>${f(vt(c.start))} - ${f(vt(c.end))}${c.room?" · "+toolEsc(c.room):""}${c.prof?" · "+toolEsc(c.prof):""}</small>`;
     div.onclick=()=>openCourseModal(c);hcl.append(div);
   });
 
@@ -1775,7 +1775,7 @@ function render(){
     if(d)d.rows.forEach(r=>{
       if(r.b){
         const li=document.createElement("li");li.className="b"+(r.sh?"":" lg");
-        li.innerHTML=`<span>${r.b}</span><span>${f(r.s)} — ${r.m} د</span>`;L.append(li);
+        li.innerHTML=`<span>${toolEsc(r.b)}</span><span>${f(r.s)} — ${Number(r.m)||0} د</span>`;L.append(li);
       }else L.append(buildTaskLi(r.x,r.s,r.done));
     });
   }else{
@@ -1804,10 +1804,10 @@ function render(){
   const todayIdx=new Date().getDay();
   DN.forEach((name,idx)=>{
     const col=document.createElement("div");col.className="tt-col"+(idx===todayIdx?" is-today":"");
-    col.innerHTML=`<h4>${name}</h4>`;
+    col.innerHTML=`<h4>${toolEsc(name)}</h4>`;
     cfg.courses.filter(c=>c.day===idx).sort((a,b)=>a.start.localeCompare(b.start)).forEach(c=>{
       const sl=document.createElement("div");sl.className="tt-slot";sl.style.setProperty("--slot-c",c.color||"#8b5cf6");
-      sl.innerHTML=`<span class="tt-slot-ico" aria-hidden="true">📘</span><div class="tt-slot-body"><b>${c.name}</b><small>${f(vt(c.start))} - ${f(vt(c.end))}</small>${c.room?`<small>📍 ${c.room}</small>`:""}${c.prof?`<small>👤 ${c.prof}</small>`:""}</div><span class="tt-slot-ring" aria-hidden="true"></span>`;
+      sl.innerHTML=`<span class="tt-slot-ico" aria-hidden="true">📘</span><div class="tt-slot-body"><b>${toolEsc(c.name)}</b><small>${f(vt(c.start))} - ${f(vt(c.end))}</small>${c.room?`<small>📍 ${toolEsc(c.room)}</small>`:""}${c.prof?`<small>👤 ${toolEsc(c.prof)}</small>`:""}</div><span class="tt-slot-ring" aria-hidden="true"></span>`;
       sl.onclick=()=>openCourseModal(c);col.append(sl);
     });
     grid.append(col);
@@ -1833,7 +1833,7 @@ function render(){
     cell.className="cal-cell"+(dt.getMonth()!==m?" other":"")+(s===td?" today":"")+(s===calSelected?" sel":"");
     const dayTasks=calendarTasksByDate.get(s)||[];
     const hasClass=classDays.has(dt.getDay());
-    cell.innerHTML=`<b>${dt.getDate()}</b><div class="cal-dots">${hasClass?'<i style="background:var(--acc)"></i>':''}${dayTasks.slice(0,3).map(t=>`<i style="background:${SUB_COLORS[t.s]||'#3b82f6'}"></i>`).join("")}</div>`;
+    cell.innerHTML=`<b>${dt.getDate()}</b><div class="cal-dots">${hasClass?'<i style="background:var(--acc)"></i>':''}${dayTasks.slice(0,3).map(t=>`<i style="background:${toolEsc(SUB_COLORS[t.s]||'#3b82f6')}"></i>`).join("")}</div>`;
     cell.onclick=()=>{calSelected=s;render()};cg.append(cell);
   }
   $("calDayTitle").textContent=dname(calSelected)+" "+calSelected;
@@ -1841,13 +1841,13 @@ function render(){
   const cClasses=cfg.courses.filter(c=>c.day===new Date(calSelected+"T12:00").getDay());
   const cTasks=tasks.filter(t=>t.f===calSelected||t.d===calSelected);
   if(!cClasses.length&&!cTasks.length)cdb.innerHTML='<p class="sm">مفيش أحداث أو مهام مسجلة في اليوم ده.</p>';
-  cClasses.forEach(c=>{const d=document.createElement("div");d.className="tt-slot";d.style.background=c.color;d.innerHTML=`<b>${c.name}</b><small>${f(vt(c.start))} - ${f(vt(c.end))}</small>`;cdb.append(d)});
+  cClasses.forEach(c=>{const d=document.createElement("div");d.className="tt-slot";d.style.background=c.color;d.innerHTML=`<b>${toolEsc(c.name)}</b><small>${f(vt(c.start))} - ${f(vt(c.end))}</small>`;cdb.append(d)});
   if(cTasks.length){const ol=document.createElement("ol");ol.className="tlist";cTasks.forEach(x=>ol.append(buildTaskLi(x,null,!!x.d)));cdb.append(ol)}
 
   renderStudyHub();
   const ps=$("profileSummary");
   if(cfg.stage==="uni"){
-    ps.innerHTML=`<p style="margin:0"><b>الجامعة:</b> ${cfg.uni} · <b>الكلية:</b> ${cfg.faculty} · <b>الفصل:</b> ${cfg.term}</p>`;
+    ps.innerHTML=`<p style="margin:0"><b>الجامعة:</b> ${toolEsc(cfg.uni)} · <b>الكلية:</b> ${toolEsc(cfg.faculty)} · <b>الفصل:</b> ${toolEsc(cfg.term)}</p>`;
     $("uniGpaCard").hidden=false;$("thanGradesCard").hidden=true;renderGpa();
   }else{
     const tr=TRACKS[cfg.track]||TRACKS.sci_math;
@@ -1860,7 +1860,7 @@ function render(){
       if(!isNaN(val))sum+=Math.min(s.max,Math.max(0,val));
       maxSum+=s.max;
       const r=document.createElement("div");r.className="gpa-row";r.style.gridTemplateColumns="1.6fr 1fr auto";
-      r.innerHTML=`<span>${s.name}</span><input type="number" min="0" max="${s.max}" placeholder="من ${s.max}" value="${cfg.thanScores[s.name]??""}"><span class="sm">/ ${s.max}</span>`;
+      r.innerHTML=`<span>${toolEsc(s.name)}</span><input type="number" min="0" max="${Number(s.max)||0}" placeholder="من ${Number(s.max)||0}" value="${toolEsc(cfg.thanScores[s.name]??"")}"><span class="sm">/ ${Number(s.max)||0}</span>`;
       r.querySelector("input").onchange=e=>{cfg.thanScores[s.name]=e.target.value;saveLocal();render()};
       tlist.append(r);
     });
@@ -2098,7 +2098,7 @@ if($("mistakeAdd"))$("mistakeAdd").onclick=async()=>{const subject=$("mistakeSub
 function toolRenderMistakes(){const box=$("mistakeList"),sub=$("mistakeFilterSubject")?.value||"",status=$("mistakeFilterStatus")?.value||"all";const rows=(cfg.mistakes||[]).filter(m=>(!sub||m.subject===sub)&&(status==="all"||(status==="unmastered"&&m.status!=="تم الإتقان")||(status==="pending"&&m.status==="لم يُراجع بعد")));box.innerHTML=rows.slice().reverse().map(m=>'<div class="tool-item"><b>'+toolEsc(m.subject)+" · "+toolEsc(m.lesson)+'</b><small> · '+toolEsc(m.reason)+'</small><p>'+toolEsc(m.note)+'</p>'+(m.image?'<img alt="صورة السؤال" loading="lazy" decoding="async" style="max-width:100%;max-height:180px;border-radius:8px" src="'+m.image+'">':"")+'<select data-mistake-status="'+toolEsc(m.id)+'"><option '+(m.status==="لم يُراجع بعد"?"selected":"")+'>لم يُراجع بعد</option><option '+(m.status==="يحتاج إعادة حل"?"selected":"")+'>يحتاج إعادة حل</option><option '+(m.status==="تم الإتقان"?"selected":"")+'>تم الإتقان</option></select></div>').join("")||'<div class="tool-item">لا توجد أخطاء مطابقة لهذا الفلتر.</div>';box.querySelectorAll("[data-mistake-status]").forEach(e=>e.onchange=()=>{const m=cfg.mistakes.find(x=>x.id===e.dataset.mistakeStatus);if(m)m.status=e.value;saveLocal();toolRenderMistakes()})}
 /* Resources, lesson notes, readiness */
 if($("resourceAdd"))$("resourceAdd").onclick=()=>{const subject=$("resourceSubject").value,name=$("resourceName").value.trim(),total=Math.max(1,+$("resourceTotal").value||0);if(!subject||!name)return showToast("حدد المادة واسم المصدر");cfg.resources.push({id:"b"+Date.now(),subject,type:$("resourceType").value,name,total,done:0});saveLocal();$("resourceName").value="";toolRenderAll();showToast("اتضاف المصدر ✓")};
-function toolRenderResources(){const box=$("resourceList");box.innerHTML=(cfg.resources||[]).map(r=>'<div class="tool-item"><b>'+toolEsc(r.subject)+" · "+toolEsc(r.name)+'</b><small> · '+toolEsc(r.type)+'</small><div class="tool-row"><input type="number" min="0" max="'+r.total+'" value="'+r.done+'" data-resource-done="'+toolEsc(r.id)+'"><span class="sm">'+r.done+" / "+r.total+'</span><span class="tool-chip">'+Math.round(100*r.done/r.total)+'%</span></div></div>').join("")||'<div class="tool-item">أضف أول مصدر لتبدأ متابعة المنهج.</div>';box.querySelectorAll("[data-resource-done]").forEach(e=>e.onchange=()=>{const r=cfg.resources.find(x=>x.id===e.dataset.resourceDone);if(r)r.done=Math.max(0,Math.min(r.total,+e.value||0));saveLocal();toolRenderAll()})}
+function toolRenderResources(){const box=$("resourceList");box.innerHTML=(cfg.resources||[]).map(r=>{const total=Math.max(1,Number(r.total)||1),done=Math.max(0,Math.min(total,Number(r.done)||0));return '<div class="tool-item"><b>'+toolEsc(r.subject)+" · "+toolEsc(r.name)+'</b><small> · '+toolEsc(r.type)+'</small><div class="tool-row"><input type="number" min="0" max="'+total+'" value="'+done+'" data-resource-done="'+toolEsc(r.id)+'"><span class="sm">'+done+" / "+total+'</span><span class="tool-chip">'+Math.round(100*done/total)+'%</span></div></div>'}).join("")||'<div class="tool-item">أضف أول مصدر لتبدأ متابعة المنهج.</div>';box.querySelectorAll("[data-resource-done]").forEach(e=>e.onchange=()=>{const r=cfg.resources.find(x=>x.id===e.dataset.resourceDone);if(r)r.done=Math.max(0,Math.min(r.total,+e.value||0));saveLocal();toolRenderAll()})}
 if($("noteSave"))$("noteSave").onclick=()=>{const subject=$("noteSubject").value,lesson=$("noteLesson").value.trim(),content=$("noteContent").value.trim();if(!subject||!lesson||!content)return showToast("حدد المادة والدرس واكتب الملاحظة");cfg.lessonNotes.push({id:"n"+Date.now(),subject,lesson,content,updatedAt:new Date().toISOString()});saveLocal();$("noteContent").value="";toolRenderNotes();showToast("اتحفظت الملاحظة ✓")};
 function toolRenderNotes(){const q=($("noteSearch").value||"").trim().toLowerCase(),box=$("noteResults");const rows=(cfg.lessonNotes||[]).filter(n=>!q||(n.subject+" "+n.lesson+" "+n.content).toLowerCase().includes(q));box.innerHTML=rows.slice().reverse().map(n=>'<div class="tool-item"><b>'+toolEsc(n.subject)+" · "+toolEsc(n.lesson)+'</b><p>'+toolEsc(n.content)+'</p></div>').join("")||'<div class="tool-item">لا توجد ملاحظات مطابقة.</div>'}
 if($("noteSearch"))$("noteSearch").oninput=toolRenderNotes;if($("mistakeFilterSubject"))$("mistakeFilterSubject").onchange=toolRenderMistakes;if($("mistakeFilterStatus"))$("mistakeFilterStatus").onchange=toolRenderMistakes;
@@ -2430,7 +2430,7 @@ function renderDfLock(){
   tasks.filter(t=>dfLock.ids.includes(t.id)).forEach(t=>{
     const li=document.createElement("li");li.className="t"+(t.d?" done":"");
     li.style.gridTemplateColumns="1fr auto";
-    li.innerHTML=`<span class="lb">${t.l} (${t.m} د)</span><input type="checkbox" class="chk">`;
+    li.innerHTML=`<span class="lb">${toolEsc(t.l)} (${Number(t.m)||0} د)</span><input type="checkbox" class="chk">`;
     const cb=li.querySelector("input");cb.checked=!!t.d;
     cb.onchange=()=>{const wasDone=!!t.d;t.d=cb.checked?today():"";if(cb.checked&&!wasDone)awardTaskReward(t);saveLocal();render();renderDfLock()};
     ul.append(li);
