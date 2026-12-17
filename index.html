@@ -1135,7 +1135,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     <button class="btn gh" type="button" data-go="home">رجوع</button>
   </form>
   <div id="gWait" hidden>
-    <button class="btn" type="button" id="gAgain">حدّث حالة الطلب</button>
+    <p class="sm">حسابك اتسجل، وتقدر تختار الباقة وتبعت طلب الدفع دلوقتي. الدخول للتطبيق هيتاح بعد مراجعة الحساب وتأكيد التحويل.</p>
+    <button class="btn" type="button" id="gBilling">💳 اختيار الباقة والدفع</button>
+    <button class="btn gh" type="button" id="gAgain">حدّث حالة الطلب</button>
     <button class="btn gh" type="button" id="gOut">خروج</button>
   </div>
   <p id="gMsg" role="status" class="sm" style="margin-top:10px"></p>
@@ -2171,6 +2173,7 @@ if($("gForm"))$("gForm").onsubmit=async e=>{
       if(ins.error&&ins.error.code!=="23505")throw 0;
     }else if((await sb.auth.signInWithPassword(cred)).error)throw 0;
     await check();
+    if(su&&window.khottiOpenBilling)window.khottiOpenBilling();
   }catch(x){msg(su?"الطلب متبعتش. لو عندك حساب ادخل بيه، أو جرّب تاني.":"الرقم أو كلمة السر غلط، أو مفيش نت.")}
   $("gSend").disabled=false;
 };
@@ -2204,6 +2207,7 @@ document.querySelectorAll("#gate [data-go]").forEach(b=>{
   b.onclick=()=>view(b.dataset.go);
 });
 if($("gAgain"))$("gAgain").onclick=()=>sb&&check();
+if($("gBilling"))$("gBilling").onclick=()=>window.khottiOpenBilling?window.khottiOpenBilling():msg("واجهة الدفع لسه بتحمّل، جرّب كمان لحظة.");
 if($("gOut"))$("gOut").onclick=out;
 const DEMO_TRIAL_KEY="khotti_demo_trial_v1";
 if($("gDemo")){
