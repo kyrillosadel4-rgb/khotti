@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-17-help-dialog-a11y-v1';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-feedback-dialog-a11y-v1';
 const ASSETS = [
   './',
   './index.html',
