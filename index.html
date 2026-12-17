@@ -1257,14 +1257,17 @@ function showToast(t){const el=$("toast");if(!el)return;el.textContent=t;el.hidd
 const say=t=>{const el=$("msg");if(el)el.textContent=t};
 
 let storageWarningShown=false;
-let cloudSyncReady=false,cloudSyncTimer=null,cloudSyncBusy=false;
+let cloudSyncReady=false,cloudSyncTimer=null,cloudSyncBusy=false,cloudSyncDirty=false;
 function scheduleCloudSync(){
   if(!cloudSyncReady||!window.khottiSupabase||!window.khottiUserId)return;
+  cloudSyncDirty=true;
   clearTimeout(cloudSyncTimer);
   cloudSyncTimer=setTimeout(()=>{void pushCloudState()},900);
 }
 async function pushCloudState(){
-  if(!cloudSyncReady||cloudSyncBusy||!window.khottiSupabase||!window.khottiUserId)return;
+  if(!cloudSyncReady||!window.khottiSupabase||!window.khottiUserId)return;
+  if(cloudSyncBusy){cloudSyncDirty=true;return}
+  cloudSyncDirty=false;
   const payload={schemaVersion:1,tasks,cfg};
   const encoded=JSON.stringify(payload);
   if(new TextEncoder().encode(encoded).length>1800000){
@@ -1280,7 +1283,10 @@ async function pushCloudState(){
   }catch(error){
     console.warn("Khotti cloud sync failed",error);
     if(navigator.onLine)showToast("تعذر تحديث النسخة السحابية الآن؛ بياناتك المحلية ما زالت محفوظة.");
-  }finally{cloudSyncBusy=false}
+  }finally{
+    cloudSyncBusy=false;
+    if(cloudSyncDirty&&cloudSyncReady)scheduleCloudSync();
+  }
 }
 async function restoreCloudState(userId){
   cloudSyncReady=false;
@@ -1298,13 +1304,14 @@ async function restoreCloudState(userId){
       localStorage.setItem(STORAGE_KEY,JSON.stringify({tasks,cfg,ts:cloudTime}));
       applyTheme();render();toolRenderAll();
       showToast("تم استرجاع أحدث نسخة من السحابة ✓");
-    }else if(localTime>0){
-      await pushCloudState();
     }
+    cloudSyncReady=true;
+    if(!data?.payload||localTime>=cloudTime)await pushCloudState();
   }catch(error){
     console.warn("Khotti cloud restore failed",error);
     showToast("المزامنة السحابية غير متاحة مؤقتًا؛ هنكمل بالحفظ المحلي.");
   }finally{cloudSyncReady=true}
+  saveLocal();
 }
 window.addEventListener("online",scheduleCloudSync);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")void pushCloudState()});
@@ -2179,7 +2186,7 @@ async function check(){
   try{
     const {data:{session}}=await sb.auth.getSession();
     if(!session){view("login");return}
-    const id=session.user.id;window.khottiUserId=id;window.khottiUserMeta=session.user.user_metadata||{};cfg.gender=window.khottiUserMeta.gender==="female"?"female":"male";cfg.learningLevel=["beginner","intermediate","advanced"].includes(window.khottiUserMeta.learning_level)?window.khottiUserMeta.learning_level:"intermediate";saveLocal();applyAudienceCopy();
+    const id=session.user.id;window.khottiUserId=id;window.khottiUserMeta=session.user.user_metadata||{};cfg.gender=window.khottiUserMeta.gender==="female"?"female":"male";cfg.learningLevel=["beginner","intermediate","advanced"].includes(window.khottiUserMeta.learning_level)?window.khottiUserMeta.learning_level:"intermediate";applyAudienceCopy();
     const [p,a]=await Promise.all(["profiles","admins"].map(t=>sb.from(t).select("*").eq("id",id).maybeSingle()));
     if(p.error||a.error){view("login","تعذر التحقق من الحساب، جرّب تسجيل الدخول تاني.");return}
     isAdmin=!!a.data;
