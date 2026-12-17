@@ -1313,17 +1313,19 @@ function activateUserStorage(userId){
   STORAGE_KEY=userKey;
   tasks=[];
   cfg=JSON.parse(JSON.stringify(DEFAULT_CFG));
-  try{
-    const raw=localStorage.getItem(STORAGE_KEY);
-    if(raw){const parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object"){tasks=Array.isArray(parsed.tasks)?parsed.tasks:[];if(parsed.cfg&&typeof parsed.cfg==="object")cfg={...cfg,...parsed.cfg};}}
-    else if(legacyRaw&&!migrated){
-      const parsed=JSON.parse(legacyRaw);
-      if(parsed&&typeof parsed==="object"){tasks=Array.isArray(parsed.tasks)?parsed.tasks:[];if(parsed.cfg&&typeof parsed.cfg==="object")cfg={...cfg,...parsed.cfg};}
-      localStorage.setItem("khotti_v2_legacy_migrated","1");
-    }
-  }catch(_e){}
-  if(!Array.isArray(tasks))tasks=[];
-  if(!cfg||typeof cfg!=="object")cfg=JSON.parse(JSON.stringify(DEFAULT_CFG));
+  let raw=localStorage.getItem(userKey);
+  if(!raw&&!migrated&&legacyRaw){
+    raw=legacyRaw;
+    localStorage.setItem(userKey,raw);
+    localStorage.setItem("khotti_v2_legacy_migrated","1");
+  }
+  if(raw){
+    try{
+      const saved=JSON.parse(raw);
+      if(Array.isArray(saved.tasks))tasks=saved.tasks;
+      if(saved.cfg&&typeof saved.cfg==="object")cfg={...cfg,...saved.cfg};
+    }catch(error){console.warn("Khotti account storage parse failed",error)}
+  }
   if(!Array.isArray(cfg.courses))cfg.courses=[];
   if(!Array.isArray(cfg.gpaRows)||!cfg.gpaRows.length){
     cfg.gpaRows=[{name:"مادة 1",credits:3,grade:"A"},{name:"مادة 2",credits:3,grade:"B+"},{name:"مادة 3",credits:2,grade:"A-"}];
