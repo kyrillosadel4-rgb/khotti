@@ -74,10 +74,11 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
+    const isWorkspace = body.mode === "workspace";
     const message = String(body.message || "").trim().slice(0, 2000);
-    if (!message) return json({ error: "اكتب طلبك الأول." }, 400);
+    if (!isWorkspace && !message) return json({ error: "اكتب طلبك الأول." }, 400);
 
-    if (body.mode === "workspace") {
+    if (isWorkspace) {
       const task = String(body.workspaceTask || "explanation").slice(0, 40);
       const subject = String(body.subject || "غير محدد").slice(0, 80);
       const docName = String(body.documentName || "المحاضرة").slice(0, 120);
