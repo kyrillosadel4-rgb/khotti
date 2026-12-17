@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
   // The function is deployed without gateway JWT verification, so verify the
   // Supabase access token here before allowing any Gemini-backed operation.
   const authorization = req.headers.get("authorization") || "";
-  const accessToken = authorization.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const accessToken = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
   if (!accessToken) return json({ error: "سجّل دخولك الأول لاستخدام المساعد." }, 401);
