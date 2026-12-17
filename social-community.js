@@ -54,7 +54,44 @@
     const session=await getSession();if(!session)return;
     const {box}=overlay();el("h2","👤 ملفي الشخصي",box);
     const p=currentProfile||{};
-    if(p.photo){const avatar=el("img","",box,"social-avatar");avatar.alt="صورتك الشخصية";sb.storage.from("photos").createSignedUrl(p.photo,300).then(r=>{if(r.data)avatar.src=r.data.signedUrl})}
+    const avatarWrap=el("div","",box,"social-avatar-wrap");
+    const avatar=el("img","",avatarWrap,"social-avatar");
+    avatar.alt="صورتك الشخصية";
+    avatar.src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="50" fill="#777" opacity=".15"/><text x="50" y="63" text-anchor="middle" font-size="48">👤</text></svg>');
+    const loadAvatar=async(path)=>{
+      if(!path){avatar.src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="50" fill="#777" opacity=".15"/><text x="50" y="63" text-anchor="middle" font-size="48">👤</text></svg>');return}
+      const {data,error}=await sb.storage.from("photos").createSignedUrl(path,3600);
+      if(!error&&data?.signedUrl)avatar.src=data.signedUrl;
+    };
+    loadAvatar(p.photo);
+    const photoInput=el("input","",box,"social-photo-input");
+    photoInput.type="file";photoInput.accept="image/png,image/jpeg,image/webp";
+    const photoActions=el("div","",box,"social-photo-actions");
+    btn(photoActions,"📷 اختار صورة",()=>photoInput.click(),"btn sm");
+    btn(photoActions,"إزالة الصورة",async()=>{
+      if(!currentProfile?.photo)return notice("مفيش صورة مرفوعة لإزالتها.");
+      const oldPath=currentProfile.photo;
+      const {error}=await sb.from("profiles").update({photo:null}).eq("id",session.user.id);
+      if(error)return notice("تعذر إزالة الصورة. راجع إعدادات قاعدة البيانات.");
+      currentProfile={...currentProfile,photo:null};await loadAvatar(null);
+      await sb.storage.from("photos").remove([oldPath]);
+      notice("اتشالت صورة البروفايل ✓");
+    },"btn sm gh");
+    photoInput.onchange=async()=>{
+      const file=photoInput.files?.[0];if(!file)return;
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type)){notice("اختار صورة JPG أو PNG أو WEBP.");photoInput.value="";return}
+      if(file.size>5*1024*1024){notice("حجم الصورة لازم يكون 5 ميجابايت أو أقل.");photoInput.value="";return}
+      const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+      const path=session.user.id+"/avatar-"+Date.now()+"."+ext;
+      const upload=await sb.storage.from("photos").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+      if(upload.error){notice("فشل رفع الصورة. تأكد من تطبيق تحديث التخزين في Supabase.");photoInput.value="";return}
+      const oldPath=currentProfile?.photo||null;
+      const {error}=await sb.from("profiles").update({photo:path}).eq("id",session.user.id);
+      if(error){await sb.storage.from("photos").remove([path]);notice("الصورة اترفعت لكن تعذر حفظها في الحساب.");photoInput.value="";return}
+      currentProfile={...currentProfile,photo:path};await loadAvatar(path);
+      if(oldPath)await sb.storage.from("photos").remove([oldPath]);
+      photoInput.value="";notice("اتحدثت صورة البروفايل ✓");
+    };
     const id=el("div","",box,"social-id");el("small","معرّف الحساب الثابت",id);
     const code=p.account_code||("KHT-"+session.user.id.replace(/-/g,"").slice(0,8).toUpperCase());
     const codeRow=el("div",code,id,"social-code");
