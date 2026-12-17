@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'khotti-cache-';
-const CACHE_NAME = 'khotti-cache-v2026-12-17-service-worker-safety-v1';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-theme-library-custom-color-v1';
 const APP_SCOPE = self.registration.scope;
 const ASSETS = [
   './',
