@@ -81,8 +81,8 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return respond({ error: "Method not allowed" }, 405);
   if (origin && !allowedOrigins.has(origin)) return respond({ error: "Origin not allowed" }, 403);
 
-  // The function is deployed without gateway JWT verification, so verify the
-  // Supabase access token here before allowing any Gemini-backed operation.
+  // Supabase verifies the access token at the Edge Function gateway (verify_jwt = true).
+  // Verify it again here to confirm the user session before any Gemini-backed operation.
   const authorization = req.headers.get("authorization") || "";
   const accessToken = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
