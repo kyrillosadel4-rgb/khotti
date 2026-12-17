@@ -26,6 +26,7 @@
     const session=await getSession();if(!session)return;
     const {box}=overlay();el("h2","👤 ملفي الشخصي",box);
     const p=currentProfile||{};
+    if(p.photo){const avatar=el("img","",box,"social-avatar");avatar.alt="صورتك الشخصية";sb.storage.from("photos").createSignedUrl(p.photo,300).then(r=>{if(r.data)avatar.src=r.data.signedUrl})}
     const id=el("div","",box,"social-id");el("small","معرّف الحساب الثابت",id);
     const code=p.account_code||("KHT-"+session.user.id.replace(/-/g,"").slice(0,8).toUpperCase());
     const codeRow=el("div",code,id,"social-code");
@@ -70,8 +71,7 @@
   async function setStatus(id,status,card){
     const {data,error}=await sb.rpc("admin_set_account_status",{target_user:id,new_status:status});
     if(error||data!==true){notice("تعذر تغيير الحالة. طبّق تحديث قاعدة البيانات أولًا.");return}
-    notice("تم تحديث حالة الحساب.");card.querySelector("small").textContent=card.querySelector("small").textContent.replace(/ · (pending|approved|rejected|suspended|غير محدد)$/,"")+" · "+status;
-    openAccounts();
+    notice("تم تحديث حالة الحساب.");card.remove();
   }
   async function openGroups(){
     const {box}=overlay();el("h2","👥 شلة المذاكرة",box);
