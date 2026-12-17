@@ -1259,7 +1259,7 @@ const say=t=>{const el=$("msg");if(el)el.textContent=t};
 
 let storageWarningShown=false;
 let cloudSyncReady=false,cloudSyncTimer=null,cloudSyncBusy=false,cloudSyncDirty=false;
-let cloudRevision=null,cloudConflict=false,cloudLocalDirty=false;
+let cloudRevision=null,cloudConflict=false,cloudLocalDirty=false,cloudRestoreBusy=false;
 function scheduleCloudSync(){
   if(!cloudSyncReady||cloudConflict||!window.khottiSupabase||!window.khottiUserId)return;
   cloudSyncDirty=true;
@@ -1336,6 +1336,8 @@ function activateUserStorage(userId){
   if(!cfg.notesBySub)cfg.notesBySub={};
 }
 async function restoreCloudState(userId){
+  if(cloudRestoreBusy)return;
+  cloudRestoreBusy=true;
   activateUserStorage(userId);
   cloudSyncReady=false;
   cloudRevision=null;
@@ -1365,6 +1367,8 @@ async function restoreCloudState(userId){
     cloudSyncReady=false;
     console.warn("Khotti cloud restore failed",error);
     showToast("المزامنة السحابية غير متاحة مؤقتًا؛ هنكمل بالحفظ المحلي، وهنحاول تاني عند رجوع الإنترنت.");
+  }finally{
+    cloudRestoreBusy=false;
   }
 }
 window.addEventListener("online",()=>{
