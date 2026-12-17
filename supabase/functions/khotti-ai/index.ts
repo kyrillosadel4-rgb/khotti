@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
     }
 
     const tasksIn = Array.isArray(body.tasks) ? body.tasks.slice(0, 80) : [];
-    const safeTasks = tasksIn.map((t: any) => ({
+    const safeTasks: Array<{ id: string; title: string; subject: string; subject_code: string; minutes: number; due_date: string | null; completed: boolean }> = tasksIn.map((t: any) => ({
       id: String(t.id || "").slice(0, 80),
       title: String(t.title || "").slice(0, 120),
       subject: String(t.subject || "").slice(0, 50),
