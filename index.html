@@ -339,7 +339,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
-<link rel="stylesheet" href="lecture-workspace.css"><link rel="stylesheet" href="help-guide.css"><link rel="stylesheet" href="feedback.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="stylesheet" href="lecture-workspace.css"><link rel="stylesheet" href="theme-library.css"><link rel="stylesheet" href="help-guide.css"><link rel="stylesheet" href="feedback.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 
@@ -703,7 +703,30 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
       </div>
     </section>
 
+    
     <section id="tab-settings" class="tab-view" hidden>
+      <div class="card" id="themeLibraryCard">
+        <div class="card-title"><span>🎨 مكتبة المظاهر</span><span class="sm">غيّر شكل خطتي زي ما تحب</span></div>
+        <p class="sm" style="margin:0 0 12px">اختار مظهر وشوفه فورًا على التطبيق كله قبل ما تحفظه. التغيير مش هيتحفظ إلا لما تضغط «اعتماد المظهر».</p>
+        <div class="theme-grid" id="themeChoices" aria-label="اختيار المظهر"></div>
+        <div class="theme-preview">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>معاينة مباشرة</b><span class="sm" id="themeStatus" aria-live="polite"></span></div>
+          <div class="preview-window">
+            <div class="preview-top"><b>خطتي · الموجز</b><span>● متصل</span></div>
+            <div class="preview-task"><div class="sm">مهمتك التالية</div><b>مذاكرة محاضرة جديدة</b><div class="sm">فهم الشرح ← التطبيق ← الواجب</div><div class="preview-progress"><i></i></div></div>
+          </div>
+          <div class="appearance-controls">
+            <label>كثافة الواجهة<select id="themeDensity"><option value="comfortable">متوازنة</option><option value="compact">مضغوطة</option><option value="spacious">واسعة</option></select></label>
+            <label>شكل الكروت<select id="themeShape"><option value="round">دائرية</option><option value="soft">ناعمة</option></select></label>
+            <label>الحركة<select id="themeMotion"><option value="balanced">متوازنة</option><option value="calm">هادئة جدًا</option></select></label>
+          </div>
+          <div class="theme-actions">
+            <button class="btn" id="themeSave" type="button">اعتماد المظهر</button>
+            <button class="btn gh" id="themeCancel" type="button">إلغاء المعاينة</button>
+            <button class="btn gh" id="themeReset" type="button">افتراضي</button>
+          </div>
+        </div>
+      </div>
       <div class="card">
         <div class="card-title"><span>⏰ مواعيد يومك</span></div>
         <div class="grid2">
@@ -2067,5 +2090,6 @@ draw();
 
 <script src="help-guide.js"></script>
 <script src="feedback.js"></script>
+<script src="theme-library.js"></script>
 </body>
 </html>
