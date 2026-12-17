@@ -45,7 +45,7 @@
   async function refreshProfile(){
     const session=await getSession();if(!session)return;
     const {data,error}=await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
-    if(!error)currentProfile=data;
+    if(!error){currentProfile=data;const spn=$("settingsProfileName");if(spn&&data?.name)spn.textContent=data.name;}
     const {data:admin}=await sb.from("admins").select("id").eq("id",session.user.id).maybeSingle();
     isAdmin=!!admin;addTopButtons();
   }

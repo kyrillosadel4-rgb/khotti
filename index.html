@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0d1117">
+<meta name="theme-color" content="#090616">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
@@ -51,7 +51,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .logo-dot{width:12px;height:12px;border-radius:4px;background:var(--acc);box-shadow:0 0 12px var(--acc)}
 .brand h1{font-size:1.35rem;margin:0;font-weight:700}
-.pill-badge{font-size:.73rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc);border:1px solid rgba(34,197,94,.28);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.pill-badge{font-size:.73rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 32%,transparent);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .net-pill{font-size:.7rem;padding:3px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut);display:inline-flex;align-items:center;gap:5px}
 .net-pill i{width:7px;height:7px;border-radius:50%;background:var(--acc);display:inline-block}
 .net-pill.off i{background:var(--warn)}
@@ -251,20 +251,20 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 
 
 /* Simple, polished study tools */
-.tools-welcome{padding:22px 18px;margin-bottom:12px;border-radius:20px;background:radial-gradient(circle at 12% 0%,rgba(34,197,94,.20),transparent 42%),linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--line)}
+.tools-welcome{padding:22px 18px;margin-bottom:12px;border-radius:20px;background:radial-gradient(circle at 12% 0%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 42%),linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--line)}
 .tools-kicker{color:var(--acc);font-size:.76rem;font-weight:700}
 .tools-welcome h2{margin:5px 0;font-size:1.35rem}.tools-welcome p{margin:0;color:var(--mut);font-size:.84rem}
 .simple-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .simple-tool{min-width:0;text-align:right;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:16px 13px;border-radius:17px;display:flex;flex-direction:column;gap:6px;cursor:pointer;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
 .simple-tool:active{transform:scale(.98)}.simple-tool:hover{border-color:var(--acc)}
 .simple-tool>span{font-size:1.45rem;color:var(--acc)}.simple-tool b{font-size:.87rem}.simple-tool small{font-size:.7rem;color:var(--mut);line-height:1.6}
-.simple-tool.ai-tool{background:linear-gradient(145deg,rgba(34,197,94,.12),var(--card));border-color:rgba(34,197,94,.35)}
-.ai-agent-card{border:1px solid rgba(34,197,94,.38);background:linear-gradient(155deg,rgba(34,197,94,.09),var(--card));}
+.simple-tool.ai-tool{background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 14%,transparent),var(--card));border-color:color-mix(in srgb,var(--acc) 36%,var(--line))}
+.ai-agent-card{border:1px solid color-mix(in srgb,var(--acc) 38%,var(--line));background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 10%,transparent),var(--card));}
 .ai-agent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ai-agent-status{font-size:.7rem;color:var(--mut);padding:4px 8px;border:1px solid var(--line);border-radius:20px}
 .ai-chat-log{display:grid;gap:9px;max-height:360px;overflow:auto;padding:8px 2px}
 .ai-msg{max-width:92%;padding:10px 12px;border-radius:13px;background:var(--card2);border:1px solid var(--line);font-size:.82rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.ai-msg.user{margin-inline-start:auto;background:var(--acc-soft);border-color:rgba(34,197,94,.25)}
+.ai-msg.user{margin-inline-start:auto;background:var(--acc-soft);border-color:color-mix(in srgb,var(--acc) 30%,transparent)}
 .ai-agent-input{display:flex;gap:7px;align-items:flex-end}
 .ai-agent-input textarea{min-height:48px;max-height:120px;resize:vertical;flex:1}
 .ai-action-preview{padding:11px;border:1px dashed var(--acc);border-radius:12px;background:var(--acc-soft);font-size:.8rem}
@@ -298,21 +298,21 @@ input[type=checkbox].chk{width:22px;height:22px;accent-color:var(--acc);cursor:p
 .btn,.pill-btn,.icon-btn,.nav-item,.bnav-btn{transition:background .18s,color .18s,border-color .18s,transform .18s}
 .btn:active,.pill-btn:active,.icon-btn:active{transform:scale(.98)}
 .brand h1{letter-spacing:-.04em}
-.logo-dot{border-radius:5px;box-shadow:0 0 16px rgba(34,197,94,.38)}
+.logo-dot{border-radius:5px;box-shadow:0 0 16px color-mix(in srgb,var(--acc) 45%,transparent)}
 @media(min-width:860px){.sidebar{padding:22px 16px}.nav-item{padding:12px 14px}.main-col{padding-top:24px}}
 
 
-/* ===== Khotti Focus Design System v1 ===== */
+/* ===== Khotti Cosmic Violet Design System ===== */
 :root{
-  --bg:#0B1020;--card:#131B2E;--card2:#1A243D;--ink:#F1F5F9;--mut:#9AA9C2;--line:rgba(148,163,184,.16);
-  --acc:#6C63FF;--acc-dark:#574FE0;--on-acc:#fff;--acc-soft:rgba(108,99,255,.16);
-  --warn:#F59E0B;--danger:#F87171;--info:#38BDF8;--shadow:0 12px 32px rgba(0,0,0,.2);
+  --bg:#070514;--card:#120d2a;--card2:#1b143b;--ink:#f5f3ff;--mut:#a79ec8;--line:rgba(167,139,250,.20);
+  --acc:#8b5cf6;--acc-dark:#6d28d9;--on-acc:#ffffff;--acc-soft:rgba(139,92,246,.18);
+  --warn:#f59e0b;--danger:#ef4444;--info:#38bdf8;--emerald:#10b981;--shadow:0 16px 40px rgba(4,2,14,.48);
   color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --bg:#F8FAFC;--card:#FFFFFF;--card2:#F1F5F9;--ink:#0F172A;--mut:#64748B;--line:#E2E8F0;
-  --acc:#6258EA;--acc-dark:#5147D4;--on-acc:#fff;--acc-soft:rgba(98,88,234,.10);
-  --warn:#D97706;--danger:#DC2626;--info:#0284C7;--shadow:0 8px 24px rgba(15,23,42,.06);
+  --bg:#F6F5FF;--card:#FFFFFF;--card2:#EFEBFD;--ink:#150E2E;--mut:#645C84;--line:#DDD6FE;
+  --acc:#7C3AED;--acc-dark:#6D28D9;--on-acc:#ffffff;--acc-soft:rgba(124,58,237,.11);
+  --warn:#D97706;--danger:#DC2626;--info:#0284C7;--emerald:#059669;--shadow:0 10px 28px rgba(45,25,110,.08);
   color-scheme:light;
 }
 html,body{background:var(--bg);color:var(--ink)}
@@ -350,7 +350,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 
 <div class="app-shell" id="appShell">
   <aside class="sidebar">
-    <div class="brand" style="margin-bottom:14px"><span class="logo-dot"></span><h1>خطتي</h1></div>
+    <div class="brand" style="margin-bottom:14px">
+      <span class="kh-crown-logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="none"><path d="M5 23h22l2-12-7 5-6-9-6 9-7-5 2 12z" fill="url(#khCrownGrad)" stroke="#FDE68A" stroke-width="1.2" stroke-linejoin="round"/><defs><linearGradient id="khCrownGrad" x1="4" y1="7" x2="28" y2="23"><stop stop-color="#FDE047"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs></svg>
+      </span>
+      <h1>خطتي</h1>
+    </div>
     <div class="nav-group-label">مساحة المذاكرة</div>
     <button class="nav-item active" data-tab="home">🏠 الرئيسية</button>
     <button class="nav-item" data-tab="tasks">✅ مهامي</button>
@@ -371,14 +376,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 
     <header class="top-bar">
       <div class="brand">
-        <span class="logo-dot"></span>
+        <span class="kh-crown-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none"><path d="M5 23h22l2-12-7 5-6-9-6 9-7-5 2 12z" fill="url(#khCrownGradTop)" stroke="#FDE68A" stroke-width="1.2" stroke-linejoin="round"/><defs><linearGradient id="khCrownGradTop" x1="4" y1="7" x2="28" y2="23"><stop stop-color="#FDE047"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs></svg>
+        </span>
         <h1>خطتي</h1>
         <button class="pill-badge" id="stageBadge" type="button" title="تغيير المرحلة والشعبة">🎓 اختر مرحلتك</button>
         <span class="net-pill" id="netPill"><i></i><span id="netTxt">متصل</span></span>
       </div>
       <div class="top-actions" id="topActions">
         <button class="pill-btn" id="helpGuideBtn" type="button" aria-haspopup="dialog">❔ شرح الاستخدام</button>
-        <button class="pill-btn" id="deepFocusBtn" type="button" style="border-color:rgba(239,68,68,.45);color:var(--danger)">🎯 الانغماس</button>
+        <button class="pill-btn" id="deepFocusBtn" type="button" style="border-color:rgba(244,63,94,.45);color:#fb7185">🎯 الانغماس</button>
         <button class="pill-btn" id="coachb" type="button">🧠 نصيحة</button>
         <button class="icon-btn" id="refreshb" type="button" title="تحديث">🔄</button>
         <button class="icon-btn" id="themeb" type="button" title="المظهر">☀️</button>
@@ -391,29 +398,90 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     </div>
 
     <section id="tab-home" class="tab-view">
+      <div class="card home-welcome-banner">
+        <div class="home-welcome-copy">
+          <h2>مرحباً بك مجدداً 👋</h2>
+          <p>استمر في تحقيق أهدافك .. أنت أقرب مما تتخيل!</p>
+          <div class="home-dream-row">
+            <span class="sm">حلمي / هدفي:</span>
+            <input type="text" id="dream" maxlength="80" placeholder="مثلاً: كلية هندسة القاهرة / امتياز مع مرتبة الشرف">
+          </div>
+        </div>
+        <div class="home-welcome-art" aria-hidden="true">
+          <svg viewBox="0 0 110 110" width="94" height="94" fill="none">
+            <circle cx="55" cy="55" r="46" fill="url(#targetGlow)" opacity=".45"/>
+            <circle cx="55" cy="55" r="36" fill="#fff" stroke="#7C3AED" stroke-width="5"/>
+            <circle cx="55" cy="55" r="24" fill="#EF4444"/>
+            <circle cx="55" cy="55" r="14" fill="#fff"/>
+            <circle cx="55" cy="55" r="6" fill="#EF4444"/>
+            <path d="M84 22L57 53" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+            <path d="M82 18l10 2-4 10-8-2 2-10z" fill="#38BDF8"/>
+            <defs><radialGradient id="targetGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(55 55) scale(46)"><stop stop-color="#A855F7"/><stop offset="1" stop-color="#A855F7" stop-opacity="0"/></radialGradient></defs>
+          </svg>
+        </div>
+      </div>
+
+      <div class="home-progress-grid">
+        <div class="card home-ring-card">
+          <div class="home-ring-wrap">
+            <svg viewBox="0 0 120 120" class="home-ring-svg" aria-hidden="true">
+              <defs><linearGradient id="khRingGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#06B6D4"/></linearGradient></defs>
+              <circle cx="60" cy="60" r="48" class="home-ring-track"/>
+              <circle cx="60" cy="60" r="48" id="homeProgressRing" class="home-ring-fill" stroke="url(#khRingGrad)" stroke-dasharray="301.59" stroke-dashoffset="301.59"/>
+            </svg>
+            <div class="home-ring-center"><b id="homeProgressPct">0%</b></div>
+          </div>
+        </div>
+        <div class="card home-overall-card">
+          <div class="home-overall-top">
+            <div>
+              <div class="sm">تقدمك العام</div>
+              <div class="home-fraction-row">
+                <strong id="homeDoneFraction">0 / 0</strong>
+                <span class="home-trend-ico" aria-hidden="true">📈</span>
+              </div>
+              <div class="sm">مهمة مكتملة</div>
+            </div>
+            <div style="text-align:end">
+              <div class="sm" id="termCountdown"></div>
+              <b id="streakTxt" style="color:var(--emerald);font-size:.86rem"></b>
+            </div>
+          </div>
+          <div class="bar"><i id="pb"></i></div>
+          <div class="row" style="justify-content:space-between">
+            <span class="sm" id="pt"></span>
+            <button class="btn sm gh" id="quickLockBtn" type="button">🔒 اقفل اليوم</button>
+          </div>
+        </div>
+      </div>
+
       <section class="home-focus" aria-labelledby="homeFocusHeading">
-        <div class="home-focus-top"><span class="home-focus-kicker">خطوتك الجاية</span><span class="home-focus-status" id="homeFocusStatus">جاهز تبدأ؟</span></div>
+        <div class="home-focus-top"><span class="home-focus-kicker">🚀 خطوتك القادمة</span><span class="home-focus-status" id="homeFocusStatus">جاهز تبدأ؟</span></div>
         <h2 id="homeFocusHeading">خلّينا نبدأ بخطوة واحدة</h2>
         <p id="homeNextTitle">أضف مهامك عشان خطتي يحدد لك الخطوة التالية.</p>
         <div class="home-focus-meta" id="homeNextMeta">مش مطلوب تخلص كل حاجة مرة واحدة.</div>
         <button class="btn home-focus-action" id="homeNextAction" data-go-tab="tasks" type="button">افتح مهامي <span aria-hidden="true">←</span></button>
       </section>
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <div style="flex:1;min-width:180px">
-            <div class="sm">حلمي / هدفي</div>
-            <input type="text" id="dream" maxlength="80" placeholder="مثلاً: كلية هندسة القاهرة / امتياز مع مرتبة الشرف" style="font-weight:700;margin-top:4px">
-          </div>
-          <div style="text-align:end">
-            <div class="sm" id="termCountdown"></div>
-            <b id="streakTxt" style="color:var(--acc);font-size:.92rem"></b>
-          </div>
-        </div>
-        <div class="bar"><i id="pb"></i></div>
-        <div class="row" style="justify-content:space-between">
-          <span class="sm" id="pt"></span>
-          <button class="btn sm gh" id="quickLockBtn" type="button">🔒 اقفل اليوم</button>
-        </div>
+
+      <div class="home-subjects-grid" id="homeSubjectsGrid" aria-label="المواد الدراسية">
+        <button type="button" class="subj-tile subj-physics" data-subj-quick="الفيزياء">
+          <span class="subj-ico" aria-hidden="true">⚛️</span><b>الفيزياء</b>
+        </button>
+        <button type="button" class="subj-tile subj-chem" data-subj-quick="الكيمياء">
+          <span class="subj-ico" aria-hidden="true">🧪</span><b>الكيمياء</b>
+        </button>
+        <button type="button" class="subj-tile subj-math" data-subj-quick="الرياضيات">
+          <span class="subj-ico" aria-hidden="true">π</span><b>الرياضيات</b>
+        </button>
+        <button type="button" class="subj-tile subj-eng" data-subj-quick="اللغة الإنجليزية">
+          <span class="subj-ico" aria-hidden="true">Aa</span><b>اللغة الإنجليزية</b>
+        </button>
+        <button type="button" class="subj-tile subj-arab" data-subj-quick="اللغة العربية">
+          <span class="subj-ico" aria-hidden="true">🪶</span><b>اللغة العربية</b>
+        </button>
+        <button type="button" class="subj-tile subj-statics" data-subj-quick="الاستاتيكا">
+          <span class="subj-ico" aria-hidden="true">📐</span><b>الاستاتيكا</b>
+        </button>
       </div>
 
       <section class="card reward-card" id="rewardCard" aria-live="polite">
@@ -517,6 +585,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
         <span class="sm" id="cnt"></span>
       </div>
       <ol class="tlist" id="list"></ol>
+      <div class="tasks-summary-grid">
+        <div class="tasks-summary-card done">
+          <div class="tasks-summary-ico" aria-hidden="true">✓</div>
+          <div><b id="tasksDoneStat">0</b><small>مكتملة</small></div>
+        </div>
+        <div class="tasks-summary-card late">
+          <div class="tasks-summary-ico" aria-hidden="true">🕒</div>
+          <div><b id="tasksOverdueStat">0</b><small>متأخرة</small></div>
+        </div>
+      </div>
     </section>
 
     <section id="tab-pomo" class="tab-view" hidden>
@@ -540,13 +618,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 <section id="tab-timetable" class="tab-view" hidden>
       <div class="card">
         <div class="card-title">
-          <span>📚 المواد والجدول الأسبوعي</span>
-          <button class="btn sm" id="openAddCourse" type="button">+ إضافة مادة / كورس</button>
+          <span>📚 جدولي الدراسي والمواد</span>
+          <button class="btn sm" id="openAddCourse" type="button">＋ إضافة حدث / مادة</button>
         </div>
+        <div class="day-strip" id="ttDayStrip"></div>
         <div id="coursesChips" class="row" style="margin-bottom:10px"></div>
         <div class="tt-wrap">
           <div class="tt-grid" id="ttGrid"></div>
         </div>
+      </div>
+      <div class="card timetable-quote-card">
+        <span>🏆</span>
+        <b>"الالتزام اليوم .. نجاح غداً"</b>
       </div>
     </section>
 
@@ -566,6 +649,36 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     </section>
 
     <section id="tab-plan" class="tab-view" hidden>
+      <div class="card analytics-hero-card">
+        <div class="card-title">
+          <span>📈 إحصائياتي ومعدل الإنجاز</span>
+          <div class="analytics-toggle" role="group" aria-label="نطاق الإحصائيات">
+            <button type="button" class="fpill active" id="statsRangeWeek">هذا الأسبوع</button>
+            <button type="button" class="fpill" id="statsRangeMonth">هذا الشهر</button>
+          </div>
+        </div>
+        <div class="analytics-ring-row">
+          <div class="home-ring-wrap">
+            <svg viewBox="0 0 120 120" class="home-ring-svg" aria-hidden="true">
+              <circle cx="60" cy="60" r="48" class="home-ring-track"/>
+              <circle cx="60" cy="60" r="48" id="planProgressRing" class="home-ring-fill" stroke="url(#khRingGrad)" stroke-dasharray="301.59" stroke-dashoffset="301.59"/>
+            </svg>
+            <div class="home-ring-center"><b id="planProgressPct">0%</b></div>
+          </div>
+          <div class="analytics-verdict">
+            <div class="sm">معدل الإنجاز</div>
+            <b id="planRateLabel">ابدأ بخطواتك الأولى 🔥</b>
+            <p class="sm" id="planRateSub">كل مهمة بتنجزها بتظهر هنا فورًا.</p>
+          </div>
+        </div>
+        <div class="stat-grid analytics-kpi-grid">
+          <div class="stat-box"><small>🏆 مهمة</small><b id="planTotalTasks">0</b></div>
+          <div class="stat-box"><small>🕒 مذاكرة</small><b id="planStudyHours">0 س</b></div>
+          <div class="stat-box"><small>⭐ المستوى</small><b id="planLevelStat">1</b></div>
+        </div>
+        <div class="analytics-chart-wrap" id="planAnalyticsChart" aria-label="مخطط التقدم الأسبوعي"></div>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span>🎓 ملفك الدراسي</span>
@@ -633,17 +746,46 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
       </div>
       <div class="card simple-panel ai-agent-card" id="khottiAiPanel">
         <div class="ai-agent-head">
-          <div class="card-title" style="margin:0">✦ مساعد خطتي الذكي</div>
+          <div class="ai-head-brand">
+            <span class="ai-robot-badge" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="32" height="32" fill="none"><rect x="7" y="10" width="26" height="22" rx="11" fill="#1E1B4B" stroke="#38BDF8" stroke-width="2"/><circle cx="15" cy="20" r="3" fill="#38BDF8"/><circle cx="25" cy="20" r="3" fill="#38BDF8"/><path d="M16 26c2 2 6 2 8 0" stroke="#A78BFA" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="5" r="2.5" fill="#A855F7"/><path d="M20 7.5V10" stroke="#A855F7" stroke-width="2"/></svg>
+            </span>
+            <div class="card-title" style="margin:0">✦ المساعد الذكي</div>
+          </div>
           <span class="ai-agent-status" id="khottiAiStatus">يتحقق من الاتصال…</span>
         </div>
-        <p class="sm" style="margin:7px 0 10px">يفهم خطتك ومهامك، ويقترح تعديلات ينفذها داخل التطبيق بعد موافقتك.</p>
+        <div class="ai-welcome-bubble">
+          <b>مرحباً بك يا بطل 👑</b>
+          <span>كيف يمكنني مساعدتك اليوم؟ يفهم خطتك ومهامك، ويقترح تعديلات بعد موافقتك.</span>
+        </div>
+        <div class="ai-quick-prompts" id="khottiAiQuickPrompts">
+          <button type="button" class="ai-prompt-chip" data-ai-prompt="اشرح لي درس من الصفر بأسلوب مبسط مع أمثلة"><span>📘</span> شرح درس من الصفر</button>
+          <button type="button" class="ai-prompt-chip" data-ai-prompt="ساعدني في حل مسألة رياضية خطوة بخطوة"><span>🧮</span> حل مسألة رياضية</button>
+          <button type="button" class="ai-prompt-chip" data-ai-prompt="اعمل لي مراجعة سريعة على مهامي المتراكمة"><span>⚡</span> مراجعة سريعة</button>
+          <button type="button" class="ai-prompt-chip" data-ai-prompt="اصنع لي جدول مذاكرة واقعي بناءً على مهامي الحالية"><span>🗓️</span> اصنع لي جدول مذاكرة</button>
+          <button type="button" class="ai-prompt-chip" data-ai-prompt="اعمل لي اختبار قصير في مادة الفيزياء أو الرياضيات"><span>📝</span> اختبار في مادة معينة</button>
+        </div>
         <div class="ai-chat-log" id="khottiAiLog" aria-live="polite">
           <div class="ai-msg">أقدر أراجع مهامك، أضيف مهمة، أعلّم مهمة كمكتملة، أغيّر موعدها أو أحذفها بعد تأكيدك. جرّب: «ضيف فيزياء 60 دقيقة لبكرة».</div>
         </div>
+        <div class="ai-hero-illustration" aria-hidden="true">
+          <svg viewBox="0 0 180 86" width="160" height="76" fill="none">
+            <ellipse cx="90" cy="48" rx="68" ry="34" fill="url(#aiAura)"/>
+            <circle cx="38" cy="24" r="10" fill="#FBBF24" opacity=".2"/>
+            <path d="M38 16a6 6 0 0 1 4 10.5V29h-8v-2.5A6 6 0 0 1 38 16z" fill="#FDE047"/>
+            <rect x="66" y="12" width="48" height="36" rx="16" fill="#1E1B4B" stroke="#38BDF8" stroke-width="2.2"/>
+            <circle cx="81" cy="29" r="4.5" fill="#38BDF8"/><circle cx="99" cy="29" r="4.5" fill="#38BDF8"/>
+            <path d="M84 39c3 3 9 3 12 0" stroke="#C084FC" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="90" cy="6" r="3" fill="#A855F7"/><path d="M90 9v3" stroke="#A855F7" stroke-width="2"/>
+            <path d="M52 58c13-6 26-5 38 2 12-7 25-8 38-2l-5 15c-11-5-22-5-33 2-11-7-22-7-33-2l-5-15z" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.8"/>
+            <circle cx="144" cy="22" r="2" fill="#E9D5FF"/><circle cx="154" cy="42" r="1.5" fill="#38BDF8"/><circle cx="24" cy="48" r="1.8" fill="#A78BFA"/>
+            <defs><radialGradient id="aiAura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(90 48) scale(68 34)"><stop stop-color="#8B5CF6" stop-opacity=".45"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient></defs>
+          </svg>
+        </div>
         <div id="khottiAiAction" hidden></div>
         <div class="ai-agent-input">
-          <textarea id="khottiAiInput" rows="2" maxlength="2000" placeholder="اكتب طلبك… مثال: إيه أكتر مادة متراكمة عندي؟"></textarea>
-          <button class="btn" id="khottiAiSend" type="button">إرسال</button>
+          <textarea id="khottiAiInput" rows="2" maxlength="2000" placeholder="اكتب سؤالك هنا… مثال: إيه أكتر مادة متراكمة عندي؟"></textarea>
+          <button class="btn ai-send-btn" id="khottiAiSend" type="button">إرسال ✈</button>
         </div>
         <div class="ai-agent-foot">التعديلات لا تُنفذ تلقائيًا. هتشوف ملخص التغيير وتوافق عليه قبل ما يتطبق. بيانات المهام بتتبعت لخدمة الذكاء الاصطناعي عشان تفهم طلبك، ومفتاح الخدمة محفوظ على الخادم مش داخل التطبيق.</div>
       </div>
@@ -657,7 +799,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
       </div>
       <div class="card simple-panel" id="calculatorPanel" hidden>
         <div class="card-title"><span>🧮 الآلة العلمية المتقدمة</span><span class="sm">CalcES-style</span></div>
-        <iframe id="advancedCalculatorFrame" src="calculator.html" title="الآلة العلمية المتقدمة" loading="lazy" style="display:block;width:100%;height:calc(100dvh - 150px);min-height:680px;border:0;border-radius:12px;background:#0b1118"></iframe>
+        <iframe id="advancedCalculatorFrame" src="calculator.html" title="الآلة العلمية المتقدمة" loading="lazy" style="display:block;width:100%;height:calc(100dvh - 150px);min-height:680px;border:0;border-radius:14px;background:#070514"></iframe>
       </div>
       <details class="advanced-tools">
         <summary class="advanced-tools-summary"><span class="advanced-tools-icon">🧩</span><span><b>الأدوات المتقدمة</b><small>جلسات فعلية، مراجعات، بنك أخطاء، ملاحظات، وتصدير بيانات</small></span><span class="advanced-tools-chevron">⌄</span></summary>
@@ -708,11 +850,20 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
         <div class="card-title"><span>📚 المصادر والمنهج والجاهزية</span></div>
         <div class="tool-row"><select id="resourceSubject"></select><select id="resourceType"><option>كتاب شرح</option><option>كتاب تدريبات</option><option>فيديوهات شرح</option><option>منصة أونلاين</option><option>مصدر آخر</option></select><input id="resourceName" placeholder="اسم المصدر"><input id="resourceTotal" type="number" min="1" placeholder="إجمالي صفحات / دروس"><button class="btn sm" id="resourceAdd" type="button">إضافة مصدر</button></div>
         <div id="resourceList" class="tool-list"></div>
-        <div class="tool-panel">
+        <div class="tool-panel quick-notes-panel">
+          <div class="quick-notes-hero">
+            <div class="quick-notes-quote">
+              <div class="quick-notes-kicker">✍️ فكرة عبقرية!</div>
+              <p>لا تؤجل عمل اليوم إلى الغد .. فكل يوم فرصة جديدة للنجاح.</p>
+            </div>
+            <div class="quick-notes-art" aria-hidden="true">
+              <svg viewBox="0 0 90 90" width="74" height="74" fill="none"><circle cx="45" cy="36" r="24" fill="#FBBF24" opacity=".18"/><path d="M45 14c-10 0-18 8-18 18 0 7 4 12 9 16v6h18v-6c5-4 9-9 9-16 0-10-8-18-18-18z" fill="url(#noteBulb)" stroke="#FDE68A" stroke-width="1.5"/><rect x="37" y="56" width="16" height="5" rx="2" fill="#94A3B8"/><rect x="18" y="66" width="54" height="10" rx="4" fill="#4C1D95" stroke="#8B5CF6"/><defs><linearGradient id="noteBulb" x1="45" y1="14" x2="45" y2="54"><stop stop-color="#FEF08A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs></svg>
+            </div>
+          </div>
           <h3>ملاحظات الدروس والبحث الشامل</h3>
           <div class="tool-row"><select id="noteSubject"></select><input id="noteLesson" placeholder="الدرس"><input id="noteSearch" placeholder="ابحث في كل الملاحظات"></div>
           <textarea id="noteContent" rows="3" placeholder="قوانين، أفكار، ملخص سريع، أو رابط مهم"></textarea>
-          <div class="tool-row"><button class="btn sm" id="noteSave" type="button">حفظ الملاحظة</button></div>
+          <div class="tool-row"><button class="btn sm" id="noteSave" type="button">＋ حفظ الملاحظة</button></div>
           <div id="noteResults" class="tool-list"></div>
         </div>
       </div>
@@ -723,9 +874,34 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 
     
     <section id="tab-settings" class="tab-view" hidden>
+      <div class="card settings-profile-card">
+        <div class="settings-profile-row">
+          <div class="settings-avatar" id="settingsProfileAvatar" aria-hidden="true">🎓</div>
+          <div class="settings-profile-meta">
+            <b id="settingsProfileName">طالب مجتهد</b>
+            <small id="settingsProfileBio">مستمر نحو القمة 💪</small>
+          </div>
+          <button type="button" class="btn sm gh" id="settingsEditStageBtn">ملفي</button>
+        </div>
+        <div class="settings-menu-list">
+          <button type="button" class="settings-menu-row" data-settings-jump="themeLibraryCard"><span>🎨 اللغة والمظهر</span><i>‹</i></button>
+          <button type="button" class="settings-menu-row" data-settings-jump="studyHoursCard"><span>🔔 مواعيد يومك والإشعارات</span><i>‹</i></button>
+          <button type="button" class="settings-menu-row" data-settings-jump="backupCard"><span>🛡️ النسخ الاحتياطي والخصوصية</span><i>‹</i></button>
+          <button type="button" class="settings-menu-row" id="settingsFeedbackShortcut"><span>❓ الدعم والمساعدة</span><i>‹</i></button>
+          <button type="button" class="settings-menu-row" id="settingsGuideShortcut"><span>ℹ️ عن التطبيق وشرح الاستخدام</span><i>‹</i></button>
+        </div>
+        <button type="button" class="btn danger settings-logout-btn" id="settingsLogoutBtn">↩ تسجيل الخروج / تبديل الحساب</button>
+      </div>
+
       <div class="card" id="themeLibraryCard">
         <div class="card-title"><span>🎨 مكتبة المظاهر</span><span class="sm">غيّر شكل خطتي زي ما تحب</span></div>
-        <p class="sm" style="margin:0 0 12px">اختار مظهر وشوفه فورًا على التطبيق كله قبل ما تحفظه. التغيير مش هيتحفظ إلا لما تضغط «اعتماد المظهر».</p>
+        <p class="sm" style="margin:0 0 10px">اختار مظهر وشوفه فورًا على التطبيق كله قبل ما تحفظه. التغيير مش هيتحفظ إلا لما تضغط «اعتماد المظهر».</p>
+        <div class="filter-pills" id="themeFilters">
+          <button type="button" class="fpill active" data-theme-cat="all">الكل</button>
+          <button type="button" class="fpill" data-theme-cat="featured">مميزة</button>
+          <button type="button" class="fpill" data-theme-cat="calm">هادئة</button>
+          <button type="button" class="fpill" data-theme-cat="light">مضيئة</button>
+        </div>
         <div class="theme-grid" id="themeChoices" aria-label="اختيار المظهر"></div>
         <div class="theme-preview">
           <div class="row" style="justify-content:space-between;margin-bottom:8px"><b>معاينة مباشرة</b><span class="sm" id="themeStatus" aria-live="polite"></span></div>
@@ -734,7 +910,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
             <div class="preview-task"><div class="sm">مهمتك التالية</div><b>مذاكرة محاضرة جديدة</b><div class="sm">فهم الشرح ← التطبيق ← الواجب</div><div class="preview-progress"><i></i></div></div>
           </div>
           <div class="appearance-controls">
-            <label class="theme-accent-control">لونك المميز <span class="theme-accent-row"><input id="themeAccent" type="color" value="#8b82ff" aria-label="اختيار اللون الأساسي"><button class="btn gh sm" id="themeAccentReset" type="button">لون المظهر الأصلي</button></span></label>
+            <label class="theme-accent-control">لونك المميز <span class="theme-accent-row"><input id="themeAccent" type="color" value="#8b5cf6" aria-label="اختيار اللون الأساسي"><button class="btn gh sm" id="themeAccentReset" type="button">لون المظهر الأصلي</button></span></label>
             <label>كثافة الواجهة<select id="themeDensity"><option value="comfortable">متوازنة</option><option value="compact">مضغوطة</option><option value="spacious">واسعة</option></select></label>
             <label>شكل الكروت<select id="themeShape"><option value="round">دائرية</option><option value="soft">ناعمة</option></select></label>
             <label>الحركة<select id="themeMotion"><option value="balanced">متوازنة</option><option value="calm">هادئة جدًا</option></select></label>
@@ -746,7 +922,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
           </div>
         </div>
       </div>
-      <div class="card">
+      <div class="card" id="studyHoursCard">
         <div class="card-title"><span>⏰ مواعيد يومك</span></div>
         <div class="grid2">
           <div><label class="sm">يومي بيبدأ الساعة</label><input type="time" id="dst"></div>
@@ -754,7 +930,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="backupCard">
         <div class="card-title"><span>☁️ النسخ الاحتياطي ونقل الخطة</span></div>
         <div class="row" style="margin-bottom:8px">
           <button class="btn sm" id="copySyncUrl" type="button">نسخ كود الخطة</button>
@@ -915,13 +1091,33 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 </div>
 
 <div id="gate" hidden><div class="gbox">
-  <h2>خطتي</h2>
-  <p class="sm" style="margin:0 0 14px">منظمك الذكي للجامعة والثانوية العامة — جدولك، مهامك، ومعدلك في مكان واحد.</p>
+  <div class="gate-art" aria-hidden="true">
+    <svg viewBox="0 0 280 150" width="240" height="128" fill="none">
+      <defs>
+        <radialGradient id="gateGlow" cx="0.5" cy="0.45" r="0.5"><stop stop-color="#A855F7" stop-opacity=".55"/><stop offset="1" stop-color="#070514" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gateCap" x1="60" y1="20" x2="220" y2="85"><stop stop-color="#6D28D9"/><stop offset="1" stop-color="#312E81"/></linearGradient>
+        <linearGradient id="gateGold" x1="80" y1="10" x2="200" y2="120"><stop stop-color="#FDE047"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+      </defs>
+      <ellipse cx="140" cy="72" rx="125" ry="66" fill="url(#gateGlow)"/>
+      <circle cx="48" cy="30" r="2" fill="#E9D5FF"/><circle cx="228" cy="24" r="2.2" fill="#FDE68A"/><circle cx="242" cy="70" r="1.5" fill="#C4B5FD"/><circle cx="34" cy="78" r="1.8" fill="#A78BFA"/>
+      <path d="M58 112c24-12 52-10 82 2 30-12 58-14 82-2l-10 18c-22-10-48-10-72 2-24-12-50-12-72-2l-10-18z" fill="#1E1B4B" stroke="#A78BFA" stroke-width="2"/>
+      <path d="M68 100c22-10 48-8 72 3 24-11 50-13 72-3l-8 14c-20-8-42-8-64 3-22-11-44-11-64-3l-8-14z" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.5"/>
+      <path d="M140 24L72 52l68 28 68-28-68-28z" fill="url(#gateCap)" stroke="#C4B5FD" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M102 65v20c0 9 17 16 38 16s38-7 38-16V65" fill="#2E1065" stroke="#A78BFA" stroke-width="1.8"/>
+      <path d="M196 57v26" stroke="url(#gateGold)" stroke-width="2.5" stroke-linecap="round"/><circle cx="196" cy="85" r="4" fill="#FBBF24"/>
+    </svg>
+  </div>
+  <div class="gate-brand-lockup">
+    <span class="gate-crown" aria-hidden="true">👑</span>
+    <h2>خطتي</h2>
+    <div class="gate-sub-en">Beyond Planning</div>
+  </div>
+  <p class="sm gate-tagline">خطوة بخطوة .. نحو مستقبلك — جدولك، مهامك، ومعدلك في مكان واحد.</p>
   <div id="gHome">
-    <p class="sm" style="margin:0 0 10px">التجربة المجانية لمدة 7 أيام تبدأ من أول تشغيل على هذا الجهاز.</p>
-    <button class="btn" type="button" data-go="signup">اعمل حساب</button>
+    <p class="sm" style="margin:0 0 8px">التجربة المجانية لمدة 7 أيام تبدأ من أول تشغيل على هذا الجهاز.</p>
+    <button class="btn gate-cta" type="button" id="gDemo">← جرّب التطبيق لمدة 7 أيام</button>
+    <button class="btn gh" type="button" data-go="signup">اعمل حساب جديد</button>
     <button class="btn gh" type="button" data-go="login">عندي حساب</button>
-    <button class="btn gh" type="button" id="gDemo">جرّب التطبيق لمدة 7 أيام</button>
   </div>
   <form id="gForm" hidden>
     <input id="gName" class="su" placeholder="اسمك" maxlength="60">
@@ -937,6 +1133,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
     <button class="btn gh" type="button" id="gOut">خروج</button>
   </div>
   <p id="gMsg" role="status" class="sm" style="margin-top:10px"></p>
+  <div class="gate-benefits">
+    <div><span>⭐</span><small>تنظيم أذكى</small></div>
+    <div><span>👑</span><small>مذاكرة أكثر فعالية</small></div>
+    <div><span>🚀</span><small>نجاح أكبر</small></div>
+  </div>
 </div></div>
 
 <div id="deepFocusOverlay" hidden>
@@ -1362,12 +1563,26 @@ function render(){
   }
   $("pb").style.width=(tot?dn/tot*100:0)+"%";
   $("pt").textContent=tot?`خلصت ${dn} من ${tot} مهمة — فاضل ${hm(tasks.filter(t=>!t.d).reduce((a,t)=>a+t.m,0))}`:"لسه مفيش مهام";
+  const pct=tot?Math.round(dn/tot*100):0;
+  const ringCircumference=301.59;
+  if($("homeProgressPct"))$("homeProgressPct").textContent=pct+"%";
+  if($("homeProgressRing"))$("homeProgressRing").style.strokeDashoffset=String(ringCircumference*(1-pct/100));
+  if($("homeDoneFraction"))$("homeDoneFraction").textContent=`${dn} / ${tot}`;
+  if($("tasksDoneStat"))$("tasksDoneStat").textContent=String(dn);
+  if($("tasksOverdueStat"))$("tasksOverdueStat").textContent=String(tasks.filter(t=>!t.d&&t.f&&t.f<td).length);
+  if($("planProgressPct"))$("planProgressPct").textContent=pct+"%";
+  if($("planProgressRing"))$("planProgressRing").style.strokeDashoffset=String(ringCircumference*(1-pct/100));
+  if($("planTotalTasks"))$("planTotalTasks").textContent=String(tot);
+  if($("planLevelStat"))$("planLevelStat").textContent=String(rewardLevel(rewardData().points));
+  if($("planRateLabel"))$("planRateLabel").textContent=pct>=70?"معدل الإنجاز ممتاز! 🔥":pct>=35?"ماشي بخطوات ثابتة 💪":"ابدأ بمهمة واحدة دلوقتي 🚀";
   const todayDoneMin=tasks.filter(t=>t.d===td).reduce((a,t)=>a+t.m,0);
   const totalTrackedMin=Object.values(cfg.studyMinBySub||{}).reduce((a,v)=>a+(+v||0),0);
   const shownMin=Math.max(todayDoneMin,totalTrackedMin);
   renderRewards();
   $("streakTxt").textContent=shownMin?`مذاكرة مسجلة: ${hm(shownMin)} 🔥`:"ابدأ يومك دلوقتي";
   $("statStudyMin").textContent=hm(shownMin);
+  if($("planStudyHours"))$("planStudyHours").textContent=hm(shownMin);
+  if($("settingsProfileBio")&&cfg.dream)$("settingsProfileBio").textContent=cfg.dream;
 
   if(cfg.stage==="uni")$("stageBadge").textContent=`🏛️ ${cfg.uni||"الجامعة"} · ${cfg.faculty||"تخصصي"}`;
   else $("stageBadge").textContent=`📖 ثانوية عامة · ${(TRACKS[cfg.track]||TRACKS.sci_math).label}`;
@@ -1470,14 +1685,24 @@ function render(){
     b.style.borderColor=c.color;b.style.color=c.color;b.textContent=c.name;
     b.onclick=()=>openCourseModal(c);cc.append(b);
   });
+  const ttd=$("ttDayStrip");
+  if(ttd){
+    ttd.textContent="";
+    for(let i=0;i<7;i++){
+      const dt=addD(td,i),b=document.createElement("button");b.type="button";
+      b.className="dchip"+(dt===homeSelectedDate?" active":"");
+      b.innerHTML=`<span>${dname(dt)}</span><b>${+dt.slice(8)}</b>`;
+      b.onclick=()=>{homeSelectedDate=dt;render()};ttd.append(b);
+    }
+  }
   const grid=$("ttGrid");grid.textContent="";
   const todayIdx=new Date().getDay();
   DN.forEach((name,idx)=>{
     const col=document.createElement("div");col.className="tt-col"+(idx===todayIdx?" is-today":"");
     col.innerHTML=`<h4>${name}</h4>`;
     cfg.courses.filter(c=>c.day===idx).sort((a,b)=>a.start.localeCompare(b.start)).forEach(c=>{
-      const sl=document.createElement("div");sl.className="tt-slot";sl.style.background=c.color;
-      sl.innerHTML=`<b>${c.name}</b><small>${f(vt(c.start))} - ${f(vt(c.end))}</small>${c.room?`<small>📍 ${c.room}</small>`:""}${c.prof?`<small>👤 ${c.prof}</small>`:""}`;
+      const sl=document.createElement("div");sl.className="tt-slot";sl.style.setProperty("--slot-c",c.color||"#8b5cf6");
+      sl.innerHTML=`<span class="tt-slot-ico" aria-hidden="true">📘</span><div class="tt-slot-body"><b>${c.name}</b><small>${f(vt(c.start))} - ${f(vt(c.end))}</small>${c.room?`<small>📍 ${c.room}</small>`:""}${c.prof?`<small>👤 ${c.prof}</small>`:""}</div><span class="tt-slot-ring" aria-hidden="true"></span>`;
       sl.onclick=()=>openCourseModal(c);col.append(sl);
     });
     grid.append(col);
@@ -1715,7 +1940,51 @@ function toolRenderAll(){toolData();["toolTaskSubject","toolExportSubject","sess
 toolData();toolRenderAll();
 function renderStudyHub(){const box=$("studyHubContainer");if(!box)return;toolData();const subjects=TOOL_SUBS();box.innerHTML=subjects.map(sub=>{const rs=cfg.resources.filter(r=>r.subject===sub),total=rs.reduce((a,r)=>a+r.total,0),done=rs.reduce((a,r)=>a+r.done,0),related=tasks.filter(t=>(t.cn||SUB[t.s])===sub),expl=related.filter(t=>t.activity==="شرح").length,sol=related.filter(t=>t.activity==="حل").length,rv=cfg.reviews.filter(r=>r.subject===sub),reviewScore=rv.length?rv.filter(r=>r.done).length/rv.length:0,readiness=Math.min(100,Math.round((total?40*done/total:0)+(related.length?20*expl/related.length:0)+(related.length?20*sol/related.length:0)+20*reviewScore)),notes=cfg.lessonNotes.filter(n=>n.subject===sub).length;return '<div class="tool-item"><b>'+toolEsc(sub)+'</b><div class="tool-progress"><i style="width:'+readiness+'%"></i></div><small>تقدم المصادر '+(total?Math.round(done/total*100):0)+'% · '+notes+' ملاحظة · الجاهزية التقريبية '+readiness+'%</small></div>'}).join("")}
 
-loadLocal();toolData();applyTheme();updateNet();render();toolRenderAll();
+function renderPlanAnalyticsChart(rangeDays=7){
+  const host=$("planAnalyticsChart");if(!host)return;
+  const td=today(),pts=[];
+  for(let i=rangeDays-1;i>=0;i--){
+    const dt=addD(td,-i);
+    const doneMin=tasks.filter(t=>t.d===dt).reduce((a,t)=>a+(+t.m||0),0);
+    const sessMin=Math.round((cfg.sessions||[]).filter(s=>s.date===dt).reduce((a,s)=>a+(s.netSec||0),0)/60);
+    pts.push({dt,val:Math.max(doneMin,sessMin)});
+  }
+  const maxVal=Math.max(60,...pts.map(p=>p.val)),W=320,H=96,padX=14,padY=14;
+  const coords=pts.map((p,idx)=>{
+    const x=padX+(pts.length>1?(idx*(W-padX*2)/(pts.length-1)):0);
+    const y=H-padY-(p.val/maxVal)*(H-padY*2);
+    return {x:Math.round(x),y:Math.round(y),dt:p.dt,val:p.val};
+  });
+  const linePath=coords.map((c,i)=>(i?"L":"M")+c.x+" "+c.y).join(" ");
+  const areaPath=linePath+` L${coords[coords.length-1].x} ${H-padY} L${coords[0].x} ${H-padY} Z`;
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="106" aria-hidden="true"><defs><linearGradient id="khChartArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A855F7" stop-opacity=".45"/><stop offset="100%" stop-color="#A855F7" stop-opacity="0"/></linearGradient></defs><path d="${areaPath}" fill="url(#khChartArea)"/><path d="${linePath}" fill="none" stroke="#C084FC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>${coords.map(c=>`<circle cx="${c.x}" cy="${c.y}" r="4" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="2"/>`).join("")}</svg>`;
+}
+let planStatsDays=7;
+if($("statsRangeWeek"))$("statsRangeWeek").onclick=()=>{planStatsDays=7;$("statsRangeWeek").classList.add("active");$("statsRangeMonth")?.classList.remove("active");renderPlanAnalyticsChart(7)};
+if($("statsRangeMonth"))$("statsRangeMonth").onclick=()=>{planStatsDays=30;$("statsRangeMonth").classList.add("active");$("statsRangeWeek")?.classList.remove("active");renderPlanAnalyticsChart(30)};
+document.querySelectorAll("[data-subj-quick]").forEach(b=>b.onclick=()=>{
+  const subj=b.dataset.subjQuick;
+  switchTab("tasks");
+  const sel=$("taskCourseSel");
+  if(sel){
+    const opt=[...sel.options].find(o=>o.value.includes(subj)||o.textContent.includes(subj));
+    if(opt)sel.value=opt.value;
+  }
+  if($("box")){$("box").placeholder="اكتب مهمة جديدة في "+subj+"…";$("box").focus()}
+});
+document.querySelectorAll("[data-settings-jump]").forEach(b=>b.onclick=()=>{
+  const t=$(b.dataset.settingsJump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+});
+if($("settingsEditStageBtn"))$("settingsEditStageBtn").onclick=openProfileModal;
+if($("settingsFeedbackShortcut"))$("settingsFeedbackShortcut").onclick=()=>$("feedbackOpen")?.click();
+if($("settingsGuideShortcut"))$("settingsGuideShortcut").onclick=()=>$("helpGuideBtn")?.click();
+if($("settingsLogoutBtn"))$("settingsLogoutBtn").onclick=async()=>{
+  if(window.khottiSupabase){try{await window.khottiSupabase.auth.signOut({scope:"local"})}catch(e){}}
+  localStorage.removeItem("khotti_ok");
+  location.reload();
+};
+
+loadLocal();toolData();applyTheme();updateNet();render();toolRenderAll();renderPlanAnalyticsChart(planStatsDays);
 window.khottiGetWeeklySnapshot=()=>{
   const since=new Date();since.setDate(since.getDate()-7);const key=since.toISOString().slice(0,10);
   const done=tasks.filter(t=>t.d&&String(t.d)>=key);
@@ -2199,6 +2468,10 @@ draw();
  }
  send.addEventListener("click",ask);
  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}});
+ document.querySelectorAll("[data-ai-prompt]").forEach(btn=>btn.addEventListener("click",()=>{
+   input.value=btn.dataset.aiPrompt||btn.textContent.trim();
+   input.focus();
+ }));
  setStatus("جاهز بعد تفعيل الخدمة");
 })();
 </script>

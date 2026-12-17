@@ -1,11 +1,11 @@
 /* Khotti appearance library — shared design tokens */
 :root[data-theme-preset="midnight"]{
- --bg:#0b1020;--card:#131b2e;--card2:#1a243d;--ink:#f1f5f9;--mut:#9aa9c2;--line:rgba(148,163,184,.16);
- --acc:#8b82ff;--acc-dark:#675de8;--on-acc:#fff;--acc-soft:rgba(139,130,255,.15);--warn:#f5b84b;--danger:#fb7185;--info:#38bdf8;--shadow:0 12px 32px rgba(0,0,0,.22);color-scheme:dark
+ --bg:#070514;--card:#120d2a;--card2:#1b143b;--ink:#f5f3ff;--mut:#a79ec8;--line:rgba(167,139,250,.20);
+ --acc:#8b5cf6;--acc-dark:#6d28d9;--on-acc:#fff;--acc-soft:rgba(139,92,246,.18);--warn:#f59e0b;--danger:#ef4444;--info:#38bdf8;--emerald:#10b981;--shadow:0 16px 40px rgba(4,2,14,.48);color-scheme:dark
 }
 :root[data-theme-preset="paper"]{
  --bg:#f6f7fb;--card:#fff;--card2:#eef1f7;--ink:#172033;--mut:#667085;--line:#e3e7ef;
- --acc:#5b62d6;--acc-dark:#454bb8;--on-acc:#fff;--acc-soft:rgba(91,98,214,.11);--warn:#b7791f;--danger:#dc455d;--info:#2879bd;--shadow:0 7px 22px rgba(20,30,55,.07);color-scheme:light
+ --acc:#7c3aed;--acc-dark:#6d28d9;--on-acc:#fff;--acc-soft:rgba(124,58,237,.11);--warn:#b7791f;--danger:#dc455d;--info:#2879bd;--shadow:0 7px 22px rgba(20,30,55,.07);color-scheme:light
 }
 :root[data-theme-preset="ocean"]{
  --bg:#071923;--card:#0d2634;--card2:#123447;--ink:#e8f7fb;--mut:#91b5c2;--line:rgba(125,211,224,.17);
@@ -35,14 +35,14 @@
 :root[data-density="spacious"] .card{padding:19px;margin-bottom:15px}
 :root[data-density="spacious"] .tool-panel,:root[data-density="spacious"] .sub-card{padding:15px}
 :root[data-shape="soft"] .card,:root[data-shape="soft"] .tool-panel,:root[data-shape="soft"] .sub-card{border-radius:12px}
-:root[data-shape="round"] .card,:root[data-shape="round"] .tool-panel,:root[data-shape="round"] .sub-card{border-radius:24px}
+:root[data-shape="round"] .card,:root[data-shape="round"] .tool-panel,:root[data-shape="round"] .sub-card{border-radius:22px}
 :root[data-motion="calm"] *,:root[data-motion="calm"] *::before,:root[data-motion="calm"] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-#themeLibraryCard .theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#themeLibraryCard .theme-choice{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:15px;padding:9px;text-align:start;cursor:pointer;min-width:0;transition:border-color .18s,transform .18s}
+#themeLibraryCard .theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+#themeLibraryCard .theme-choice{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:16px;padding:9px;text-align:start;cursor:pointer;min-width:0;transition:border-color .18s,transform .18s,box-shadow .18s}
 #themeLibraryCard .theme-choice:active{transform:scale(.985)}
-#themeLibraryCard .theme-choice[aria-pressed="true"]{border:2px solid var(--acc);padding:8px;box-shadow:0 0 0 3px var(--acc-soft)}
-#themeLibraryCard .theme-swatch{height:68px;border-radius:10px;overflow:hidden;padding:8px;display:flex;gap:5px;align-items:flex-end;margin-bottom:8px}
-#themeLibraryCard .theme-swatch span{display:block;height:30px;flex:1;border-radius:6px}
+#themeLibraryCard .theme-choice[aria-pressed="true"]{border:2px solid var(--acc);padding:8px;box-shadow:0 0 18px var(--acc-soft)}
+#themeLibraryCard .theme-swatch{height:72px;border-radius:12px;overflow:hidden;padding:8px;display:flex;gap:5px;align-items:flex-end;margin-bottom:8px;border:1px solid rgba(255,255,255,.08)}
+#themeLibraryCard .theme-swatch span{display:block;height:30px;flex:1;border-radius:6px;opacity:.9}
 #themeLibraryCard .theme-choice b{display:block;font-size:.82rem}
 #themeLibraryCard .theme-choice small{display:block;color:var(--mut);font-size:.68rem;margin-top:2px}
 #themeLibraryCard .theme-preview{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
@@ -56,7 +56,7 @@
 #themeLibraryCard .appearance-controls select{font-size:.78rem}
 #themeLibraryCard .theme-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #themeLibraryCard .theme-actions button{flex:1}
-@media(max-width:420px){#themeLibraryCard .theme-grid{gap:7px}#themeLibraryCard .theme-swatch{height:56px}}
+@media(max-width:420px){#themeLibraryCard .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#themeLibraryCard .theme-swatch{height:58px}}
 
 /* Keep focus surfaces and floating study controls in sync with the chosen palette */
 #deepFocusOverlay{background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--acc) 20%,var(--bg)),var(--bg) 62%)!important;color:var(--ink)!important}
