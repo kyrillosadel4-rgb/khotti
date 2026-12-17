@@ -103,10 +103,13 @@
     btn(box,"حفظ الملف",async()=>{
       const patch={name:name.value.trim(),bio:bio.value.trim(),weekly_report_opt_in:check.checked};
       if(!patch.name)return notice("اكتب اسم العرض الأول.");
-      if(check.checked&&!p.weekly_report_last_sent_at)patch.weekly_report_last_sent_at=new Date().toISOString();
-      const {error}=await sb.from("profiles").update(patch).eq("id",session.user.id);
-      if(error)return notice("تعذر الحفظ. تأكد من تطبيق تحديث قاعدة البيانات الاجتماعي.");
-      currentProfile={...p,...patch};notice("اتحفظ ملفك الشخصي ✓");
+      const {data,error}=await sb.rpc("update_own_khotti_profile",{
+        p_name:patch.name,p_bio:patch.bio,p_weekly_report_opt_in:patch.weekly_report_opt_in
+      });
+      const saved=Array.isArray(data)?data[0]:data;
+      if(error||!saved)return notice("تعذر حفظ الملف الشخصي. حدّث التطبيق وقاعدة البيانات وحاول مرة أخرى.");
+      currentProfile={...p,name:saved.profile_name,bio:saved.profile_bio,weekly_report_opt_in:saved.weekly_report_opt_in,weekly_report_last_sent_at:saved.weekly_report_last_sent_at};
+      notice("اتحفظ ملفك الشخصي ✓");
     });
     el("h3","📈 تقاريرك الأسبوعية",box);
     const reports=el("div","",box,"social-reports");
@@ -298,9 +301,9 @@
     const weekStart=start.toISOString().slice(0,10);
     const {error}=await sb.from("weekly_study_reports").upsert({user_id:session.user.id,week_start:weekStart,completed_tasks:snap.completed,study_minutes:snap.minutes,ai_message:String(result.reply).slice(0,4000)},{onConflict:"user_id,week_start"});
     if(error)return;
-    const now=new Date().toISOString();
-    await sb.from("profiles").update({weekly_report_last_sent_at:now}).eq("id",session.user.id);
-    currentProfile.weekly_report_last_sent_at=now;
+    const {data:marked,error:markError}=await sb.rpc("mark_khotti_weekly_report_sent");
+    if(markError||marked!==true)return;
+    currentProfile.weekly_report_last_sent_at=new Date().toISOString();
     notice("📩 تقريرك الأسبوعي جاهز! افتح ملفك الشخصي وشوف تقدمك.");
   }
   async function init(){
