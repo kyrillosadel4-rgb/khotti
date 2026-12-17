@@ -339,25 +339,21 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
-<link rel="stylesheet" href="lecture-workspace.css"><link rel="stylesheet" href="theme-library.css"><link rel="stylesheet" href="help-guide.css"><link rel="stylesheet" href="feedback.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="stylesheet" href="lecture-workspace.css"><link rel="stylesheet" href="theme-library.css">
+<link rel="stylesheet" href="navigation-refresh.css"><link rel="stylesheet" href="help-guide.css"><link rel="stylesheet" href="feedback.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 
 <div class="app-shell" id="appShell">
   <aside class="sidebar">
-    <div class="brand" style="margin-bottom:14px">
-      <span class="logo-dot"></span>
-      <h1>خطتي</h1>
-    </div>
-    <button class="nav-item active" data-tab="home">🏠 الموجز</button>
-    <button class="nav-item" data-tab="tasks">✅ المهام والمخطط</button>
-    <button class="nav-item" data-tab="pomo">🍅 بومودورو</button>
-<button class="nav-item" data-tab="timetable">📅 الجدول الدراسي</button>
-    <button class="nav-item" data-tab="lectures">📖 مذاكرة المحاضرات</button>
-    <button class="nav-item" data-tab="calendar">🗓️ التقويم</button>
-    <button class="nav-item" data-tab="plan">🎓 الخطة والمعدل</button>
-    <button class="nav-item" data-tab="tools">🧰 أدوات</button>
-    <button class="nav-item" data-tab="settings">⚙️ الإعدادات</button>
+    <div class="brand" style="margin-bottom:14px"><span class="logo-dot"></span><h1>خطتي</h1></div>
+    <div class="nav-group-label">مساحة المذاكرة</div>
+    <button class="nav-item active" data-tab="home">🏠 الرئيسية</button>
+    <button class="nav-item" data-tab="tasks">✅ مهامي</button>
+    <button class="nav-item" data-tab="timetable">📅 جدولي</button>
+    <button class="nav-item" data-tab="lectures">📖 المحاضرات</button>
+    <button class="nav-item" data-tab="tools">🧰 أدوات المذاكرة</button>
+    <div class="nav-more-wrap"><div class="nav-group-label">مساحات إضافية</div><button class="nav-item nav-more-button" type="button" data-nav-more aria-expanded="false" aria-controls="navMoreMenu">＋ المزيد من الأقسام</button></div>
   </aside>
 
   <main class="main-col">
@@ -409,11 +405,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title"><span>⚡ إضافة مهمة سريعة</span><span class="sm">من غير ما تفتح شاشة المهام</span></div>
-        <div class="tool-row"><select id="homeQuickSubject"></select><input id="homeQuickLesson" placeholder="اسم الدرس / المهمة"><input id="homeQuickMinutes" type="number" min="5" max="600" value="60" style="max-width:100px"></div>
-        <div class="tool-row"><select id="homeQuickType"><option>شرح</option><option>حل</option><option>مراجعة</option><option>امتحان</option></select><select id="homeQuickPriority"><option value="3">عادي</option><option value="2">متوسط</option><option value="1">عاجل</option></select><input id="homeQuickDate" type="date"><button class="btn sm" id="homeQuickAdd" type="button">إضافة للمخطط</button></div>
-      </div>
+      <details class="card home-quick-add">
+        <summary class="card-title"><span>＋ إضافة مهمة سريعة</span><span class="sm">اختياري</span></summary>
+        <div class="home-quick-add-fields">
+          <div class="tool-row"><select id="homeQuickSubject"></select><input id="homeQuickLesson" placeholder="اسم الدرس / المهمة"><input id="homeQuickMinutes" type="number" min="5" max="600" value="60" style="max-width:100px"></div>
+          <div class="tool-row"><select id="homeQuickType"><option>شرح</option><option>حل</option><option>مراجعة</option><option>امتحان</option></select><select id="homeQuickPriority"><option value="3">عادي</option><option value="2">متوسط</option><option value="1">عاجل</option></select><input id="homeQuickDate" type="date"><button class="btn sm" id="homeQuickAdd" type="button">إضافة للمخطط</button></div>
+        </div>
+      </details>
 
       <div class="stat-grid">
         <div class="stat-box"><small>حصص / محاضرات النهارده</small><b id="statClasses">0</b></div>
@@ -773,15 +771,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 <button class="btn feedback-submit" id="feedbackSubmit" type="submit">إرسال Feedback ↗</button><p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite">هتتسجل رسالتك كبلاغ مستقل على GitHub.</p>
 </form></section></div>
 
-<nav class="bottom-nav" id="bottomNav">
-  <button class="bnav-btn active" data-tab="home"><span class="ico">🏠</span><span>الموجز</span></button>
-  <button class="bnav-btn" data-tab="tasks"><span class="ico">✅</span><span>المهام</span></button>
-  <button class="bnav-btn" data-tab="timetable"><span class="ico">📅</span><span>الجدول</span></button>
-  <button class="bnav-btn" data-tab="lectures"><span class="ico">📖</span><span>المحاضرات</span></button>
-  <button class="bnav-btn" data-tab="tools"><span class="ico">🧰</span><span>أدوات</span></button>
-  <button class="bnav-btn" data-tab="plan"><span class="ico">🎓</span><span>الخطة</span></button>
-  <button class="bnav-btn" data-tab="settings"><span class="ico">⚙️</span><span>الإعدادات</span></button>
+<nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
+  <button class="bnav-btn active" data-tab="home"><span class="ico">⌂</span><span>الرئيسية</span></button>
+  <button class="bnav-btn" data-tab="tasks"><span class="ico">✓</span><span>مهامي</span></button>
+  <button class="bnav-btn" data-tab="timetable"><span class="ico">▦</span><span>جدولي</span></button>
+  <button class="bnav-btn" data-tab="lectures"><span class="ico">▤</span><span>المحاضرات</span></button>
+  <button class="bnav-btn" data-tab="tools"><span class="ico">⌘</span><span>الأدوات</span></button>
+  <button class="bnav-btn bnav-more" type="button" data-nav-more aria-expanded="false" aria-controls="navMoreMenu"><span class="ico">•••</span><span>المزيد</span></button>
 </nav>
+<div class="nav-more-backdrop" id="navMoreBackdrop" hidden>
+  <section class="nav-more-sheet" id="navMoreMenu" role="dialog" aria-modal="true" aria-labelledby="navMoreTitle">
+    <div class="nav-more-head"><div><b id="navMoreTitle">مساحات إضافية</b><p>كل الأدوات موجودة، بس مش لازم تظهر كلها طول الوقت.</p></div><button type="button" class="nav-more-close" data-nav-more-close aria-label="إغلاق">×</button></div>
+    <div class="nav-more-list">
+      <button type="button" data-tab="pomo"><span>🍅</span><span><b>مؤقت التركيز</b><small>جلسات بومودورو والراحة</small></span><i>←</i></button>
+      <button type="button" data-tab="calendar"><span>🗓️</span><span><b>التقويم</b><small>اعرض مهامك وأحداثك بالتاريخ</small></span><i>←</i></button>
+      <button type="button" data-tab="plan"><span>🎓</span><span><b>ملفي وخطتي الدراسية</b><small>متابعة المنهج والدرجات والمعدل</small></span><i>←</i></button>
+      <button type="button" data-tab="settings"><span>⚙️</span><span><b>الإعدادات</b><small>المظهر والنسخ الاحتياطي وإدارة البيانات</small></span><i>←</i></button>
+    </div>
+  </section>
+</div>
 
 <div class="timer-bar" id="timerBar" hidden>
   <div style="min-width:0;flex:1">
@@ -2091,5 +2099,6 @@ draw();
 <script src="help-guide.js"></script>
 <script src="feedback.js"></script>
 <script src="theme-library.js"></script>
+<script src="navigation-refresh.js"></script>
 </body>
 </html>
