@@ -1,0 +1,133 @@
+name: Build Khotti Android Release AAB
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: khotti-android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and sign Google Play AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+    steps:
+      - name: Verify signing secrets are configured
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEY_ALIAS ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Required GitHub Actions secret is missing: ${name}"
+              missing=1
+            fi
+          done
+          if [[ "$missing" -ne 0 ]]; then
+            echo "Configure the four signing secrets in the repository Actions secrets before running this workflow."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install packaging dependencies
+        run: npm install
+
+      - name: Prepare web app bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          tar --exclude=.git --exclude=.github --exclude=node_modules --exclude=android --exclude=dist -cf - . | tar -xf - -C dist
+          test -s dist/index.html
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Sync web app into Android
+        run: npx cap sync android
+
+      - name: Build release Android App Bundle
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: Verify unsigned Android App Bundle
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s android/app/build/outputs/bundle/release/app-release.aab
+          grep -F "appId: 'com.khotti.study'" capacitor.config.ts
+
+      - name: Sign and verify Android App Bundle
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          KEYSTORE="$RUNNER_TEMP/khotti-upload-key.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          UNSIGNED="android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$UNSIGNED"
+          mkdir -p artifacts
+          jarsigner -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -signedjar artifacts/Khotti-release.aab "$UNSIGNED" "$ANDROID_KEY_ALIAS"
+          jarsigner -verify -verbose artifacts/Khotti-release.aab >/dev/null
+          sha256sum artifacts/Khotti-release.aab | tee artifacts/SHA256SUMS.txt
+          cat > artifacts/RELEASE-NOTES.txt <<'EOF'
+          خطتي — Android App Bundle
+
+          الملف: Khotti-release.aab
+          النوع: Release AAB موقّع بمفتاح الرفع المحفوظ في GitHub Actions Secrets.
+          معرّف التطبيق: com.khotti.study
+
+          هذا الملف جاهز للرفع إلى مسار اختبار Google Play بعد التحقق من إعدادات المتجر
+          واختبار التطبيق ومراجعة سياسات Google Play. نجاح البناء والتوقيع لا يعني أن
+          التطبيق نُشر أو اجتاز مراجعة Google Play.
+          EOF
+
+      - name: Upload signed release bundle
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: khotti-android-release-aab
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
