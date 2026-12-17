@@ -1,0 +1,52 @@
+name: Build Claude Handoff Source Package
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/claude-source-package.yml"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Create source archive
+        run: |
+          mkdir -p handoff
+          zip -r handoff/Khotti-Source-for-Claude.zip . \
+            -x ".git/*" \
+               "node_modules/*" \
+               "dist/*" \
+               "android/.gradle/*" \
+               "android/app/build/*" \
+               "**/.DS_Store"
+          cat > handoff/START-HERE.txt <<'EOF'
+          KHOTTI — SOURCE PROJECT HANDOFF
+
+          This package contains the current source code for the Khotti web app and Android/Capacitor setup.
+          Open the project and inspect README.md first.
+
+          IMPORTANT RULES:
+          1. Preserve the current app identity, Arabic RTL behavior, existing features, Supabase integration, and Capacitor configuration unless the requested change requires otherwise.
+          2. Do not remove existing features to simplify the code.
+          3. Never put API keys, Supabase service-role keys, passwords, or private tokens into source files.
+          4. Do not edit production secrets or database policies without explaining the migration and security impact.
+          5. Return the complete modified project ZIP and a concise changelog listing every changed file and why.
+          6. Include any required SQL migrations separately and explain how to apply them.
+          7. Run the project's validation/build checks where possible and report exact failures honestly.
+          8. Do not claim that backend features work unless they were tested against the real configured backend.
+
+          The project owner will review and merge your changes into the canonical GitHub repository. Do not assume this ZIP is the live production copy.
+          EOF
+      - name: Upload source handoff
+        uses: actions/upload-artifact@v4
+        with:
+          name: khotti-source-for-claude
+          path: handoff/
+          retention-days: 30
