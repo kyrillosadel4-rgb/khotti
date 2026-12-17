@@ -62,6 +62,9 @@ jobs:
       - name: Install locked packaging dependencies
         run: bun install --frozen-lockfile
 
+      - name: Install pinned Android speech recognition plugin
+        run: npm install --no-save --package-lock=false --ignore-scripts @capacitor-community/speech-recognition@7.0.1
+
       - name: Prepare web app bundle
         shell: bash
         run: |
@@ -69,6 +72,11 @@ jobs:
           mkdir -p dist
           tar --exclude=.git --exclude=.github --exclude=node_modules --exclude=android --exclude=dist -cf - . | tar -xf - -C dist
           test -s dist/index.html
+          mkdir -p dist/vendor
+          cp node_modules/@capacitor/core/dist/capacitor.js dist/capacitor.js
+          cp node_modules/@capacitor-community/speech-recognition/dist/plugin.js dist/vendor/speech-recognition.js
+          test -s dist/capacitor.js
+          test -s dist/vendor/speech-recognition.js
 
       - name: Create Android project
         run: npx cap add android
