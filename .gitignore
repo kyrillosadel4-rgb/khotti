@@ -1,8 +1,26 @@
+# Dependencies and generated build output
 node_modules/
+dist/
+android/
+local.properties
+*.zip
+.DS_Store
+
+# Local secrets and environment files
 .env
 .env.*
 !.env.example
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pfx
+*.key
+*.der
+*.mobileprovision
+
+# Local AI Studio configuration
 .aistudio/
+
+# Keep generated local-only folders out of source control
 public/
-*.zip
-.DS_Store
