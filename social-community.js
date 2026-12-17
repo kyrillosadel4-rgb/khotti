@@ -17,7 +17,7 @@
       ["khottiGroupsBtn","👥 شلتي",openGroups,true],
       ["khottiAccountsBtn","⚙️ الحسابات",openAccounts,isAdmin]
     ];
-    const normalize=value=>String(value||"").replace(/\\s+/g," ").trim();
+    const normalize=value=>String(value||"").replace(/\s+/g," ").trim();
     for(const [id,label,handler,enabled] of specs){
       const matches=[...document.querySelectorAll("button")].filter(node=>
         node.id===id || node.dataset.khottiControl===id || normalize(node.textContent)===label
