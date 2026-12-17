@@ -1715,6 +1715,11 @@ toolData();toolRenderAll();
 function renderStudyHub(){const box=$("studyHubContainer");if(!box)return;toolData();const subjects=TOOL_SUBS();box.innerHTML=subjects.map(sub=>{const rs=cfg.resources.filter(r=>r.subject===sub),total=rs.reduce((a,r)=>a+r.total,0),done=rs.reduce((a,r)=>a+r.done,0),related=tasks.filter(t=>(t.cn||SUB[t.s])===sub),expl=related.filter(t=>t.activity==="شرح").length,sol=related.filter(t=>t.activity==="حل").length,rv=cfg.reviews.filter(r=>r.subject===sub),reviewScore=rv.length?rv.filter(r=>r.done).length/rv.length:0,readiness=Math.min(100,Math.round((total?40*done/total:0)+(related.length?20*expl/related.length:0)+(related.length?20*sol/related.length:0)+20*reviewScore)),notes=cfg.lessonNotes.filter(n=>n.subject===sub).length;return '<div class="tool-item"><b>'+toolEsc(sub)+'</b><div class="tool-progress"><i style="width:'+readiness+'%"></i></div><small>تقدم المصادر '+(total?Math.round(done/total*100):0)+'% · '+notes+' ملاحظة · الجاهزية التقريبية '+readiness+'%</small></div>'}).join("")}
 
 loadLocal();toolData();applyTheme();updateNet();render();toolRenderAll();
+window.khottiGetWeeklySnapshot=()=>{
+  const since=new Date();since.setDate(since.getDate()-7);const key=since.toISOString().slice(0,10);
+  const done=tasks.filter(t=>t.d&&String(t.d)>=key);
+  return {completed:done.length,pending:tasks.filter(t=>!t.d).length,minutes:done.reduce((n,t)=>n+(Number(t.m)||0),0),tasks:tasks.slice(0,80).map(t=>({id:t.id,title:t.l,subject_code:t.s,minutes:t.m,due_date:t.f||"",completed:!!t.d}))};
+};
 </script>
 <script src="lecture-workspace.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -1754,7 +1759,7 @@ function showKhottiPop(message,duration=2100){
   const close=()=>{if(overlay.isConnected)overlay.remove()};
   overlay.addEventListener("click",close);window.setTimeout(close,duration);
 }
-function showWelcome(){showKhottiPop("اهلا بيك ي لوكس",2100)}
+function showWelcome(){showKhottiPop("يلا بينا يا عم الفحل 💪",2100)}
 
 function enter(){
   if($("gate"))$("gate").hidden=true;
@@ -1783,6 +1788,7 @@ async function check(){
     isAdmin=!!a.data;
     const st=p.data&&p.data.status;
     if(isAdmin||st==="approved"){localStorage.setItem("khotti_ok",id);return enter()}
+    if(st==="suspended"){return view("login","الحساب موقوف مؤقتًا. تواصل مع الإدارة للمساعدة.")}
     if(st==="rejected"){return view("login","تم رفض الطلب السابق. تواصل مع الإدارة أو جرّب بحساب آخر.")}
     return view("wait","طلبك قيد المراجعة، استنى موافقة الأدمن.");
   }catch(e){view("login","حصلت مشكلة في الاتصال، جرّب تاني.")}
@@ -1850,13 +1856,25 @@ document.querySelectorAll("#gate [data-go]").forEach(b=>{
 });
 if($("gAgain"))$("gAgain").onclick=()=>sb&&check();
 if($("gOut"))$("gOut").onclick=out;
-if($("gDemo")){$("gDemo").hidden=false;$("gDemo").onclick=enter}
+const DEMO_TRIAL_KEY="khotti_demo_trial_v1";
+if($("gDemo")){
+  let started=Number(localStorage.getItem(DEMO_TRIAL_KEY)||0);
+  const expired=()=>started>0&&Date.now()-started>=7*86400000;
+  if(expired()){$("gDemo").hidden=true;}
+  else{$("gDemo").hidden=false;$("gDemo").textContent=started?"كمّل تجربتك المجانية":"جرّب التطبيق لمدة 7 أيام";$("gDemo").onclick=()=>{
+    started=Number(localStorage.getItem(DEMO_TRIAL_KEY)||0);
+    if(expired()){$("gDemo").hidden=true;return msg("انتهت فترة التجربة على هذا الجهاز. اعمل حساب مجاني عشان تكمل.");}
+    if(!started){started=Date.now();localStorage.setItem(DEMO_TRIAL_KEY,String(started));}
+    enter();
+  }}
+}
 
 view("home");
 if(sb)check();
 })();
 </script>
-
+<link rel="stylesheet" href="social-community.css?v=1">
+<script src="social-community.js?v=1"></script>
 
 <script>
 if ("serviceWorker" in navigator) {
