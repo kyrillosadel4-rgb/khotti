@@ -1278,7 +1278,7 @@ async function pushCloudState(){
   cloudSyncBusy=true;
   try{
     const {error}=await window.khottiSupabase.from("khotti_user_app_state").upsert({
-      user_id:window.khottiUserId,payload,client_saved_at:new Date().toISOString(),updated_at:new Date().toISOString()
+      user_id:window.khottiUserId,payload
     },{onConflict:"user_id"});
     if(error)throw error;
   }catch(error){
@@ -1319,12 +1319,12 @@ async function restoreCloudState(userId){
   let cloudReadSucceeded=false;
   try{
     const {data,error}=await window.khottiSupabase.from("khotti_user_app_state")
-      .select("payload,client_saved_at").eq("user_id",userId).maybeSingle();
+      .select("payload,updated_at").eq("user_id",userId).maybeSingle();
     if(error)throw error;
     cloudReadSucceeded=true;
     let local={tasks,cfg,ts:0};
     try{local=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null")||local}catch(_e){}
-    const cloudTime=data?.client_saved_at?Date.parse(data.client_saved_at):0;
+    const cloudTime=data?.updated_at?Date.parse(data.updated_at):0;
     const localTime=Number(local.ts)||0;
     if(data?.payload&&typeof data.payload==="object"&&cloudTime>localTime){
       tasks=Array.isArray(data.payload.tasks)?data.payload.tasks:[];
