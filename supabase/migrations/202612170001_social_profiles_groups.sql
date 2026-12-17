@@ -57,7 +57,11 @@ as $$ select exists(select 1 from public.admins a where a.id=auth.uid()); $$;
 
 create or replace function public.is_study_group_member(target_group uuid)
 returns boolean language sql stable security definer set search_path=public
-as $$ select exists(select 1 from public.study_group_members m where m.group_id=target_group and m.user_id=auth.uid()); $$;
+as $ select exists(select 1 from public.study_group_members m where m.group_id=target_group and m.user_id=auth.uid()); $;
+
+create or replace function public.is_khotti_active_user()
+returns boolean language sql stable security definer set search_path=public
+as $ select public.is_khotti_admin() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.status='approved'); $;
 
 alter table public.study_groups enable row level security;
 alter table public.study_group_members enable row level security;
@@ -66,19 +70,19 @@ alter table public.weekly_study_reports enable row level security;
 
 drop policy if exists "members can read their groups" on public.study_groups;
 create policy "members can read their groups" on public.study_groups for select to authenticated
-using (public.is_study_group_member(id) or created_by=auth.uid() or public.is_khotti_admin());
+using (public.is_khotti_active_user() and (public.is_study_group_member(id) or created_by=auth.uid() or public.is_khotti_admin()));
 
 drop policy if exists "members can read group membership" on public.study_group_members;
 create policy "members can read group membership" on public.study_group_members for select to authenticated
-using (public.is_study_group_member(group_id) or user_id=auth.uid() or public.is_khotti_admin());
+using (public.is_khotti_active_user() and (public.is_study_group_member(group_id) or user_id=auth.uid() or public.is_khotti_admin()));
 
 drop policy if exists "members can read group messages" on public.study_group_messages;
 create policy "members can read group messages" on public.study_group_messages for select to authenticated
-using (public.is_study_group_member(group_id));
+using (public.is_khotti_active_user() and public.is_study_group_member(group_id));
 
 drop policy if exists "members can send group messages" on public.study_group_messages;
 create policy "members can send group messages" on public.study_group_messages for insert to authenticated
-with check (user_id=auth.uid() and public.is_study_group_member(group_id));
+with check (public.is_khotti_active_user() and user_id=auth.uid() and public.is_study_group_member(group_id));
 
 drop policy if exists "users read own weekly reports" on public.weekly_study_reports;
 create policy "users read own weekly reports" on public.weekly_study_reports for select to authenticated
@@ -90,7 +94,7 @@ language plpgsql security definer set search_path=public
 as $$
 declare new_group public.study_groups;
 begin
-  if auth.uid() is null then raise exception 'يجب تسجيل الدخول أولاً'; end if;
+  if auth.uid() is null or not public.is_khotti_active_user() then raise exception 'الحساب غير مفعّل'; end if;
   if char_length(trim(coalesce(group_name,''))) not between 2 and 48 then raise exception 'اسم الشلة لازم يكون من حرفين إلى 48 حرفًا'; end if;
   insert into public.study_groups(name,description,created_by)
   values(trim(group_name),left(trim(coalesce(group_description,'')),240),auth.uid())
@@ -176,7 +180,7 @@ create index if not exists study_group_sessions_group_created_idx on public.stud
 alter table public.study_group_sessions enable row level security;
 drop policy if exists "members read group study sessions" on public.study_group_sessions;
 create policy "members read group study sessions" on public.study_group_sessions for select to authenticated
-using (public.is_study_group_member(group_id));
+using (public.is_khotti_active_user() and public.is_study_group_member(group_id));
 grant select on public.study_group_sessions to authenticated;
 
 create or replace function public.start_study_group_session(target_group uuid, study_subject text, study_goal text, duration integer)
@@ -185,7 +189,7 @@ language plpgsql security definer set search_path=public
 as $$
 declare new_session public.study_group_sessions;
 begin
-  if auth.uid() is null or not public.is_study_group_member(target_group) then raise exception 'غير مصرح'; end if;
+  if auth.uid() is null or not public.is_khotti_active_user() or not public.is_study_group_member(target_group) then raise exception 'غير مصرح'; end if;
   if duration not between 5 and 180 then raise exception 'مدة الجلسة من 5 إلى 180 دقيقة'; end if;
   insert into public.study_group_sessions(group_id,created_by,subject,goal,duration_minutes,ends_at)
   values(target_group,auth.uid(),left(trim(coalesce(study_subject,'مذاكرة عامة')),80),left(trim(coalesce(study_goal,'')),180),duration,now()+make_interval(mins=>duration))
@@ -200,7 +204,7 @@ returns table(user_id uuid, display_name text)
 language plpgsql stable security definer set search_path=public
 as $$
 begin
-  if auth.uid() is null or not public.is_study_group_member(target_group) then raise exception 'غير مصرح'; end if;
+  if auth.uid() is null or not public.is_khotti_active_user() or not public.is_study_group_member(target_group) then raise exception 'غير مصرح'; end if;
   return query
     select p.id, coalesce(nullif(p.name,''),'طالب')
     from public.study_group_members gm
