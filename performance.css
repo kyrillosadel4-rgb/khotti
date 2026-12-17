@@ -1,0 +1,67 @@
+/* Khotti performance layer: reduce expensive paint work on phones without changing layout. */
+@media (max-width: 859px) {
+  html, body {
+    background-image: none !important;
+    scroll-behavior: auto;
+  }
+
+  .top-bar,
+  .modal-bg,
+  .khotti-pop,
+  .khotti-pop-card,
+  .subj-ico {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .top-bar {
+    background: var(--card) !important;
+    box-shadow: 0 3px 12px rgba(0,0,0,.14) !important;
+  }
+
+  .card,
+  .stat-box,
+  .sub-card,
+  .tool-panel,
+  .tt-col,
+  .home-welcome-banner,
+  .home-focus,
+  .simple-tool {
+    box-shadow: 0 3px 12px rgba(0,0,0,.12) !important;
+  }
+
+  .tab-view,
+  .khotti-pop,
+  .khotti-pop-card,
+  .home-ring-fill,
+  .subj-tile,
+  .simple-tool {
+    animation: none !important;
+    transition-duration: .12s !important;
+  }
+
+  .nav-item:hover,
+  .simple-tool:hover,
+  .subj-tile:hover {
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* Keep motion intentionally light for users who choose the reduced setting. */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
