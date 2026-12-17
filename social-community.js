@@ -1,6 +1,8 @@
 (()=> {
+  if(window.__khottiSocialCommunityLoaded)return;
   const sb=window.khottiSupabase;
   if(!sb)return;
+  window.__khottiSocialCommunityLoaded=true;
   const $=id=>document.getElementById(id);
   const el=(tag,txt,parent,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;if(parent)parent.append(n);return n};
   const btn=(parent,label,fn,cls="btn sm")=>{const b=el("button",label,parent,cls);b.type="button";b.onclick=fn;return b};
@@ -10,9 +12,15 @@
   let currentProfile=null,isAdmin=false;
   function addTopButtons(){
     const host=$("topActions");if(!host)return;
-    if(!$("khottiProfileBtn"))btn(host,"👤 ملفي",openProfile,"pill-btn");
-    if(!$("khottiGroupsBtn"))btn(host,"👥 شلتي",openGroups,"pill-btn");
-    if(isAdmin&&!$("khottiAccountsBtn"))btn(host,"⚙️ الحسابات",openAccounts,"pill-btn");
+    const keepOne=(id,label,handler)=>{
+      const matches=host.querySelectorAll("#"+id);
+      for(let i=1;i<matches.length;i++)matches[i].remove();
+      if(!matches.length)btn(host,label,handler,"pill-btn");
+    };
+    keepOne("khottiProfileBtn","👤 ملفي",openProfile);
+    keepOne("khottiGroupsBtn","👥 شلتي",openGroups);
+    if(isAdmin)keepOne("khottiAccountsBtn","⚙️ الحسابات",openAccounts);
+    else host.querySelectorAll("#khottiAccountsBtn").forEach(node=>node.remove());
   }
   async function refreshProfile(){
     const session=await getSession();if(!session)return;
