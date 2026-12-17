@@ -1,0 +1,127 @@
+-- Khotti social profiles, study circles, and weekly report preferences.
+-- Apply in Supabase SQL Editor before enabling the social UI.
+alter table public.profiles
+  add column if not exists account_code text,
+  add column if not exists bio text not null default '',
+  add column if not exists weekly_report_opt_in boolean not null default false,
+  add column if not exists weekly_report_last_sent_at timestamptz,
+  add column if not exists trial_started_at timestamptz,
+  add column if not exists trial_expires_at timestamptz;
+
+update public.profiles
+set account_code = 'KHT-' || upper(substr(replace(id::text, '-', ''), 1, 8))
+where account_code is null;
+
+create unique index if not exists profiles_account_code_uidx on public.profiles(account_code);
+
+create table if not exists public.study_groups (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 2 and 48),
+  description text not null default '' check (char_length(description) <= 240),
+  invite_code text not null unique default upper(substr(encode(gen_random_bytes(8), 'hex'), 1, 10)),
+  created_by uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.study_group_members (
+  group_id uuid not null references public.study_groups(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null default 'member' check (role in ('owner','member')),
+  joined_at timestamptz not null default now(),
+  primary key(group_id,user_id)
+);
+
+create table if not exists public.study_group_messages (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.study_groups(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 1200),
+  created_at timestamptz not null default now()
+);
+create index if not exists study_group_messages_group_created_idx on public.study_group_messages(group_id,created_at desc);
+
+create table if not exists public.weekly_study_reports (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  week_start date not null,
+  completed_tasks integer not null default 0,
+  study_minutes integer not null default 0,
+  ai_message text not null default '',
+  created_at timestamptz not null default now(),
+  unique(user_id,week_start)
+);
+
+create or replace function public.is_khotti_admin()
+returns boolean language sql stable security definer set search_path=public
+as $$ select exists(select 1 from public.admins a where a.id=auth.uid()); $$;
+
+create or replace function public.is_study_group_member(target_group uuid)
+returns boolean language sql stable security definer set search_path=public
+as $$ select exists(select 1 from public.study_group_members m where m.group_id=target_group and m.user_id=auth.uid()); $$;
+
+alter table public.study_groups enable row level security;
+alter table public.study_group_members enable row level security;
+alter table public.study_group_messages enable row level security;
+alter table public.weekly_study_reports enable row level security;
+
+drop policy if exists "members can read their groups" on public.study_groups;
+create policy "members can read their groups" on public.study_groups for select to authenticated
+using (public.is_study_group_member(id) or created_by=auth.uid() or public.is_khotti_admin());
+
+drop policy if exists "members can read group membership" on public.study_group_members;
+create policy "members can read group membership" on public.study_group_members for select to authenticated
+using (public.is_study_group_member(group_id) or user_id=auth.uid() or public.is_khotti_admin());
+
+drop policy if exists "members can read group messages" on public.study_group_messages;
+create policy "members can read group messages" on public.study_group_messages for select to authenticated
+using (public.is_study_group_member(group_id));
+
+drop policy if exists "members can send group messages" on public.study_group_messages;
+create policy "members can send group messages" on public.study_group_messages for insert to authenticated
+with check (user_id=auth.uid() and public.is_study_group_member(group_id));
+
+drop policy if exists "users read own weekly reports" on public.weekly_study_reports;
+create policy "users read own weekly reports" on public.weekly_study_reports for select to authenticated
+using (user_id=auth.uid() or public.is_khotti_admin());
+
+create or replace function public.create_study_group(group_name text, group_description text default '')
+returns table(group_id uuid, invite_code text)
+language plpgsql security definer set search_path=public
+as $$
+declare new_group public.study_groups;
+begin
+  if auth.uid() is null then raise exception 'يجب تسجيل الدخول أولاً'; end if;
+  if char_length(trim(coalesce(group_name,''))) not between 2 and 48 then raise exception 'اسم الشلة لازم يكون من حرفين إلى 48 حرفًا'; end if;
+  insert into public.study_groups(name,description,created_by)
+  values(trim(group_name),left(trim(coalesce(group_description,'')),240),auth.uid())
+  returning * into new_group;
+  insert into public.study_group_members(group_id,user_id,role) values(new_group.id,auth.uid(),'owner');
+  return query select new_group.id,new_group.invite_code;
+end; $$;
+
+create or replace function public.join_study_group(code text)
+returns uuid language plpgsql security definer set search_path=public
+as $$
+declare target public.study_groups;
+begin
+  if auth.uid() is null then raise exception 'يجب تسجيل الدخول أولاً'; end if;
+  select * into target from public.study_groups g where g.invite_code=upper(trim(code));
+  if target.id is null then raise exception 'كود الشلة غير صحيح'; end if;
+  insert into public.study_group_members(group_id,user_id,role) values(target.id,auth.uid(),'member')
+  on conflict(group_id,user_id) do nothing;
+  return target.id;
+end; $$;
+
+create or replace function public.admin_set_account_status(target_user uuid, new_status text)
+returns boolean language plpgsql security definer set search_path=public
+as $$
+begin
+  if not public.is_khotti_admin() then raise exception 'غير مصرح'; end if;
+  if new_status not in ('approved','rejected','suspended') then raise exception 'حالة غير صالحة'; end if;
+  update public.profiles set status=new_status where id=target_user;
+  return found;
+end; $$;
+
+grant execute on function public.create_study_group(text,text) to authenticated;
+grant execute on function public.join_study_group(text) to authenticated;
+grant execute on function public.admin_set_account_status(uuid,text) to authenticated;
