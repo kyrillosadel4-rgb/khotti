@@ -74,7 +74,7 @@
     notice("تم تحديث حالة الحساب.");card.remove();
   }
   async function openGroups(){
-    const {box}=overlay();el("h2","👥 شلة المذاكرة",box);
+    const {bg,box}=overlay();el("h2","👥 شلة المذاكرة",box);
     el("p","اعمل مجموعة خاصة بأصحابك وشاركوا رسائل التشجيع والتقدم. الانضمام بكود دعوة فقط.",box,"social-muted");
     const name=el("input","",box);name.placeholder="اسم الشلة";
     const desc=el("input","",box);desc.placeholder="وصف بسيط (اختياري)";
@@ -83,13 +83,13 @@
       const {data,error}=await sb.rpc("create_study_group",{group_name:name.value.trim(),group_description:desc.value.trim()});
       if(error)return notice("تعذر الإنشاء. تأكد من تطبيق تحديث قاعدة البيانات.");
       notice("اتعملت الشلة! كود الدعوة: "+(data?.[0]?.invite_code||"افتح القائمة"));
-      openGroups();
+      bg.remove();openGroups();
     });
     const joinRow=el("div","",box,"row");const code=el("input","",joinRow);code.placeholder="كود دعوة الشلة";
     btn(joinRow,"انضمام",async()=>{
       const {error}=await sb.rpc("join_study_group",{code:code.value.trim()});
       if(error)return notice(error.message?.includes("كود")?"كود الدعوة غير صحيح.":"تعذر الانضمام. راجع تحديث قاعدة البيانات.");
-      notice("انضممت للشلة ✓");openGroups();
+      notice("انضممت للشلة ✓");bg.remove();openGroups();
     });
     el("h3","شِلَلك",box);
     const list=el("div","",box,"social-groups");
