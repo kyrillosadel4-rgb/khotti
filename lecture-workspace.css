@@ -15,3 +15,10 @@
 #tab-lectures .lw-ai-content{color:var(--ink)}
 #tab-lectures .lw-q{border-color:var(--line);color:var(--ink)}
 #tab-lectures .lw-q label{color:var(--ink)}
+
+/* Clear per-question correction after a generated quiz is graded. */
+#tab-lectures .lw-answer-review{margin:9px 0;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+#tab-lectures .lw-answer-review p{margin:6px 0;color:var(--ink)}
+#tab-lectures .lw-answer-review small{display:block;margin-top:5px;color:var(--mut)}
+#tab-lectures .lw-answer-review.is-correct{border-inline-start:4px solid #22a06b}
+#tab-lectures .lw-answer-review.is-wrong{border-inline-start:4px solid #d97757}
