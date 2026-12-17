@@ -26,7 +26,7 @@ jobs:
           version: latest
       - name: Configure feedback inbox token
         if: env.KHOTTI_FEEDBACK_TOKEN != ''
-        run: supabase secrets set KHOTTI_FEEDBACK_TOKEN="$KHOTTI_FEEDBACK_TOKEN" --project-ref "$SUPABASE_PROJECT_ID"
+        run: supabase secrets set KHOTTI_FEEDBACK_TOKEN="$KHOTTI_FEEDBACK_TOKEN" --project-ref "$SUPABASE_PROJECT_ID" --yes
       - name: Deploy Khotti AI
         run: supabase functions deploy khotti-ai --project-ref "$SUPABASE_PROJECT_ID" --yes
       - name: Deploy Feedback inbox
