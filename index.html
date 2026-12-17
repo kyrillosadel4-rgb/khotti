@@ -2627,6 +2627,7 @@ draw();
      if(data.action)preview(data.action);
      setStatus("متصل");
    }catch(e){
+     if(conversation.length&&conversation[conversation.length-1]?.role==="user")conversation.pop();
      const msg=e.message==="LOGIN_REQUIRED"?"سجّل دخولك الأول عشان المساعد يقدر يقرأ خطتك بأمان.":e.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي لسه محتاجة تفعيل على الخادم.":"حصلت مشكلة: "+e.message;
      line(msg,"assistant");setStatus("غير متصل");
    }finally{busy=false;send.disabled=false}
