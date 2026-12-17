@@ -425,7 +425,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
       <div class="stat-grid">
         <div class="stat-box"><small>حصص / محاضرات النهارده</small><b id="statClasses">0</b></div>
         <div class="stat-box"><small>مهام النهارده المتبقية</small><b id="statTodayTasks">0</b></div>
-        <div class="stat-box"><small>مذاكرة فعلية اليوم</small><b id="statStudyMin">0 د</b></div>
+        <div class="stat-box"><small>وقت مذاكرة مسجل</small><b id="statStudyMin">0 د</b></div>
       </div>
 
       <div class="card">
@@ -1325,7 +1325,7 @@ function buildTaskLi(x,startMin,isDoneRow){
 function render(){
   const days=plan(),td=today(),tot=tasks.length,dn=tasks.filter(t=>t.d).length;
   const homePending=tasks.filter(t=>!t.d);
-  const homeNext=homePending[0]||null;
+  const homeNext=(days[0]?.rows||[]).find(r=>r.x&&!r.x.d)?.x||homePending[0]||null;
   const homeFocusTitle=$("homeNextTitle"),homeFocusMeta=$("homeNextMeta"),homeFocusStatus=$("homeFocusStatus"),homeFocusAction=$("homeNextAction");
   if(homeNext){
     homeFocusTitle.textContent=homeNext.l||"مهمة مذاكرة";
@@ -1336,7 +1336,7 @@ function render(){
     homeFocusTitle.textContent=tot?"ممتاز! خلصت كل المهام المسجلة 🎉":"أول خطوة: سجّل اللي عليك";
     homeFocusMeta.textContent=tot?"مفيش مهام متبقية في قائمتك حاليًا.":"ضيف أول مهمة، وخلي خطتي يرتب لك يومك.";
     homeFocusStatus.textContent=tot?"مكتمل":"نبدأ ببساطة";
-    homeFocusAction.textContent=tot?"راجع إنجازك":"أضف مهمة";
+    homeFocusAction.textContent=tot?"افتح قائمة مهامي":"أضف مهمة";
   }
   $("pb").style.width=(tot?dn/tot*100:0)+"%";
   $("pt").textContent=tot?`خلصت ${dn} من ${tot} مهمة — فاضل ${hm(tasks.filter(t=>!t.d).reduce((a,t)=>a+t.m,0))}`:"لسه مفيش مهام";
