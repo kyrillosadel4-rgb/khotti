@@ -59,7 +59,7 @@
       list.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{
         if(!confirm("تحققت بنفسك من وصول المبلغ إلى المحفظة؟"))return;
         b.disabled=true;const {error}=await sb.rpc("khotti_review_payment_request",{p_request_id:b.dataset.approve,p_approve:true,p_admin_note:"تم التحقق من وصول التحويل"});
-        if(error){alert(error.message);b.disabled=false;}else{alert("تم تفعيل الاشتراك.");open().then(close);}
+        if(error){alert(error.message);b.disabled=false;}else{alert("تم تفعيل الاشتراك.");location.reload();}
       });
       list.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
         const note=prompt("سبب الرفض (اختياري):")||"";b.disabled=true;
