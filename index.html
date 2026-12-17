@@ -954,6 +954,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
           <button type="button" class="df-pill" data-m="90">90 د</button>
         </div>
         <input type="number" id="dfCustomMin" min="5" max="300" value="45" style="text-align:center;font-weight:700;margin-bottom:10px">
+        <label class="df-prep"><input type="checkbox" id="dfAutoStart"> <span><b>تشغيل الانغماس تلقائيًا</b> عند فتح خطتي لاحقًا، بنفس المهام والمدة المختارة</span></label>
         <div class="sm" id="dfPickCount"></div>
         <div class="row" style="margin:6px 0"><button type="button" class="btn sm gh" id="dfAll">اختار الكل</button><button type="button" class="btn sm gh" id="dfNone">امسح الاختيار</button></div>
         <ol class="tlist" id="dfPreviewList" style="max-height:260px;overflow-y:auto;margin-bottom:12px"></ol>
@@ -1912,7 +1913,7 @@ if ("serviceWorker" in navigator) {
 const $=i=>document.getElementById(i);
 const pad=n=>String(n).padStart(2,"0");
 const DF_KEY="khotti_df_lock";
-let dfMin=45,dfIv=null,dfWake=null,dfLock={active:false,endAt:0,totalSec:0,ids:[]};
+let dfMin=Math.max(5,Math.min(300,Number(cfg.focusMinutes)||45)),dfIv=null,dfWake=null,dfLock={active:false,endAt:0,totalSec:0,ids:[]};
 try{const s=JSON.parse(localStorage.getItem(DF_KEY)||"null");if(s&&s.active)dfLock=s}catch(e){}
 
 const dfPick=new Set();
@@ -1923,6 +1924,7 @@ $("dfAll").onclick=()=>{getPending().forEach(t=>dfPick.add(t.id));renderDfSetup(
 $("dfNone").onclick=()=>{dfPick.clear();renderDfSetup()};
 function renderDfSetup(){
   $("dfCustomMin").value=dfMin;
+  $("dfAutoStart").checked=!!cfg.focusAuto;
   document.querySelectorAll("#dfPills .df-pill").forEach(b=>b.classList.toggle("active",+b.dataset.m===dfMin));
   const ul=$("dfPreviewList");ul.textContent="";
   const pend=getPending();
@@ -1942,6 +1944,7 @@ if($("deepFocusBtn"))$("deepFocusBtn").onclick=()=>{ $("deepFocusOverlay").hidde
 if($("dfCloseSetup"))$("dfCloseSetup").onclick=()=>{$("deepFocusOverlay").hidden=true};
 document.querySelectorAll("#dfPills .df-pill").forEach(b=>b.onclick=()=>{dfMin=+b.dataset.m;renderDfSetup()});
 if($("dfCustomMin"))$("dfCustomMin").onchange=e=>{dfMin=Math.max(5,Math.min(300,parseInt(e.target.value,10)||45));renderDfSetup()};
+if($("dfAutoStart"))$("dfAutoStart").onchange=e=>{cfg.focusAuto=!!e.target.checked;saveLocal();showToast(cfg.focusAuto?"هيبدأ وضع الانغماس تلقائيًا عند فتح خطتي":"تم إيقاف التشغيل التلقائي")};
 
 function checkDf(){
   const rem=Math.max(0,Math.ceil((dfLock.endAt-Date.now())/1000));
@@ -1977,6 +1980,7 @@ function renderDfLock(){
 }
 if($("dfStartBtn"))$("dfStartBtn").onclick=async()=>{
   const pend=picked();if(!pend.length)return;
+  cfg.focusMinutes=dfMin;cfg.focusTaskIds=pend.map(t=>t.id);saveLocal();
   dfLock={active:true,totalSec:dfMin*60,endAt:Date.now()+dfMin*60*1000,ids:pend.map(t=>t.id)};
   localStorage.setItem(DF_KEY,JSON.stringify(dfLock));
   try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}
@@ -1993,6 +1997,10 @@ function endDf(){
 if($("dfFinishBtn"))$("dfFinishBtn").onclick=()=>{showToast("عاش! تم إنهاء العزل ✓");endDf()};
 if($("dfEmerBtn"))$("dfEmerBtn").onclick=()=>{showToast("انتهت جلسة التركيز");endDf()};
 if(dfLock.active){renderDfLock();dfIv=setInterval(checkDf,1000)}
+else if(cfg.focusAuto&&Array.isArray(cfg.focusTaskIds)){
+  const available=tasks.filter(t=>!t.d&&cfg.focusTaskIds.includes(t.id));
+  if(available.length){available.forEach(t=>dfPick.add(t.id));renderDfSetup();setTimeout(()=>$("dfStartBtn")?.click(),450)}
+}
 })();
 </script>
 <script>
