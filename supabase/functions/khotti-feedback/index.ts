@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 
   // The gateway also enforces verify_jwt=true. Resolve the user here so throttling
   // is tied to an authenticated account rather than a client-controlled IP header.
-  const accessToken = req.headers.get("authorization")?.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const accessToken = req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
   if (!accessToken) return respond({ error: "سجّل دخولك الأول لإرسال الملاحظات." }, 401);
@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
 
   let userId: string;
   try {
-    const authResponse = await fetch(supabaseUrl.replace(/\\/+$/, "") + "/auth/v1/user", {
+    const authResponse = await fetch(supabaseUrl.replace(/\/+$/, "") + "/auth/v1/user", {
       headers: { "Authorization": "Bearer " + accessToken, "apikey": supabaseAnonKey },
     });
     if (!authResponse.ok) return respond({ error: "جلسة الدخول غير صالحة أو انتهت. سجّل دخولك مرة أخرى." }, 401);
@@ -85,20 +85,19 @@ Deno.serve(async (req) => {
       return respond({ error: "نوع الرسالة غير صالح." }, 400);
     }
 
-    const title = ("[Feedback] " + category + " — " + message.replace(/\\s+/g, " ").slice(0, 65)).slice(0, 110);
+    const title = ("[Feedback] " + category + " — " + message.replace(/\s+/g, " ").slice(0, 65)).slice(0, 110);
     const issueBody = [
       "## رسالة جديدة من تطبيق خطتي", "",
       "**النوع:** " + category,
       "**الرسالة:**", message, "",
       contact ? "**وسيلة التواصل (اختيارية):** " + contact : "**وسيلة التواصل:** لم يترك المستخدم وسيلة تواصل.",
       "",
-      "**معرّف الحساب:** " + userId,
       "**وقت الإرسال (UTC):** " + new Date().toISOString(),
       "**نسخة التطبيق:** " + String(body.appVersion || "غير محددة").slice(0, 40),
       "",
       "---",
       "تم إنشاء هذه التذكرة تلقائيًا من نموذج Feedback داخل تطبيق خطتي.",
-    ].join("\\n");
+    ].join("\n");
 
     const response = await fetch("https://api.github.com/repos/kyrillosadel4-rgb/khotti/issues", {
       method: "POST",
