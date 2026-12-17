@@ -89,13 +89,59 @@ Deno.serve(async (req) => {
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
   if (!accessToken) return respond({ error: "سجّل دخولك الأول لاستخدام المساعد." }, 401);
   if (!supabaseUrl || !supabaseAnonKey) return respond({ error: "إعدادات التحقق من الحساب غير مكتملة." }, 503);
+  const supabaseBase = supabaseUrl.replace(/\/+$/, "");
+  const userHeaders = { "Authorization": "Bearer " + accessToken, "apikey": supabaseAnonKey };
+  let userId = "";
   try {
-    const authResponse = await fetch(supabaseUrl.replace(/\/+$/, "") + "/auth/v1/user", {
-      headers: { "Authorization": "Bearer " + accessToken, "apikey": supabaseAnonKey },
-    });
+    const authResponse = await fetch(supabaseBase + "/auth/v1/user", { headers: userHeaders });
     if (!authResponse.ok) return respond({ error: "جلسة الدخول غير صالحة أو انتهت. سجّل دخولك مرة أخرى." }, 401);
+    const user = await authResponse.json();
+    if (!user?.id) return respond({ error: "تعذر التحقق من الحساب." }, 401);
+    userId = String(user.id);
   } catch (_error) {
     return respond({ error: "تعذر التحقق من جلسة الدخول حاليًا." }, 503);
+  }
+
+  // Enforce entitlement at the server boundary; hiding the AI button is not access control.
+  try {
+    const rest = supabaseBase + "/rest/v1";
+    const [adminResponse, profileResponse] = await Promise.all([
+      fetch(rest + "/admins?id=eq." + encodeURIComponent(userId) + "&select=id&limit=1", { headers: userHeaders }),
+      fetch(rest + "/profiles?id=eq." + encodeURIComponent(userId) + "&select=status&limit=1", { headers: userHeaders }),
+    ]);
+    if (!adminResponse.ok || !profileResponse.ok) {
+      return respond({ error: "تعذر التحقق من صلاحية الحساب حاليًا." }, 503);
+    }
+    const [adminRows, profileRows] = await Promise.all([adminResponse.json(), profileResponse.json()]);
+    const isAdmin = Array.isArray(adminRows) && adminRows.length > 0;
+    const profile = Array.isArray(profileRows) ? profileRows[0] : null;
+
+    if (!isAdmin) {
+      if (!profile || profile.status !== "approved") {
+        return respond({ error: "حسابك لم يتم تفعيله بعد. اشترك أو انتظر موافقة الإدارة." }, 403);
+      }
+
+      const entitlementResponse = await fetch(
+        rest + "/khotti_entitlements?user_id=eq." + encodeURIComponent(userId) +
+          "&select=access_status,trial_ends_at,current_period_end&limit=1",
+        { headers: userHeaders },
+      );
+      if (!entitlementResponse.ok) {
+        return respond({ error: "تعذر التحقق من الاشتراك حاليًا." }, 503);
+      }
+      const entitlementRows = await entitlementResponse.json();
+      const entitlement = Array.isArray(entitlementRows) ? entitlementRows[0] : null;
+      const now = Date.now();
+      const trialValid = entitlement?.access_status === "trialing" &&
+        !!entitlement.trial_ends_at && Date.parse(entitlement.trial_ends_at) > now;
+      const paidValid = entitlement?.access_status === "active" &&
+        !!entitlement.current_period_end && Date.parse(entitlement.current_period_end) > now;
+      if (!trialValid && !paidValid) {
+        return respond({ error: "انتهت التجربة أو الاشتراك. افتح صفحة الاشتراك لتجديد الوصول." }, 403);
+      }
+    }
+  } catch (_error) {
+    return respond({ error: "تعذر التحقق من صلاحية الاشتراك حاليًا." }, 503);
   }
 
   const apiKey = Deno.env.get("GEMINI_API_KEY");
