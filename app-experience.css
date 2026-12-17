@@ -1,0 +1,74 @@
+/* App-wide experience system: consistent hierarchy, calmer screens, touch-friendly controls */
+:root{scroll-behavior:smooth}
+.main-col{max-width:100%;min-width:0}
+.tab-view{min-width:0;display:flex;flex-direction:column;gap:12px}
+.tab-view>.card,.tab-view>.lw-card{margin:0}
+.tab-view:not(#tab-home):not(#tab-lectures)::before{display:block;margin:2px 2px 1px;font-size:1.12rem;font-weight:850;line-height:1.4;color:var(--ink)}
+#tab-tasks::before{content:"مهامك وخطتك اليومية"}
+#tab-pomo::before{content:"جلسة تركيز"}
+#tab-timetable::before{content:"جدولك الأسبوعي"}
+#tab-calendar::before{content:"تقويمك"}
+#tab-plan::before{content:"ملفك الدراسي"}
+#tab-tools::before{content:"أدوات المذاكرة"}
+#tab-settings::before{content:"خصص خطتي"}
+.tab-view:not(#tab-home):not(#tab-lectures)::after{display:block;margin:-8px 2px 2px;font-size:.76rem;line-height:1.7;color:var(--mut)}
+#tab-tasks::after{content:"رتّب اللي عليك، تابع المتأخر، واشتغل خطوة بخطوة."}
+#tab-pomo::after{content:"ابدأ جلسة واحدة، وخد راحتك بين الجلسات."}
+#tab-timetable::after{content:"كل حصصك ومواعيدك في مكان واحد."}
+#tab-calendar::after{content:"اختار يوم وشوف المهام المرتبطة بيه."}
+#tab-plan::after{content:"بياناتك الدراسية ومتابعة تقدمك وحساباتك."}
+#tab-tools::after{content:"اختار الأداة وقت ما تحتاجها؛ مش لازم تستخدم كل حاجة مرة واحدة."}
+#tab-settings::after{content:"المظهر، النسخ الاحتياطي، وتفضيلات استخدامك."}
+.card{border-radius:var(--app-card-radius,17px);padding:clamp(13px,2.2vw,18px);box-shadow:0 5px 22px rgba(0,0,0,.055)}
+.card-title{line-height:1.55}
+button,.btn,.nav-item,.bnav-btn,.simple-tool{touch-action:manipulation}
+button:focus-visible,[role="button"]:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+input,select,textarea{min-height:42px}
+textarea{resize:vertical}
+.top-bar{align-items:center}
+.top-actions{justify-content:flex-end}
+.simple-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.simple-tool{min-height:132px;justify-content:flex-start}
+#tab-tools .tools-welcome{margin:0;border-radius:20px}
+#tab-tools .simple-panel{margin:0}
+#tab-tools .ai-agent-card{border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+#tab-tools .ai-chat-log{max-height:340px;overflow:auto;overscroll-behavior:contain}
+#tab-lectures .lw-hero{background:radial-gradient(circle at 85% 0%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 48%),linear-gradient(145deg,var(--card2),var(--card));border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow)}
+#tab-lectures .lw-hero .lw-muted,#tab-lectures .lw-hero p,#tab-lectures .lw-hero small{color:var(--mut)}
+#tab-lectures .lw-card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+#tab-lectures .lw-field{color:var(--ink)}
+#tab-lectures .lw-field input,#tab-lectures .lw-field select,#tab-lectures textarea{background:var(--card2);color:var(--ink);border-color:var(--line)}
+#tab-lectures .lw-muted,#tab-lectures .lw-card small{color:var(--mut)}
+#tab-plan .card-title,#tab-settings .card-title{align-items:center}
+#tab-calendar .cal-cell{min-height:clamp(48px,8vw,68px)}
+#tab-timetable .tt-wrap{border-radius:14px;scrollbar-width:thin}
+.home-quick-add summary{cursor:pointer;list-style:none}
+.home-quick-add summary::-webkit-details-marker{display:none}
+.home-quick-add[open] summary{border-bottom:1px solid var(--line);padding-bottom:10px}
+@media(max-width:700px){
+ .main-col{padding:12px 11px 24px}
+ .top-bar{align-items:flex-start}
+ .top-actions{width:100%;justify-content:flex-start;gap:6px}
+ .top-actions .pill-btn{font-size:.72rem;padding:6px 9px;min-height:34px}
+ .simple-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .simple-tool{min-height:116px;padding:13px 11px}
+ .simple-tool b{font-size:.81rem}
+ .simple-tool small{font-size:.68rem}
+ #tab-tools .ai-agent-input{align-items:stretch}
+ #tab-calendar .cal-cell{min-height:48px;padding:4px;font-size:.7rem}
+ #tab-calendar .cal-grid{gap:3px}
+ #tab-timetable .card{padding:11px}
+}
+@media(min-width:860px){
+ .tab-view{gap:15px}
+ .main-col{padding-top:22px}
+ .top-bar{margin-bottom:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+:root[data-density="compact"] .card{padding:11px;margin-bottom:0}
+:root[data-density="spacious"] .tab-view{gap:18px}
+:root[data-density="spacious"] .card{padding:21px}
+:root[data-shape="soft"] .card,:root[data-shape="soft"] .simple-tool,:root[data-shape="soft"] .home-focus{border-radius:12px}
