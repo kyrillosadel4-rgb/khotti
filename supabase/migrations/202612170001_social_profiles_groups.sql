@@ -193,3 +193,18 @@ begin
   return new_session;
 end; $$;
 grant execute on function public.start_study_group_session(uuid,text,text,integer) to authenticated;
+
+-- Return only display names to members of the requested group; never expose phone numbers.
+create or replace function public.get_study_group_member_names(target_group uuid)
+returns table(user_id uuid, display_name text)
+language plpgsql stable security definer set search_path=public
+as $$
+begin
+  if auth.uid() is null or not public.is_study_group_member(target_group) then raise exception 'غير مصرح'; end if;
+  return query
+    select p.id, coalesce(nullif(p.name,''),'طالب')
+    from public.study_group_members gm
+    join public.profiles p on p.id=gm.user_id
+    where gm.group_id=target_group;
+end; $$;
+grant execute on function public.get_study_group_member_names(uuid) to authenticated;
