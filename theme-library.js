@@ -1,0 +1,83 @@
+/* Khotti Theme Library: live preview + explicit save */
+(()=>{
+ "use strict";
+ const root=document.documentElement;
+ const presets=[
+  {id:"midnight",name:"Midnight",desc:"ليلي بنفسجي هادئ",mode:"dark",colors:["#0b1020","#131b2e","#8b82ff"]},
+  {id:"paper",name:"Paper",desc:"فاتح ونظيف",mode:"light",colors:["#f6f7fb","#ffffff","#5b62d6"]},
+  {id:"ocean",name:"Ocean",desc:"أزرق بحري منعش",mode:"dark",colors:["#071923","#0d2634","#22c6c9"]},
+  {id:"forest",name:"Forest",desc:"أخضر طبيعي",mode:"dark",colors:["#101b17","#192820","#76c893"]},
+  {id:"rose",name:"Rose",desc:"وردي دافئ",mode:"dark",colors:["#21151e","#2d1d2a","#f08ab7"]},
+  {id:"sand",name:"Sand",desc:"بيج دافئ ومريح",mode:"light",colors:["#f4efe5","#fffaf0","#ad7544"]},
+  {id:"glass",name:"Glass",desc:"زجاجي وتقني",mode:"dark",colors:["#101426","#283151","#a78bfa"]}
+ ];
+ const defaults={themeId:"midnight",density:"comfortable",shape:"round",motion:"balanced"};
+ let saved={...defaults},draft={...defaults};
+ const card=document.getElementById("themeLibraryCard");
+ if(!card)return;
+ const $=id=>document.getElementById(id);
+ const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function readSaved(){
+  const a=window.cfg&&cfg.appearance;
+  if(a&&typeof a==="object")saved={...defaults,...a};
+  else if(window.cfg&&cfg.theme==="light")saved.themeId="paper";
+  else saved={...defaults};
+  draft={...saved};
+ }
+ function apply(a){
+  const p=presets.find(x=>x.id===a.themeId)||presets[0];
+  root.dataset.themePreset=p.id;
+  root.dataset.theme=p.mode;
+  root.dataset.density=a.density||"comfortable";
+  root.dataset.shape=a.shape||"round";
+  root.dataset.motion=a.motion||"balanced";
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=p.colors[0];
+  const themeBtn=$("themeb");
+  if(themeBtn){themeBtn.textContent=p.mode==="dark"?"☀️":"🌙";themeBtn.title="فتح مكتبة المظاهر"}
+  document.querySelectorAll("iframe").forEach(frame=>{
+   try{frame.contentWindow.postMessage({type:"KHOTTI_APPEARANCE",appearance:a,preset:p},location.origin)}catch(e){}
+  });
+ }
+ function render(){
+  const grid=$("themeChoices");
+  grid.innerHTML=presets.map(p=>'<button type="button" class="theme-choice" data-theme-choice="'+p.id+'" aria-pressed="'+(draft.themeId===p.id)+'"><div class="theme-swatch" style="background:'+p.colors[0]+'"><span style="background:'+p.colors[1]+'"></span><span style="background:'+p.colors[2]+'"></span><span style="background:'+p.colors[1]+'"></span></div><b>'+escape(p.name)+'</b><small>'+escape(p.desc)+'</small></button>').join("");
+  grid.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",()=>{
+   draft.themeId=b.dataset.themeChoice;apply(draft);render();
+  }));
+  $("themeDensity").value=draft.density;
+  $("themeShape").value=draft.shape;
+  $("themeMotion").value=draft.motion;
+  $("themeStatus").textContent=draft.themeId===saved.themeId&&draft.density===saved.density&&draft.shape===saved.shape&&draft.motion===saved.motion?"المظهر المحفوظ حاليًا":"معاينة غير محفوظة — جرّب الشكل قبل اعتماده";
+ }
+ function previewChange(){
+  draft.density=$("themeDensity").value;
+  draft.shape=$("themeShape").value;
+  draft.motion=$("themeMotion").value;
+  apply(draft);render();
+ }
+ $("themeDensity").addEventListener("change",previewChange);
+ $("themeShape").addEventListener("change",previewChange);
+ $("themeMotion").addEventListener("change",previewChange);
+ $("themeSave").addEventListener("click",()=>{
+  saved={...draft};
+  if(window.cfg){cfg.appearance={...saved};cfg.theme=presets.find(p=>p.id===saved.themeId)?.mode||"dark";if(typeof saveLocal==="function")saveLocal();}
+  apply(saved);render();
+  if(typeof showToast==="function")showToast("تم حفظ مظهرك وتطبيقه على خطتي ✓");
+ });
+ $("themeCancel").addEventListener("click",()=>{
+  draft={...saved};apply(saved);render();
+  if(typeof showToast==="function")showToast("تم إلغاء المعاينة");
+ });
+ $("themeReset").addEventListener("click",()=>{
+  draft={...defaults};apply(draft);render();
+ });
+ function openLibrary(){
+  if(typeof switchTab==="function")switchTab("settings");
+  setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"start"}),40);
+ }
+ if($("themeb"))$("themeb").onclick=openLibrary;
+ readSaved();apply(saved);render();
+ window.khottiAppearance={open:openLibrary,apply,refresh:()=>{readSaved();apply(saved);render()}};
+ window.applyTheme=()=>apply(saved);
+})();
