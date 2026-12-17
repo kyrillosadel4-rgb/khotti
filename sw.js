@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-17-themes-v1';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-navigation-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -16,7 +16,9 @@ const ASSETS = [
   './feedback.css',
   './feedback.js',
   './theme-library.css',
-  './theme-library.js'
+  './theme-library.js',
+  './navigation-refresh.css',
+  './navigation-refresh.js'
 ];
 
 self.addEventListener('install', (event) => {
