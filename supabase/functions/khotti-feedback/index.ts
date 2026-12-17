@@ -12,9 +12,6 @@ const corsHeadersFor = (origin: string) => ({
 const json = (body: unknown, status = 200, origin = "") =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeadersFor(origin), "Content-Type": "application/json" } });
 
-// Per-isolate throttling is a secondary guard; authentication is the primary boundary.
-const recentSubmissions = new Map<string, number[]>();
-
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") || "";
   const respond = (body: unknown, status = 200) => json(body, status, origin);
@@ -43,7 +40,6 @@ Deno.serve(async (req) => {
   if (!accessToken) return respond({ error: "سجّل دخولك الأول لإرسال الملاحظات." }, 401);
   if (!supabaseUrl || !supabaseAnonKey) return respond({ error: "إعدادات التحقق من الحساب غير مكتملة." }, 503);
 
-  let userId: string;
   try {
     const authResponse = await fetch(supabaseUrl.replace(/\/+$/, "") + "/auth/v1/user", {
       headers: { "Authorization": "Bearer " + accessToken, "apikey": supabaseAnonKey },
@@ -51,14 +47,9 @@ Deno.serve(async (req) => {
     if (!authResponse.ok) return respond({ error: "جلسة الدخول غير صالحة أو انتهت. سجّل دخولك مرة أخرى." }, 401);
     const user = await authResponse.json();
     if (!user?.id) return respond({ error: "تعذر التحقق من الحساب." }, 401);
-    userId = String(user.id);
   } catch (_error) {
     return respond({ error: "تعذر التحقق من جلسة الدخول حاليًا." }, 503);
   }
-
-  const now = Date.now();
-  const recent = (recentSubmissions.get(userId) || []).filter((time) => now - time < 10 * 60 * 1000);
-  if (recent.length >= 3) return respond({ error: "تم استلام عدة رسائل من حسابك مؤخرًا. حاول مرة أخرى بعد قليل." }, 429);
 
   const token = Deno.env.get("KHOTTI_FEEDBACK_TOKEN");
   if (!token) return respond({ error: "صندوق استقبال الرسائل لم يتم تفعيله بعد. راجع إعدادات GitHub Actions Secrets." }, 503);
@@ -101,6 +92,28 @@ Deno.serve(async (req) => {
       "تم إنشاء هذه التذكرة تلقائيًا من نموذج Feedback داخل تطبيق خطتي.",
     ].join("\n");
 
+    // Enforce a durable per-account limit in Postgres; Edge isolates may restart or scale horizontally.
+    const quotaResponse = await fetch(supabaseUrl.replace(/\/+$/, "") + "/rest/v1/rpc/consume_khotti_feedback_quota", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + accessToken,
+        "apikey": supabaseAnonKey,
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!quotaResponse.ok) {
+      console.error("Feedback quota RPC failed:", quotaResponse.status);
+      return respond({ error: "تعذر التحقق من حد إرسال الرسائل حاليًا. حاول بعد قليل." }, 503);
+    }
+    const quotaPayload = await quotaResponse.json().catch(() => null);
+    const quota = Array.isArray(quotaPayload) ? quotaPayload[0] : quotaPayload;
+    if (quota?.allowed !== true) {
+      const retry = Math.max(1, Number(quota?.retry_after_seconds) || 1);
+      return respond({ error: "تم استلام عدة رسائل من حسابك مؤخرًا. حاول مرة أخرى بعد " + retry + " ثانية." }, 429);
+    }
+
     const response = await fetch("https://api.github.com/repos/kyrillosadel4-rgb/khotti/issues", {
       method: "POST",
       headers: {
@@ -122,8 +135,6 @@ Deno.serve(async (req) => {
       }, 502);
     }
 
-    recent.push(now);
-    recentSubmissions.set(userId, recent);
     return respond({ ok: true, issue: result.number, url: result.html_url });
   } catch (error) {
     console.error("Feedback handler error:", error);
