@@ -19,13 +19,15 @@ jobs:
       - name: Create source archive
         run: |
           mkdir -p handoff
-          zip -r handoff/Khotti-Source-for-Claude.zip . \
+          zip -r "$RUNNER_TEMP/Khotti-Source-for-Claude.zip" . \
             -x ".git/*" \
                "node_modules/*" \
                "dist/*" \
+               "handoff/*" \
                "android/.gradle/*" \
                "android/app/build/*" \
                "**/.DS_Store"
+          cp "$RUNNER_TEMP/Khotti-Source-for-Claude.zip" handoff/
           cat > handoff/START-HERE.txt <<'EOF'
           KHOTTI — SOURCE PROJECT HANDOFF
 
