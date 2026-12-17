@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'khotti-cache-';
-const CACHE_NAME = 'khotti-cache-v2026-12-17-cosmic-redesign-v7';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-performance-v8';
 const APP_SCOPE = self.registration.scope;
 const ASSETS = [
   './',
@@ -26,7 +26,8 @@ const ASSETS = [
   './visual-overhaul.css',
   './focus-rewards.css',
   './social-community.js',
-  './social-community.css'
+  './social-community.css',
+  './performance.css'
 ];
 
 self.addEventListener('install', (event) => {
