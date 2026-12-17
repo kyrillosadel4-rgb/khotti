@@ -2124,7 +2124,19 @@ async function check(){
     if(p.error||a.error){view("login","تعذر التحقق من الحساب، جرّب تسجيل الدخول تاني.");return}
     isAdmin=!!a.data;
     const st=p.data&&p.data.status;
-    if(isAdmin||st==="approved"){localStorage.setItem("khotti_ok",id);return enter()}
+    if(isAdmin){if($("gDemo"))$("gDemo").hidden=true;localStorage.setItem("khotti_ok",id);return enter()}
+    if(st==="approved"){
+      const trial=await sb.rpc("start_khotti_trial");
+      if(trial.error){return view("login","تعذر التحقق من التجربة أو الاشتراك. حدّث التطبيق أو تواصل مع الإدارة.")}
+      const entitlement=Array.isArray(trial.data)?trial.data[0]:trial.data;
+      const access=entitlement&&entitlement.access_status;
+      if(access==="trialing"||access==="active"){
+        if($("gDemo"))$("gDemo").hidden=true;
+        localStorage.setItem("khotti_ok",id);return enter();
+      }
+      if($("gDemo"))$("gDemo").hidden=true;
+      return view("home","انتهت التجربة أو لا يوجد اشتراك نشط. افتح زر الاشتراك والدفع لإرسال طلب التفعيل.");
+    }
     if(st==="suspended"){return view("login","الحساب موقوف مؤقتًا. تواصل مع الإدارة للمساعدة.")}
     if(st==="rejected"){return view("login","تم رفض الطلب السابق. تواصل مع الإدارة أو جرّب بحساب آخر.")}
     return view("wait","طلبك قيد المراجعة، استنى موافقة الأدمن.");
