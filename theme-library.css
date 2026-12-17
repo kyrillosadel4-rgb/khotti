@@ -82,3 +82,13 @@
 #themeLibraryCard .preview-task{box-shadow:0 5px 16px color-mix(in srgb,var(--acc) 10%,transparent)}
 #themeLibraryCard .preview-task b{color:var(--acc)}
 #themeLibraryCard .theme-choice:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+#themeLibraryCard #themeStatus[data-state="saved"]{color:var(--acc);font-weight:700}
+#themeLibraryCard #themeStatus[data-state="preview"]{color:var(--warn);font-weight:700}
+#themeLibraryCard .preview-top{gap:8px;flex-wrap:wrap}
+#themeLibraryCard .preview-top b{color:var(--acc)}
+#themeLibraryCard .theme-choice[aria-pressed="true"] b::after{content:" · مختار";color:var(--acc);font-size:.68rem}
+#themeLibraryCard .theme-accent-control{padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+#themeLibraryCard #themeAccent{max-width:72px}
+#themeLibraryCard .theme-actions button{min-height:42px}
+@media(max-width:360px){#themeLibraryCard .appearance-controls{grid-template-columns:1fr}}
