@@ -1038,7 +1038,19 @@ let toastTm=null;
 function showToast(t){const el=$("toast");if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>el.hidden=true,2800)}
 const say=t=>{const el=$("msg");if(el)el.textContent=t};
 
-function saveLocal(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({tasks,cfg,ts:Date.now()}))}catch(e){}}
+let storageWarningShown=false;
+function saveLocal(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({tasks,cfg,ts:Date.now()}));
+    return true;
+  }catch(e){
+    if(!storageWarningShown){
+      storageWarningShown=true;
+      if(typeof showToast==="function")showToast("تعذر حفظ التغييرات على هذا الجهاز. صدّر نسخة احتياطية من الإعدادات ووفّر مساحة تخزين.");
+    }
+    return false;
+  }
+}
 function loadLocal(){
   try{
     const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem("khotti");
