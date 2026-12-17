@@ -26,6 +26,15 @@ body{background:var(--bg);color:var(--ink)}
 .tab.active{background:var(--green);color:var(--bg);border-color:var(--green)}
 .output{background:var(--bg);border-color:var(--line);color:var(--ink)}
 
+
+/* Shared appearance controls from the main Khotti theme library */
+:root[data-density="compact"] .card{padding:10px}
+:root[data-density="compact"] .key{min-height:38px;padding:7px}
+:root[data-density="spacious"] .card{padding:20px}
+:root[data-density="spacious"] .key{min-height:54px;padding:13px}
+:root[data-shape="round"] .card,:root[data-shape="round"] .screen,:root[data-shape="round"] .key,:root[data-shape="round"] .output,:root[data-shape="round"] .field{border-radius:22px}
+:root[data-shape="soft"] .card,:root[data-shape="soft"] .screen,:root[data-shape="soft"] .key,:root[data-shape="soft"] .output,:root[data-shape="soft"] .field{border-radius:10px}
+:root[data-motion="calm"] *,:root[data-motion="calm"] *::before,:root[data-motion="calm"] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjs@14.0.1/lib/browser/math.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js"></script>
@@ -122,6 +131,7 @@ renderHistory();out("varsOut",JSON.stringify(vars));
  function apply(a){
   const p=palettes[a?.themeId]||palettes.midnight, r=document.documentElement;
   r.dataset.themePreset=a?.themeId||"midnight";r.dataset.theme=p.mode;
+  r.dataset.density=a?.density||"comfortable";r.dataset.shape=a?.shape||"round";r.dataset.motion=a?.motion||"balanced";
   Object.entries({bg:p.bg,panel:p.panel,panel2:p.panel2,line:p.line,ink:p.ink,mut:p.mut,green:p.acc,blue:p.blue,red:p.red}).forEach(([k,v])=>r.style.setProperty("--"+k,v));
  }
  try{const raw=JSON.parse(localStorage.getItem("khotti_v2")||"{}");apply(raw.cfg?.appearance||{themeId:raw.cfg?.theme==="light"?"paper":"midnight"})}catch(e){apply({themeId:"midnight"})}
