@@ -33,27 +33,7 @@ jobs:
   build:
     name: Build installable debug APK and signed release APK when signing is configured
     runs-on: ubuntu-latest
-    env:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
-      - name: Check Android release signing configuration
-        id: signing
-        shell: bash
-        run: |
-          set -euo pipefail
-          missing=0
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEY_ALIAS ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD; do
-            if [[ -z "${!name:-}" ]]; then missing=1; fi
-          done
-          if [[ "$missing" -eq 0 ]]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Release APK signing is not configured; the installable debug APK will still be built."
-          fi
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -81,16 +61,8 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Install packaging dependencies and refresh lockfile
-        run: bun install
-
-      - name: Upload generated lockfile for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: khotti-generated-bun-lock
-          path: bun.lock
-          if-no-files-found: error
-          retention-days: 1
+      - name: Install locked packaging dependencies
+        run: bun install --frozen-lockfile
 
       - name: Prepare web app bundle
         shell: bash
@@ -117,7 +89,7 @@ jobs:
 
       - name: Build APKs
         working-directory: android
-        run: ./gradlew assembleDebug assembleRelease
+        run: ./gradlew assembleDebug
 
       - name: Verify and prepare install package
         shell: bash
@@ -147,44 +119,6 @@ jobs:
           إذا رفض Android تثبيت تحديث فوق نسخة أقدم، احذف النسخة القديمة ثم ثبّت الجديدة.
           لا تحذف النسخة القديمة قبل التأكد من مزامنة بيانات حسابك.
           EOF
-
-      - name: Sign release APK
-        if: steps.signing.outputs.ready == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          KEYSTORE="$RUNNER_TEMP/khotti-release-key.jks"
-          trap 'rm -f "$KEYSTORE"' EXIT
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
-          test -s "$KEYSTORE"
-          keytool -list -keystore "$KEYSTORE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
-          UNSIGNED="android/app/build/outputs/apk/release/app-release-unsigned.apk"
-          test -s "$UNSIGNED"
-          mkdir -p artifacts/release
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \\
-            --ks "$KEYSTORE" --ks-key-alias "$ANDROID_KEY_ALIAS" \\
-            --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" \\
-            --key-pass "pass:$ANDROID_KEY_PASSWORD" \\
-            --out artifacts/release/Khotti-release.apk "$UNSIGNED"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose artifacts/release/Khotti-release.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging artifacts/release/Khotti-release.apk | grep -F "package: name='com.khotti.study'"
-          sha256sum artifacts/release/Khotti-release.apk | tee artifacts/release/SHA256SUMS.txt
-          cat > artifacts/release/INSTALL.txt <<'EOF'
-          خطتي — Android Release APK
-          النسخة موقّعة بمفتاح التطبيق الدائم، ويمكن تثبيت تحديثاتها بنفس المفتاح.
-          احتفظ بنسخة احتياطية آمنة من ملف المفتاح وكلمات مروره. لا تفقدها ولا تشاركها.
-          معرّف التطبيق: com.khotti.study
-          EOF
-
-      - name: Upload signed release APK
-        if: steps.signing.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: khotti-android-release-apk
-          path: artifacts/release/
-          if-no-files-found: error
-          retention-days: 30
 
       - name: Upload install package
         uses: actions/upload-artifact@v4
