@@ -1257,9 +1257,61 @@ function showToast(t){const el=$("toast");if(!el)return;el.textContent=t;el.hidd
 const say=t=>{const el=$("msg");if(el)el.textContent=t};
 
 let storageWarningShown=false;
+let cloudSyncReady=false,cloudSyncTimer=null,cloudSyncBusy=false;
+function scheduleCloudSync(){
+  if(!cloudSyncReady||!window.khottiSupabase||!window.khottiUserId)return;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer=setTimeout(()=>{void pushCloudState()},900);
+}
+async function pushCloudState(){
+  if(!cloudSyncReady||cloudSyncBusy||!window.khottiSupabase||!window.khottiUserId)return;
+  const payload={schemaVersion:1,tasks,cfg};
+  const encoded=JSON.stringify(payload);
+  if(new TextEncoder().encode(encoded).length>1800000){
+    showToast("حجم بياناتك كبير للمزامنة السحابية. صدّر نسخة JSON وقلّل الصور المحفوظة.");
+    return;
+  }
+  cloudSyncBusy=true;
+  try{
+    const {error}=await window.khottiSupabase.from("khotti_user_app_state").upsert({
+      user_id:window.khottiUserId,payload,client_saved_at:new Date().toISOString(),updated_at:new Date().toISOString()
+    },{onConflict:"user_id"});
+    if(error)throw error;
+  }catch(error){
+    console.warn("Khotti cloud sync failed",error);
+    if(navigator.onLine)showToast("تعذر تحديث النسخة السحابية الآن؛ بياناتك المحلية ما زالت محفوظة.");
+  }finally{cloudSyncBusy=false}
+}
+async function restoreCloudState(userId){
+  cloudSyncReady=false;
+  try{
+    const {data,error}=await window.khottiSupabase.from("khotti_user_app_state")
+      .select("payload,client_saved_at").eq("user_id",userId).maybeSingle();
+    if(error)throw error;
+    let local={tasks,cfg,ts:0};
+    try{local=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null")||local}catch(_e){}
+    const cloudTime=data?.client_saved_at?Date.parse(data.client_saved_at):0;
+    const localTime=Number(local.ts)||0;
+    if(data?.payload&&typeof data.payload==="object"&&cloudTime>localTime){
+      tasks=Array.isArray(data.payload.tasks)?data.payload.tasks:[];
+      if(data.payload.cfg&&typeof data.payload.cfg==="object")cfg={...cfg,...data.payload.cfg};
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({tasks,cfg,ts:cloudTime}));
+      applyTheme();render();toolRenderAll();
+      showToast("تم استرجاع أحدث نسخة من السحابة ✓");
+    }else if(localTime>0){
+      await pushCloudState();
+    }
+  }catch(error){
+    console.warn("Khotti cloud restore failed",error);
+    showToast("المزامنة السحابية غير متاحة مؤقتًا؛ هنكمل بالحفظ المحلي.");
+  }finally{cloudSyncReady=true}
+}
+window.addEventListener("online",scheduleCloudSync);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")void pushCloudState()});
 function saveLocal(){
   try{
     localStorage.setItem(STORAGE_KEY,JSON.stringify({tasks,cfg,ts:Date.now()}));
+    scheduleCloudSync();
     return true;
   }catch(e){
     if(!storageWarningShown){
@@ -2127,12 +2179,12 @@ async function check(){
   try{
     const {data:{session}}=await sb.auth.getSession();
     if(!session){view("login");return}
-    const id=session.user.id;window.khottiUserMeta=session.user.user_metadata||{};cfg.gender=window.khottiUserMeta.gender==="female"?"female":"male";cfg.learningLevel=["beginner","intermediate","advanced"].includes(window.khottiUserMeta.learning_level)?window.khottiUserMeta.learning_level:"intermediate";saveLocal();applyAudienceCopy();
+    const id=session.user.id;window.khottiUserId=id;window.khottiUserMeta=session.user.user_metadata||{};cfg.gender=window.khottiUserMeta.gender==="female"?"female":"male";cfg.learningLevel=["beginner","intermediate","advanced"].includes(window.khottiUserMeta.learning_level)?window.khottiUserMeta.learning_level:"intermediate";saveLocal();applyAudienceCopy();
     const [p,a]=await Promise.all(["profiles","admins"].map(t=>sb.from(t).select("*").eq("id",id).maybeSingle()));
     if(p.error||a.error){view("login","تعذر التحقق من الحساب، جرّب تسجيل الدخول تاني.");return}
     isAdmin=!!a.data;
     const st=p.data&&p.data.status;
-    if(isAdmin){if($("gDemo"))$("gDemo").hidden=true;localStorage.setItem("khotti_ok",id);return enter()}
+    if(isAdmin){if($("gDemo"))$("gDemo").hidden=true;localStorage.setItem("khotti_ok",id);await restoreCloudState(id);return enter()}
     if(st==="approved"){
       const trial=await sb.rpc("start_khotti_trial");
       if(trial.error){return view("login","تعذر التحقق من التجربة أو الاشتراك. حدّث التطبيق أو تواصل مع الإدارة.")}
@@ -2140,7 +2192,7 @@ async function check(){
       const access=entitlement&&entitlement.access_status;
       if(access==="trialing"||access==="active"){
         if($("gDemo"))$("gDemo").hidden=true;
-        localStorage.setItem("khotti_ok",id);return enter();
+        localStorage.setItem("khotti_ok",id);await restoreCloudState(id);return enter();
       }
       if($("gDemo"))$("gDemo").hidden=true;
       return view("home","انتهت التجربة أو لا يوجد اشتراك نشط. افتح زر الاشتراك والدفع لإرسال طلب التفعيل.");
@@ -2487,7 +2539,7 @@ draw();
  const log=$ai("khottiAiLog"), input=$ai("khottiAiInput"), send=$ai("khottiAiSend"), status=$ai("khottiAiStatus"), actionBox=$ai("khottiAiAction");
  if(!log||!input||!send||!status||!actionBox)return;
  const endpoint="https://brgxtciiizvcuawcveeu.supabase.co/functions/v1/khotti-ai";
- let pending=null,busy=false;
+ let pending=null,busy=false,conversation=[];
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function line(text,who="assistant"){const d=document.createElement("div");d.className="ai-msg"+(who==="user"?" user":"");d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight}
  function setStatus(t){status.textContent=t}
@@ -2528,14 +2580,14 @@ draw();
    const message=input.value.trim();if(!message||busy)return;
    const client=window.khottiSupabase;
    if(!client){line("خدمة الحسابات مش جاهزة في التطبيق.","assistant");return}
-   busy=true;send.disabled=true;line(message,"user");input.value="";setStatus("المساعد بيفكر…");
+   busy=true;send.disabled=true;line(message,"user");conversation.push({role:"user",text:message});input.value="";setStatus("المساعد بيفكر…");
    try{
      const {data:{session}}=await client.auth.getSession();
      if(!session?.access_token)throw new Error("LOGIN_REQUIRED");
-     const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":"sb_publishable_figMXHyybCTUelWU876jXg_Smn_VMh1"},body:JSON.stringify({message,tasks:taskContext(),profile:{stage:cfg.stage,track:cfg.track,dream:cfg.dream,gender:cfg.gender||"male",learning_level:cfg.learningLevel||"intermediate"}})});
+     const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":"sb_publishable_figMXHyybCTUelWU876jXg_Smn_VMh1"},body:JSON.stringify({message,history:conversation.slice(0,-1).slice(-8),tasks:taskContext(),profile:{stage:cfg.stage,track:cfg.track,dream:cfg.dream,gender:cfg.gender||"male",learning_level:cfg.learningLevel||"intermediate"}})});
      const data=await response.json().catch(()=>({}));
      if(!response.ok)throw new Error(data.error||"تعذر الاتصال بخدمة المساعد.");
-     line(data.reply||"وصلتني رسالتك.","assistant");
+     const assistantReply=data.reply||"وصلتني رسالتك.";line(assistantReply,"assistant");conversation.push({role:"model",text:assistantReply});if(conversation.length>12)conversation=conversation.slice(-12);
      if(data.action)preview(data.action);
      setStatus("متصل");
    }catch(e){
