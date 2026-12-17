@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khotti-cache-v2026-12-17-experience-v1';
+const CACHE_NAME = 'khotti-cache-v2026-12-17-experience-v2';
 const ASSETS = [
   './',
   './index.html',
