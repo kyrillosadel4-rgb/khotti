@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
 
     const category = String(body.category || "أخرى").trim().slice(0, 40);
     const message = String(body.message || "").trim();
-    const contact = String(body.contact || "").trim().slice(0, 120);
+
     if (message.length < 5 || message.length > 1500) {
       return respond({ error: "الرسالة لازم تكون بين 5 و1500 حرف." }, 400);
     }
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
       return respond({ error: "نوع الرسالة غير صالح." }, 400);
     }
 
-    const title = ("[Feedback] " + category + " — " + message.replace(/\s+/g, " ").slice(0, 65)).slice(0, 110);
+    const safeMessage = message\n      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[بريد محذوف]")\n      .replace(/(?:\\+?20|0)?1[0125](?:[\\s-]?\\d){8}/g, "[رقم محذوف]");\n    const title = ("[Feedback] " + category + " — " + safeMessage.replace(/\\s+/g, " ").slice(0, 65)).slice(0, 110);
     const issueBody = [
       "## رسالة جديدة من تطبيق خطتي", "",
       "**النوع:** " + category,
