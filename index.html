@@ -415,6 +415,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
         </div>
       </div>
 
+      <section class="card reward-card" id="rewardCard" aria-live="polite">
+        <div class="reward-head"><div><div class="reward-kicker">🏆 رحلتك بتتقدم</div><h3>رصيد إنجازاتك</h3></div><div class="reward-level" id="rewardLevel">المستوى 1</div></div>
+        <div class="reward-score"><strong id="rewardPoints">0</strong><span>نقطة إنجاز</span><span class="reward-sep">·</span><span id="rewardDone">0 مهمة مكتملة</span></div>
+        <div class="reward-progress"><i id="rewardBar"></i></div><div class="reward-next" id="rewardNext">أول مكافأة عند 50 نقطة — كل مهمة مقفولة بتقرّبك.</div><div class="reward-badges" id="rewardBadges"></div>
+      </section>
+
       <details class="card home-quick-add">
         <summary class="card-title"><span>＋ إضافة مهمة سريعة</span><span class="sm">اختياري</span></summary>
         <div class="home-quick-add-fields">
@@ -935,10 +941,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
   <div class="df-wrap">
     <div id="dfSetup">
       <div class="card">
-        <div class="card-title"><span>⛔ وضع العزل الكامل</span><button class="btn sm gh" id="dfCloseSetup" type="button">إغلاق ×</button></div>
-        <p class="sm" style="margin:0 0 10px">اقفل كل حاجة وركز في مهامك فقط — الشاشة مش هتتفتح غير لما الوقت يخلص والمهام تتعلم ✓.</p>
-        <label class="df-prep"><input type="checkbox"> <span>شغّلت وضع <b>عدم الإزعاج (DND)</b> أو <b>الطيران</b> على الموبايل</span></label>
-        <label class="df-prep"><input type="checkbox"> <span>قفلت إشعارات السوشيال ميديا</span></label>
+        <div class="card-title"><span>🎯 وضع الانغماس</span><button class="btn sm gh" id="dfCloseSetup" type="button">إغلاق ×</button></div>
+        <p class="sm" style="margin:0 0 10px">هنحوّل خطتي لشاشة تركيز هادئة ونخفي التنقلات والمشتتات داخل التطبيق. تقدر تنهي الجلسة في أي وقت، والتطبيق مش بيقفل باقي برامج الموبايل.</p>
+        <label class="df-prep"><input type="checkbox"> <span>فعّلت <b>وضع التركيز (Focus Mode)</b> من إعدادات أندرويد للتطبيقات المشتتة</span></label>
+        <label class="df-prep"><input type="checkbox"> <span>فعّلت عدم الإزعاج لو محتاج هدوء الإشعارات</span></label>
         <div class="sm" style="margin-top:10px">مدة العزل (بالدقائق):</div>
         <div class="df-pills" id="dfPills">
           <button type="button" class="df-pill" data-m="25">25 د</button>
@@ -950,27 +956,21 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
         <div class="sm" id="dfPickCount"></div>
         <div class="row" style="margin:6px 0"><button type="button" class="btn sm gh" id="dfAll">اختار الكل</button><button type="button" class="btn sm gh" id="dfNone">امسح الاختيار</button></div>
         <ol class="tlist" id="dfPreviewList" style="max-height:260px;overflow-y:auto;margin-bottom:12px"></ol>
-        <button type="button" class="btn" id="dfStartBtn" style="width:100%;padding:12px">🔒 ابدأ العزل واقفل الشاشة الآن</button>
+        <button type="button" class="btn" id="dfStartBtn" style="width:100%;padding:12px">ابدأ جلسة الانغماس</button>
       </div>
     </div>
     <div id="dfLocked" hidden>
       <div class="card" style="text-align:center">
-        <span class="pill-badge" style="background:rgba(239,68,68,.15);color:#ef4444;border-color:rgba(239,68,68,.4)">⛔ وضع التركيز العميق مفعّل</span>
+        <span class="pill-badge" style="background:rgba(239,68,68,.15);color:#ef4444;border-color:rgba(239,68,68,.4)">🎯 جلسة الانغماس شغالة</span>
         <div class="df-clock" id="dfClock">45:00</div>
-        <div class="sm" id="dfStatus">كمّل مهامك عشان يتفك القفل!</div>
+        <div class="sm" id="dfStatus">تابع المهمة بهدوء — خروج الجلسة متاح دائمًا.</div>
         <div class="bar"><i id="dfBar"></i></div>
       </div>
       <div class="card">
         <div class="card-title"><span>المهام المطلوبة:</span></div>
         <ol class="tlist" id="dfLockList"></ol>
         <div id="dfUnlockBox" hidden style="margin-top:12px"><button type="button" class="btn" id="dfFinishBtn" style="width:100%">🎉 عاش! خلصت — افتح الشاشة</button></div>
-        <div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);text-align:center">
-          <button type="button" class="btn sm gh" id="dfEmerBtn" style="opacity:.65">طوارئ؟ إلغاء العزل</button>
-          <div id="dfEmerForm" hidden style="margin-top:8px">
-            <p class="sm" style="margin:0 0 6px">اكتب الجملة دي بالظبط للإلغاء: <b>أستسلم وألغي الجلسة</b></p>
-            <div class="row"><input type="text" id="dfEmerInp" placeholder="اكتب الجملة هنا…" style="flex:1"><button type="button" class="btn sm danger" id="dfEmerConfirm">تأكيد</button></div>
-          </div>
-        </div>
+        <div class="focus-exit"><button type="button" class="btn sm gh" id="dfEmerBtn">إنهاء الجلسة والعودة للتطبيق</button></div>
       </div>
     </div>
   </div>
@@ -1071,6 +1071,11 @@ function loadLocal(){
   if(!cfg.lessonsBySub)cfg.lessonsBySub={};
   if(!cfg.notesBySub)cfg.notesBySub={};
 }
+
+function rewardData(){if(!cfg.rewards||typeof cfg.rewards!=="object")cfg.rewards={points:0,earnedTaskIds:[],completedCount:0};if(!Array.isArray(cfg.rewards.earnedTaskIds))cfg.rewards.earnedTaskIds=[];cfg.rewards.points=Math.max(0,Number(cfg.rewards.points)||0);cfg.rewards.completedCount=Math.max(0,Number(cfg.rewards.completedCount)||0);return cfg.rewards}
+function rewardLevel(points){return Math.floor(Math.sqrt(Math.max(0,points)/100))+1}
+function awardTaskReward(task){const r=rewardData(),id=String(task?.id||"");if(!id||r.earnedTaskIds.includes(id))return false;const points=10+Math.min(10,Math.floor((Number(task.m)||0)/30));r.earnedTaskIds.push(id);if(r.earnedTaskIds.length>5000)r.earnedTaskIds=r.earnedTaskIds.slice(-5000);r.points+=points;r.completedCount++;showToast("🎉 إنجاز جديد! +"+points+" نقطة");return true}
+function renderRewards(){const box=$("rewardCard");if(!box)return;const r=rewardData(),level=rewardLevel(r.points),floor=100*Math.pow(level-1,2),next=100*Math.pow(level,2),pct=next>floor?Math.max(0,Math.min(100,(r.points-floor)/(next-floor)*100)):100;const milestones=[{p:50,n:"بداية قوية"},{p:150,n:"ملتزم"},{p:300,n:"صانع عادة"},{p:600,n:"مقاتل المنهج"},{p:1000,n:"بطل خطتي"}];$("rewardPoints").textContent=r.points.toLocaleString("ar-EG");$("rewardDone").textContent=r.completedCount.toLocaleString("ar-EG")+" مهمة مكتملة";$("rewardLevel").textContent="المستوى "+level;$("rewardBar").style.width=pct+"%";const m=milestones.find(x=>r.points<x.p);$("rewardNext").textContent=m?("المكافأة القادمة: "+m.n+" عند "+m.p+" نقطة — فاضلك "+(m.p-r.points)+"."):"وصلت لأعلى شارة حالية — كمّل وابني رصيدك!";$("rewardBadges").innerHTML=milestones.filter(x=>r.points>=x.p).map(x=>"<span class=\"reward-badge\">🏅 "+x.n+"</span>").join("")||"<span class=\"reward-empty\">أول شارة مستنياك عند 50 نقطة.</span>"}
 
 function addStudyMinutes(task, mins){
   if(!mins||mins<=0)return;
@@ -1287,7 +1292,7 @@ function startTimer(task){
     else{
       clearInterval(timer.iv);playChime();showToast("عاش! خلصت وقت المهمة 🎉");
       const t=tasks.find(x=>x.id===timer.id);
-      if(t){addStudyMinutes(t,t.m);if(!t.d)t.d=today();saveLocal()}
+      if(t){addStudyMinutes(t,t.m);if(!t.d){t.d=today();awardTaskReward(t)}saveLocal()}
       stopTimer();
     }
   },1000);
@@ -1298,7 +1303,7 @@ $("timerDone").onclick=()=>{
   if(t){
     const elapsed=Math.max(1,t.m-Math.floor(timer.sec/60));
     addStudyMinutes(t,elapsed);
-    t.d=today();saveLocal();playChime();showToast("خلصت المهمة ✓");
+    if(!t.d){t.d=today();awardTaskReward(t)}saveLocal();playChime();showToast("خلصت المهمة ✓");
   }
   stopTimer();
 };
@@ -1321,7 +1326,7 @@ function buildTaskLi(x,startMin,isDoneRow){
   const cb=li.querySelector(".chk");cb.checked=!!x.d;
   cb.onchange=()=>{
     const justCompleted=!x.d;
-    if(justCompleted){x.d=today();addStudyMinutes(x,x.m)}
+    if(justCompleted){x.d=today();addStudyMinutes(x,x.m);awardTaskReward(x)}
     else{x.d=""}
     if(x.d&&timer.id===x.id)stopTimer();
     saveLocal();render();
@@ -1357,6 +1362,7 @@ function render(){
   const todayDoneMin=tasks.filter(t=>t.d===td).reduce((a,t)=>a+t.m,0);
   const totalTrackedMin=Object.values(cfg.studyMinBySub||{}).reduce((a,v)=>a+(+v||0),0);
   const shownMin=Math.max(todayDoneMin,totalTrackedMin);
+  renderRewards();
   $("streakTxt").textContent=shownMin?`مذاكرة مسجلة: ${hm(shownMin)} 🔥`:"ابدأ يومك دلوقتي";
   $("statStudyMin").textContent=hm(shownMin);
 
@@ -1963,7 +1969,7 @@ function renderDfLock(){
     li.style.gridTemplateColumns="1fr auto";
     li.innerHTML=`<span class="lb">${t.l} (${t.m} د)</span><input type="checkbox" class="chk">`;
     const cb=li.querySelector("input");cb.checked=!!t.d;
-    cb.onchange=()=>{t.d=cb.checked?today():"";saveLocal();render();renderDfLock()};
+    cb.onchange=()=>{const wasDone=!!t.d;t.d=cb.checked?today():"";if(cb.checked&&!wasDone)awardTaskReward(t);saveLocal();render();renderDfLock()};
     ul.append(li);
   });
   checkDf();
@@ -1984,8 +1990,7 @@ function endDf(){
   $("deepFocusOverlay").hidden=true;$("dfEmerForm").hidden=true;$("dfEmerInp").value="";
 }
 if($("dfFinishBtn"))$("dfFinishBtn").onclick=()=>{showToast("عاش! تم إنهاء العزل ✓");endDf()};
-if($("dfEmerBtn"))$("dfEmerBtn").onclick=()=>{$("dfEmerForm").hidden=!$("dfEmerForm").hidden};
-if($("dfEmerConfirm"))$("dfEmerConfirm").onclick=()=>{if($("dfEmerInp").value.trim()==="أستسلم وألغي الجلسة"){showToast("تم إلغاء العزل");endDf()}else showToast("اكتب الجملة بالظبط")};
+if($("dfEmerBtn"))$("dfEmerBtn").onclick=()=>{showToast("انتهت جلسة التركيز");endDf()};
 if(dfLock.active){renderDfLock();dfIv=setInterval(checkDf,1000)}
 })();
 </script>
