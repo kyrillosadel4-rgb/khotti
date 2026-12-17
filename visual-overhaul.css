@@ -53,3 +53,17 @@ button,.btn{border-radius:13px}.btn:not(.gh){box-shadow:0 5px 14px color-mix(in 
 @media(max-width:390px){.main-col{padding-inline:9px}.top-actions .pill-btn{font-size:.67rem;padding:6px 8px}.stat-grid{gap:5px}.stat-box{padding:9px 6px}.stat-box small{font-size:.6rem}.home-focus h2{font-size:1.3rem}}
 @media(min-width:860px){.app-shell{min-height:100vh}.main-col{width:calc(100% - 248px)}.bottom-nav{display:none!important}}
 @media(prefers-reduced-motion:reduce){.tab-view{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* V2: make the refresh unmistakable on first view */
+.home-focus{position:relative;isolation:isolate;overflow:hidden}
+.home-focus h2{font-weight:900;line-height:1.18}
+.home-focus .home-focus-action,.home-focus button{font-weight:850;letter-spacing:.01em}
+.stat-box{position:relative;overflow:hidden}
+.stat-box:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--acc);opacity:.65}
+.card-title{display:flex;align-items:center;gap:9px}
+.card-title:before{content:"";width:5px;height:18px;border-radius:8px;background:var(--acc);flex:0 0 auto}
+.nav-item.active{font-weight:850}
+.top-bar{border-color:color-mix(in srgb,var(--acc) 18%,var(--line))}
+#tab-home .card,#tab-tasks .card,#tab-timetable .card,#tab-lectures .card,#tab-tools .card,#tab-calendar .card,#tab-settings .card{transition:border-color .18s,transform .18s,box-shadow .18s}
+#tab-home .card:hover,#tab-tasks .card:hover,#tab-timetable .card:hover,#tab-lectures .card:hover,#tab-tools .card:hover,#tab-calendar .card:hover,#tab-settings .card:hover{border-color:color-mix(in srgb,var(--acc) 24%,var(--line))}
+@media(min-width:860px){.home-focus{min-height:260px}.main-col{padding-top:28px}.tab-view{gap:19px}.card{padding:23px}}
