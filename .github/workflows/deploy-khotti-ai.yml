@@ -52,4 +52,4 @@ jobs:
         run: supabase functions deploy khotti-ai --project-ref "$SUPABASE_PROJECT_ID" --yes
 
       - name: Deploy Feedback inbox
-        run: supabase functions deploy khotti-feedback --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
+        run: supabase functions deploy khotti-feedback --project-ref "$SUPABASE_PROJECT_ID" --yes
