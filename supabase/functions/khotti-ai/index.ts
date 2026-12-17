@@ -189,11 +189,14 @@ Deno.serve(async (req) => {
       ] }];
       const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
         method: "POST", headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(60000),
         body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents,
           generationConfig: { temperature: 0.25, maxOutputTokens: task === "explanation" ? 7000 : 4500,
             ...(task === "quiz" || task === "review_quiz" || task === "flashcards" ? { responseMimeType: "application/json" } : {}) } })
       });
-      const result = await upstream.json();
+      let result: any;
+      try { result = await upstream.json(); }
+      catch (_error) { return respond({ error: "استجابة خدمة الذكاء الاصطناعي غير مفهومة. جرّب مرة أخرى." }, 502); }
       if (!upstream.ok) {
         const detail = result?.error?.message || "";
         if (upstream.status === 429) return respond({ error: "وصلت لحد الاستخدام الحالي في Gemini. جرّب بعد تجدد الحصة." }, 429);
