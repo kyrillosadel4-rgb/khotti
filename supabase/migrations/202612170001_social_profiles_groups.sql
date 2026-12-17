@@ -140,7 +140,9 @@ drop trigger if exists profiles_set_khotti_account_code on public.profiles;
 create trigger profiles_set_khotti_account_code before insert or update of id on public.profiles
 for each row execute function public.set_khotti_account_code();
 
--- Users can edit only their own profile fields; account status remains admin-controlled.
+-- Users can edit only safe profile fields. Account status and account code remain server/admin controlled.
+revoke update on table public.profiles from authenticated;
+grant update(name,bio,weekly_report_opt_in,weekly_report_last_sent_at) on table public.profiles to authenticated;
 drop policy if exists "users update own khotti profile" on public.profiles;
 create policy "users update own khotti profile" on public.profiles
 for update to authenticated using (id=auth.uid()) with check (id=auth.uid());
