@@ -10,8 +10,14 @@ on:
       - "supabase/functions/khotti-feedback/**"
       - "supabase/config.toml"
       - ".github/workflows/deploy-khotti-ai.yml"
+
 permissions:
   contents: read
+
+concurrency:
+  group: khotti-edge-functions
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -21,13 +27,29 @@ jobs:
       KHOTTI_FEEDBACK_TOKEN: ${{ secrets.KHOTTI_FEEDBACK_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Validate Supabase deployment credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "$SUPABASE_ACCESS_TOKEN" ]] || missing+=("SUPABASE_ACCESS_TOKEN")
+          [[ -n "$SUPABASE_PROJECT_ID" ]] || missing+=("SUPABASE_PROJECT_ID")
+          if (( ${#missing[@]} > 0 )); then
+            printf 'Missing required GitHub Actions secrets: %s\\n' "${missing[*]}"
+            exit 1
+          fi
+
       - uses: supabase/setup-cli@v1
         with:
           version: latest
+
       - name: Configure feedback inbox token
         if: env.KHOTTI_FEEDBACK_TOKEN != ''
         run: supabase secrets set KHOTTI_FEEDBACK_TOKEN="$KHOTTI_FEEDBACK_TOKEN" --project-ref "$SUPABASE_PROJECT_ID" --yes
+
       - name: Deploy Khotti AI
         run: supabase functions deploy khotti-ai --project-ref "$SUPABASE_PROJECT_ID" --yes
+
       - name: Deploy Feedback inbox
         run: supabase functions deploy khotti-feedback --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
