@@ -4,7 +4,7 @@ Deno.serve(async req=>{
 if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
 if(req.method!=="POST")return json({error:"Method not allowed"},405);
 const origin=req.headers.get("origin")||"";if(origin&&origin!=="https://kyrillosadel4-rgb.github.io")return json({error:"Origin not allowed"},403);
-const token=Deno.env.get("GITHUB_FEEDBACK_TOKEN");if(!token)return json({error:"صندوق استقبال الرسائل لم يتم تفعيله بعد. أضف GITHUB_FEEDBACK_TOKEN في GitHub Actions Secrets."},503);
+const token=Deno.env.get("KHOTTI_FEEDBACK_TOKEN");if(!token)return json({error:"صندوق استقبال الرسائل لم يتم تفعيله بعد. أضف KHOTTI_FEEDBACK_TOKEN في GitHub Actions Secrets."},503);
 try{
 const body=await req.json();if(String(body.website||"").trim())return json({ok:true});
 const category=String(body.category||"أخرى").trim().slice(0,40),message=String(body.message||"").trim(),contact=String(body.contact||"").trim().slice(0,120);
