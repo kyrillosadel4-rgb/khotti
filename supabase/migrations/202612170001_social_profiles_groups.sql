@@ -18,7 +18,7 @@ create table if not exists public.study_groups (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(name) between 2 and 48),
   description text not null default '' check (char_length(description) <= 240),
-  invite_code text not null unique default upper(substr(encode(gen_random_bytes(8), 'hex'), 1, 10)),
+  invite_code text not null unique default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10)),
   created_by uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
 );
