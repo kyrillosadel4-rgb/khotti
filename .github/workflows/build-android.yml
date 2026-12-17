@@ -14,8 +14,11 @@ on:
       - "*.svg"
       - "assets/**"
       - "package.json"
+      - "bun.lock"
+      - "README.md"
       - "capacitor.config.ts"
       - ".github/workflows/build-android.yml"
+      - ".github/workflows/build-android-release.yml"
 
 permissions:
   contents: read
@@ -37,6 +40,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -46,18 +52,20 @@ jobs:
       - name: Install Android SDK packages
         shell: bash
         run: |
+          set -euo pipefail
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | head -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Install packaging dependencies
-        run: npm install
+      - name: Install locked packaging dependencies
+        run: bun install --frozen-lockfile
 
       - name: Prepare web app bundle
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p dist
           tar --exclude=.git --exclude=.github --exclude=node_modules --exclude=android --exclude=dist -cf - . | tar -xf - -C dist
           test -s dist/index.html
@@ -92,7 +100,7 @@ jobs:
           3) وافق على التثبيت من هذا المصدر إذا طلب Android ذلك.
           4) افتح التطبيق وسجّل الدخول.
 
-          نوع النسخة: Debug APK قابلة للتثبيت والتجربة.
+          نوع النسخة: Debug APK قابلة للتثبيت والاختبار.
           معرّف التطبيق: com.khotti.study
 
           ملاحظة التحديث: نسخة Debug قد تستخدم مفتاح توقيع مختلفًا في كل عملية بناء.
