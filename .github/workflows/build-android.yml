@@ -2,6 +2,8 @@ name: Build Khotti Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main, gemini-design-review, performance-smoothness]
     paths:
@@ -59,8 +61,16 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Install locked packaging dependencies
-        run: bun install --frozen-lockfile
+      - name: Install packaging dependencies and refresh lockfile
+        run: bun install
+
+      - name: Upload generated lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: khotti-generated-bun-lock
+          path: bun.lock
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Prepare web app bundle
         shell: bash
@@ -69,12 +79,21 @@ jobs:
           mkdir -p dist
           tar --exclude=.git --exclude=.github --exclude=node_modules --exclude=android --exclude=dist -cf - . | tar -xf - -C dist
           test -s dist/index.html
+          mkdir -p dist/vendor
+          cp node_modules/@capacitor/core/dist/capacitor.js dist/capacitor.js
+          cp node_modules/@capacitor-community/speech-recognition/dist/plugin.js dist/vendor/speech-recognition.js
+          test -s dist/capacitor.js
+          test -s dist/vendor/speech-recognition.js
 
       - name: Create Android project
         run: npx cap add android
 
       - name: Sync web app into Android
-        run: npx cap sync android
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx cap sync android
+          grep -q "SpeechRecognition" android/app/src/main/assets/capacitor.plugins.json
 
       - name: Build APK
         working-directory: android
@@ -89,6 +108,7 @@ jobs:
           test -s "$APK"
           mkdir -p artifacts
           "$AAPT" dump badging "$APK" | tee artifacts/apk-metadata.txt
+          "$AAPT" dump permissions "$APK" | grep -F "android.permission.RECORD_AUDIO"
           grep -F "package: name='com.khotti.study'" artifacts/apk-metadata.txt
           cp "$APK" artifacts/Khotti-debug.apk
           sha256sum artifacts/Khotti-debug.apk | tee artifacts/SHA256SUMS.txt
