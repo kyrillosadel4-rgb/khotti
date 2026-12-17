@@ -46,3 +46,5 @@
 ## سجل البناء
 
 - 2026-12-17: إعادة بناء Android APK من المصدر بعد تحديث تجربة التسجيل لعرض بدء التجربة المجانية لمدة 7 أيام فور إنشاء الحساب.
+
+- 2026-12-17: Simplified the in-app guide to three actions and added gender-aware language plus beginner/intermediate/advanced learner preferences, passed to the AI coach through editable Auth metadata.
