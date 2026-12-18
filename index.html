@@ -1251,6 +1251,53 @@ const DEFAULT_CFG=JSON.parse(JSON.stringify(cfg));
 let activeTab="home",taskFilter="plan",curPlanDay=0,homeSelectedDate=today();
 let calDate=new Date(),calSelected=today();
 let editCourseId=null,pickedColor=PALETTE[0];
+
+function openCourseModal(course=null){
+  editCourseId=course?.id||null;
+  pickedColor=course?.color||PALETTE[0];
+  $("courseModalTitle").textContent=course?"✏️ تعديل المادة / الحصة":"➕ إضافة مادة / حصة للجدول";
+  $("cName").value=course?.name||"";
+  $("cProf").value=course?.prof||"";
+  $("cRoom").value=course?.room||"";
+  $("cDay").value=String(Number.isInteger(course?.day)?course.day:0);
+  $("cCredits").value=String(course?.credits||3);
+  $("cStart").value=course?.start||"09:00";
+  $("cEnd").value=course?.end||"11:00";
+  $("delCourseBtn").hidden=!course;
+  const colors=$("cColors");colors.textContent="";
+  PALETTE.forEach(color=>{
+    const b=document.createElement("button");b.type="button";b.className="color-dot"+(color===pickedColor?" active":"");
+    b.style.background=color;b.setAttribute("aria-label","اختيار اللون "+color);b.setAttribute("aria-pressed",String(color===pickedColor));
+    b.onclick=()=>{pickedColor=color;colors.querySelectorAll("button").forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))})};
+    colors.append(b);
+  });
+  $("courseModal").hidden=false;
+  $("cName").focus();
+}
+function closeCourseModal(){$("courseModal").hidden=true;editCourseId=null}
+function saveCourse(){
+  const name=$("cName").value.trim(),start=$("cStart").value,end=$("cEnd").value,day=Number($("cDay").value);
+  if(!name)return showToast("اكتب اسم المادة أو الحصة الأول");
+  if(!/^\d{2}:\d{2}$/.test(start)||!/^\d{2}:\d{2}$/.test(end)||vt(end)<=vt(start))return showToast("راجع وقت البداية والنهاية");
+  if(!Number.isInteger(day)||day<0||day>6)return showToast("اختار يوم صحيح");
+  if(!Array.isArray(cfg.courses))cfg.courses=[];
+  const item={id:editCourseId||("c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name:name.slice(0,80),prof:$("cProf").value.trim().slice(0,80),room:$("cRoom").value.trim().slice(0,80),day,start,end,credits:Math.max(1,Math.min(12,Number($("cCredits").value)||3)),color:pickedColor};
+  const index=cfg.courses.findIndex(c=>c.id===editCourseId);
+  if(index>=0)cfg.courses[index]=item;else cfg.courses.push(item);
+  if(!saveLocal())return;
+  closeCourseModal();render();showToast(index>=0?"تم تحديث المادة ✓":"اتضافت المادة للجدول ✓");
+}
+function deleteCourse(){
+  if(!editCourseId)return;
+  cfg.courses=cfg.courses.filter(c=>c.id!==editCourseId);
+  if(!saveLocal())return;
+  closeCourseModal();render();showToast("تم حذف المادة من الجدول");
+}
+$("openAddCourse").onclick=()=>openCourseModal();
+$("closeCourseModal").onclick=closeCourseModal;
+$("courseModal").addEventListener("click",e=>{if(e.target===$("courseModal"))closeCourseModal()});
+$("saveCourseBtn").onclick=saveCourse;
+$("delCourseBtn").onclick=deleteCourse;
 let timer={id:null,sec:0,paused:false,iv:null};
 let toastTm=null;
 
@@ -1480,12 +1527,6 @@ $("saveProfileBtn").onclick=()=>{
   }else{
     cfg.track=$("thanTrack").value;
     cfg.examDate=$("thanExamDate").value;
-    if(!cfg.courses.length){
-      const tr=TRACKS[cfg.track];
-      tr.subs.forEach((s,idx)=>{
-        cfg.courses.push({id:"c"+Date.now()+idx,name:s.name,prof:"",room:"",day:idx%7,start:"16:00",end:"18:00",credits:3,color:s.color});
-      });
-    }
   }
   saveLocal();$("profileModal").hidden=true;render();showToast("تم حفظ ملفك الدراسي ✓");
 };
@@ -1840,6 +1881,10 @@ function render(){
     }
   }
   const grid=$("ttGrid");grid.textContent="";
+  if(!cfg.courses.length){
+    grid.innerHTML='<div class="tt-empty"><span aria-hidden="true">📅</span><b>جدولك لسه فاضي</b><p>أضف حصصك أو مواعيد مذاكرتك الثابتة، وهتظهر هنا في يومها ووقتها.</p><button class="btn sm" type="button" id="ttEmptyAdd">＋ أضف أول مادة</button></div>';
+    $("ttEmptyAdd").onclick=()=>openCourseModal();
+  }
   const todayIdx=new Date().getDay();
   DN.forEach((name,idx)=>{
     const col=document.createElement("div");col.className="tt-col"+(idx===todayIdx?" is-today":"");
