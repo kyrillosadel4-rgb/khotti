@@ -64,7 +64,7 @@ for token, label in (
     ('id="resourceUrl"', "source URL input"),
     ('data-resource-edit=', "source edit action"),
     ('data-resource-delete=', "source delete action"),
-    ('function toolTracksResourceProgress', "separate reference/progress tracking"),
+    ('toolTracksResourceProgress=r=>', "separate reference/progress tracking"),
     ('function fillRefs()', "reference picker"),
     ('function safeRefUrl', "safe reference URL validation"),
 ):
