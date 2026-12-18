@@ -2593,7 +2593,7 @@ draw();
  function fillRefs(){
    const sel=$("simpleRefSubject");if(!sel)return;
    const prev=sel.value;sel.innerHTML='<option value="">اختر المادة</option>';
-   const subjects=[...legacySubjects(),...Object.values(SUB||{}),...(cfg.resources||[]).map(r=>r.subject)].filter(n=>typeof n==="string"&&n.trim());
+   const subjects=[...(TRACKS[cfg.track]?.subs||[]).map(x=>x.name),...legacySubjects(),...Object.values(SUB||{}),...(cfg.resources||[]).map(r=>r.subject)].filter(n=>typeof n==="string"&&n.trim());
    [...new Set(subjects)].forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.append(o)});
    if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
  }
