@@ -90,6 +90,8 @@ jobs:
           cp node_modules/pdfjs-dist/legacy/build/pdf.worker.min.js dist/vendor/pdf.worker.min.js
           test -s dist/vendor/pdf.min.js
           test -s dist/vendor/pdf.worker.min.js
+          sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js#vendor/pdf.min.js#' dist/index.html
+          sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js#vendor/pdf.worker.min.js#' dist/lecture-workspace.js
           cp node_modules/@capacitor/core/dist/capacitor.js dist/capacitor.js
           cp node_modules/@capacitor-community/speech-recognition/dist/plugin.js dist/vendor/speech-recognition.js
           test -s dist/capacitor.js
