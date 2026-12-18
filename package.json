@@ -15,7 +15,8 @@
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
     "express": "^5.3.0",
-    "@capacitor-community/speech-recognition": "7.0.1"
+    "@capacitor-community/speech-recognition": "7.0.1",
+    "pdfjs-dist": "3.11.174"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
