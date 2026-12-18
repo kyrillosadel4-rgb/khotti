@@ -2592,12 +2592,30 @@ draw();
  function fillRefs(){
    const sel=$("simpleRefSubject");if(!sel)return;
    const prev=sel.value;sel.innerHTML='<option value="">اختر المادة</option>';
-   [...new Set([...legacySubjects(),...(cfg.resources||[]).map(r=>r.subject)])].forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.append(o)});
-   if(prev)sel.value=prev;
+   const subjects=[...legacySubjects(),...Object.values(SUB||{}),...(cfg.resources||[]).map(r=>r.subject)].filter(n=>typeof n==="string"&&n.trim());
+   [...new Set(subjects)].forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.append(o)});
+   if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
  }
  function drawRefs(){
    const box=$("simpleRefList");if(!box)return;
-   box.innerHTML=(cfg.resources||[]).map((r,i)=>'<div class="simple-ref"><div><b>'+escRef(r.name)+'</b><small>'+escRef(r.subject)+' · '+escRef(r.type)+'</small></div>'+(safeRefUrl(r.url)?'<a href="'+escRef(safeRefUrl(r.url))+'" target="_blank" rel="noopener noreferrer">فتح ↗</a>':'<small>محفوظ داخل التطبيق</small>')+'</div>').join("")||'<p class="sm">لسه مفيش مراجع. أضف أول كتاب أو مذكرة هنا.</p>';
+   box.innerHTML=(cfg.resources||[]).map(r=>{
+     const id=escRef(r.id||"");
+     const link=safeRefUrl(r.url);
+     return '<div class="simple-ref"><div><b>'+escRef(r.name)+'</b><small>'+escRef(r.subject)+' · '+escRef(r.type)+'</small></div><div class="simple-ref-actions">'+(link?'<a href="'+escRef(link)+'" target="_blank" rel="noopener noreferrer">فتح ↗</a>':'<small>محفوظ داخل التطبيق</small>')+'<button type="button" class="btn sm gh" data-ref-edit="'+id+'">تعديل</button><button type="button" class="btn sm danger" data-ref-delete="'+id+'">حذف</button></div></div>';
+   }).join("")||'<p class="sm">لسه مفيش مراجع. أضف أول كتاب أو مذكرة هنا.</p>';
+   box.querySelectorAll("[data-ref-edit]").forEach(btn=>btn.onclick=()=>{
+     const r=(cfg.resources||[]).find(x=>String(x.id||"")===btn.dataset.refEdit);if(!r)return;
+     const name=prompt("اسم المرجع:",String(r.name||""));if(name===null)return;
+     const url=prompt("رابط المرجع (اتركه فارغًا لو مفيش رابط):",String(r.url||""));if(url===null)return;
+     const cleanUrl=url.trim();if(cleanUrl&&!safeRefUrl(cleanUrl)){showToast("الرابط لازم يبدأ بـ https:// أو http://");return}
+     if(!name.trim()){showToast("اسم المرجع لا يمكن أن يكون فارغًا");return}
+     r.name=name.trim();r.url=cleanUrl;saveLocal();drawRefs();if(typeof toolRenderAll==="function")toolRenderAll();if(typeof renderStudyHub==="function")renderStudyHub();showToast("تم تحديث المرجع ✓");
+   });
+   box.querySelectorAll("[data-ref-delete]").forEach(btn=>btn.onclick=()=>{
+     const index=(cfg.resources||[]).findIndex(x=>String(x.id||"")===btn.dataset.refDelete);if(index<0)return;
+     if(!confirm("متأكد إنك عايز تحذف المرجع ده؟"))return;
+     cfg.resources.splice(index,1);saveLocal();fillRefs();drawRefs();if(typeof toolRenderAll==="function")toolRenderAll();if(typeof renderStudyHub==="function")renderStudyHub();showToast("تم حذف المرجع");
+   });
  }
  function safeRefUrl(value){try{const u=new URL(String(value||""));return u.protocol==="https:"||u.protocol==="http:"?u.href:""}catch(_e){return ""}}
  function escRef(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -2608,8 +2626,11 @@ draw();
  $("simpleRefAdd").onclick=()=>{
    const subject=$("simpleRefSubject").value,name=$("simpleRefName").value.trim(),type=$("simpleRefType").value,url=$("simpleRefUrl").value.trim();
    if(!subject||!name){showToast("اختار المادة واكتب اسم المرجع");return}
-   cfg.resources=cfg.resources||[];cfg.resources.push({id:"ref"+Date.now(),subject,name,type,total:1,done:0,url});
-   saveLocal();$("simpleRefName").value="";$("simpleRefUrl").value="";drawRefs();showToast("اتحفظ المرجع ✓");
+   if(url&&!safeRefUrl(url)){showToast("الرابط لازم يبدأ بـ https:// أو http://");return}
+   cfg.resources=Array.isArray(cfg.resources)?cfg.resources:[];
+   cfg.resources.push({id:"ref"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),subject,name,type,total:1,done:0,url});
+   if(typeof saveLocal==="function"&&!saveLocal()){cfg.resources.pop();showToast("تعذر حفظ المرجع. تأكد من مساحة التخزين.");return}
+   $("simpleRefName").value="";$("simpleRefUrl").value="";fillRefs();drawRefs();if(typeof toolRenderAll==="function")toolRenderAll();if(typeof renderStudyHub==="function")renderStudyHub();showToast("اتحفظ المرجع ✓");
  };
  const display=$("calcDisplay");
  if(display){
