@@ -68,7 +68,35 @@ function quiz(t){
  };
 }
 function renderWeak(){$("lwWeakCount").textContent=S.weak.length;$("lwReviewQuiz").disabled=!S.weak.length||!S.totalPages;$("lwWeakList").innerHTML=S.weak.length?S.weak.map(w=>'<div class="lw-row"><div><b>صفحة '+w.page+'</b><small>'+esc(w.question||"نقطة تحتاج مراجعة")+' · '+w.count+' خطأ</small></div><button class="btn sm" data-page="'+w.page+'">افتح الصفحة</button></div>').join(""):'<p class="lw-muted">لا توجد نقاط ضعف مسجلة بعد. حل اختبارًا لتحديدها.</p>';$("lwWeakList").querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{$("lwFrom").value=b.dataset.page;$("lwTo").value=b.dataset.page;$("lwFrom").scrollIntoView({behavior:"smooth"})})}
-async function run(task){try{let p=task==="review_quiz"?S.weak.map(w=>S.pages.find(x=>x.n===w.page)).filter(Boolean).map(x=>({page:x.n,text:x.text})):pagePayload();if(!p.length)throw Error("لا توجد صفحات مرتبطة بالأخطاء بعد.");if(p.length>8)p=p.slice(0,8);status("جاري تجهيز المحتوى…");$("lwRun").disabled=true;let t=await ai(task,{pages:p,weakPoints:S.weak});output(t);if(task==="quiz"||task==="review_quiz")quiz(t);if(task==="explanation")p.forEach(x=>{if(!S.explained.includes(x.page))S.explained.push(x.page)});if(task==="flashcards"){let a;try{a=JSON.parse(t)}catch(e){}if(Array.isArray(a))$("lwOutput").innerHTML=a.map((x,i)=>'<details class="lw-row"><summary>بطاقة '+(i+1)+' · '+esc(x.front)+'</summary><p>'+esc(x.back)+'</p></details>').join("")}save();renderWeak();status("جاهز ✓")}catch(e){toast(e.message);status("تعذر إكمال الطلب")}finally{$("lwRun").disabled=false}}
+async function run(task){
+ let replies=[],donePages=[];
+ const controls=["lwRun","lwExplain","lwReviewQuiz","lwAsk"];
+ try{
+  let pages=task==="review_quiz"?[...new Set(S.weak.map(w=>+w.page))].map(n=>S.pages.find(x=>x.n===n)).filter(Boolean).map(x=>({page:x.n,text:x.text})):chosen().filter(x=>x.text.trim()).map(x=>({page:x.n,text:x.text}));
+  if(!pages.length)throw Error(task==="review_quiz"?"لا توجد صفحات مرتبطة بالأخطاء بعد.":"اختار صفحات فيها نص قابل للقراءة.");
+  const batches=[];for(let i=0;i<pages.length;i+=8)batches.push(pages.slice(i,i+8));
+  controls.forEach(id=>{if($(id))$(id).disabled=true});
+  for(let i=0;i<batches.length;i++){
+   status("جاري معالجة الدفعة "+(i+1)+" من "+batches.length+" · الصفحات "+batches[i][0].page+"–"+batches[i][batches[i].length-1].page);
+   const reply=await ai(task,{pages:batches[i],weakPoints:S.weak});
+   replies.push(reply);donePages.push(...batches[i].map(x=>x.page));
+   if(task==="explanation"){batches[i].forEach(x=>{if(!S.explained.includes(x.page))S.explained.push(x.page)});save()}
+  }
+  const joined=replies.join("\n\n────────────\n\n");
+  if(task==="quiz"||task==="review_quiz"){
+   const questions=replies.flatMap(t=>{const j=parseJSON(t);return Array.isArray(j?.questions)?j.questions:[]});
+   if(questions.length)quiz(JSON.stringify({questions}));else output(joined);
+  }else if(task==="flashcards"){
+   const cards=replies.flatMap(t=>{try{const a=JSON.parse(t);return Array.isArray(a)?a:[]}catch(e){return[]}});
+   if(cards.length)$("lwOutput").innerHTML=cards.map((x,i)=>'<details class="lw-row"><summary>بطاقة '+(i+1)+' · '+esc(x.front)+'</summary><p>'+esc(x.back)+'</p></details>').join("");
+   else output(joined);
+  }else output(joined);
+  save();renderWeak();status("اكتمل المحتوى ✓ · "+donePages.length+" صفحة");
+ }catch(e){
+  if(replies.length){output(replies.join("\n\n────────────\n\n")+"\n\nتم إنجاز "+donePages.length+" صفحة قبل توقف الطلب. تقدر تعيد المحاولة للصفحات المتبقية.");}
+  toast(e.message);status(replies.length?"اكتمل جزء من المحتوى":"تعذر إكمال الطلب");
+ }finally{controls.forEach(id=>{if($(id))$(id).disabled=false})}
+}
 function initLectureWorkspace(){if(!$("tab-lectures"))return;load();fillSubjects();$("lwSubject").onchange=e=>{S.subject=e.target.value;save()};$("lwFile").onchange=e=>readFile(e.target.files[0]);$("lwRate").onchange=e=>$("lwRateCustom").value=({relaxed:3,balanced:5,fast:8})[e.target.value];$("lwBuild").onclick=makePlan;$("lwApprove").onclick=()=>{S.approved=true;save();renderPlan();next();toast("تم اعتماد الخطة ✓")};$("lwFrom").onchange=renderPlan;$("lwTo").onchange=renderPlan;$("lwPause").onclick=()=>{S.paused=!S.paused;timerUI()};$("lwFinish").onclick=finish;$("lwExplain").onclick=()=>run("explanation");$("lwRun").onclick=()=>run($("lwAction").value);$("lwAsk").onclick=async()=>{try{let q=$("lwQuestion").value.trim();if(!q)return;let t=await ai("ask",{pages:pagePayload(),question:q});output(t);$("lwQuestion").value=""}catch(e){toast(e.message)}};$("lwReviewQuiz").onclick=()=>run("review_quiz");$("lwClear").onclick=()=>{if(!confirm("مسح ملف المحاضرة والخطة والنتائج؟"))return;localStorage.removeItem(STORE);S={docName:"",subject:"",totalPages:0,pages:[],explained:[],weak:[],plan:[],approved:false,activeSession:0,seconds:0,running:false,paused:false,quiz:[]};docUI();next();$("lwOutput").hidden=true;status("ارفع ملفًا جديدًا")};document.querySelectorAll("[data-lw-tab]").forEach(b=>b.onclick=()=>{tabs(b.dataset.lwTab);let map={explanation:"explanation",summary:"summary",quiz:"quiz",essay:"essay",flashcards:"flashcards",mindmap:"mindmap"};if(map[b.dataset.lwTab])run(map[b.dataset.lwTab]);else $("lwWeakList").scrollIntoView({behavior:"smooth",block:"center"})});if(S.totalPages){docUI();$("lwPlanPreview").hidden=false;next()}renderWeak();tabs("explanation");timerUI()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initLectureWorkspace,{once:true});else initLectureWorkspace();
 })();
