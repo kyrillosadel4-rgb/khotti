@@ -59,6 +59,17 @@ def check_js(source, label):
         Path(name).unlink(missing_ok=True)
 
 documents = {}
+app_html = (ROOT / "index.html").read_text(encoding="utf-8") if (ROOT / "index.html").is_file() else ""
+for token, label in (
+    ('id="resourceUrl"', "source URL input"),
+    ('data-resource-edit=', "source edit action"),
+    ('data-resource-delete=', "source delete action"),
+    ('function toolTracksResourceProgress', "separate reference/progress tracking"),
+    ('function fillRefs()', "reference picker"),
+    ('function safeRefUrl', "safe reference URL validation"),
+):
+    check(token in app_html, f"Missing reference/source feature: {label}")
+
 for name in ("index.html", "calculator.html"):
     path = ROOT / name
     check(path.is_file(), f"Missing required document: {name}")
