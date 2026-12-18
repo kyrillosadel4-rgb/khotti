@@ -2598,6 +2598,7 @@ draw();
  }
  function drawRefs(){
    const box=$("simpleRefList");if(!box)return;
+   (cfg.resources||[]).forEach((r,i)=>{if(!r.id)r.id="legacyref"+i+"_"+Date.now()});
    box.innerHTML=(cfg.resources||[]).map(r=>{
      const id=escRef(r.id||"");
      const link=safeRefUrl(r.url);
@@ -2606,15 +2607,22 @@ draw();
    box.querySelectorAll("[data-ref-edit]").forEach(btn=>btn.onclick=()=>{
      const r=(cfg.resources||[]).find(x=>String(x.id||"")===btn.dataset.refEdit);if(!r)return;
      const name=prompt("اسم المرجع:",String(r.name||""));if(name===null)return;
+     const subject=prompt("المادة:",String(r.subject||""));if(subject===null)return;
+     const type=prompt("نوع المصدر:",String(r.type||"مصدر آخر"));if(type===null)return;
      const url=prompt("رابط المرجع (اتركه فارغًا لو مفيش رابط):",String(r.url||""));if(url===null)return;
      const cleanUrl=url.trim();if(cleanUrl&&!safeRefUrl(cleanUrl)){showToast("الرابط لازم يبدأ بـ https:// أو http://");return}
-     if(!name.trim()){showToast("اسم المرجع لا يمكن أن يكون فارغًا");return}
-     r.name=name.trim();r.url=cleanUrl;saveLocal();drawRefs();if(typeof toolRenderAll==="function")toolRenderAll();if(typeof renderStudyHub==="function")renderStudyHub();showToast("تم تحديث المرجع ✓");
+     if(!name.trim()||!subject.trim()||!type.trim()){showToast("الاسم والمادة ونوع المصدر حقول مطلوبة");return}
+     const previous={name:r.name,subject:r.subject,type:r.type,url:r.url};
+     r.name=name.trim();r.subject=subject.trim();r.type=type.trim();r.url=cleanUrl;
+     if(!saveLocal()){Object.assign(r,previous);return}
+     fillRefs();drawRefs();if(typeof toolRenderAll==="function")toolRenderAll();if(typeof renderStudyHub==="function")renderStudyHub();showToast("تم تحديث المرجع ✓");
    });
    box.querySelectorAll("[data-ref-delete]").forEach(btn=>btn.onclick=()=>{
      const index=(cfg.resources||[]).findIndex(x=>String(x.id||"")===btn.dataset.refDelete);if(index<0)return;
      if(!confirm("متأكد إنك عايز تحذف المرجع ده؟"))return;
-     cfg.resources.splice(index,1);saveLocal();fillRefs();drawRefs();if(typeof toolRenderAll==="function")toolRenderAll();if(typeof renderStudyHub==="function")renderStudyHub();showToast("تم حذف المرجع");
+     const removed=cfg.resources.splice(index,1)[0];
+     if(!saveLocal()){cfg.resources.splice(index,0,removed);return}
+     fillRefs();drawRefs();if(typeof toolRenderAll==="function")toolRenderAll();if(typeof renderStudyHub==="function")renderStudyHub();showToast("تم حذف المرجع");
    });
  }
  function safeRefUrl(value){try{const u=new URL(String(value||""));return u.protocol==="https:"||u.protocol==="http:"?u.href:""}catch(_e){return ""}}
